@@ -1,0 +1,33 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+
+.position-relative {
+    position: relative;
+}
+
+.input-container {
+    position: relative;
+    display: flex;
+    align-items: center; 
+}
+
+.clear-btn {
+    position: absolute;
+    right: 0.625rem; 
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: #000;
+    cursor: pointer;
+    display: flex;
+    align-items: center; 
+    justify-content: center;
+    top: 0.75rem;
+}

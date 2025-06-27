@@ -1,0 +1,250 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import url("https://fonts.googleapis.com/css?family=Roboto:300,400,500,600,700,800&display=swap");
+@import url("https://fonts.googleapis.com/css?family=Nunito:300,400,500,600,700,800&display=swap");
+@import "../../node_modules/bootstrap/scss/functions";
+@import "variables";
+@import "../../node_modules/bootstrap/scss/bootstrap";
+@import "../../node_modules/angular-calendar/css/angular-calendar.css";
+
+
+html {
+  background-color: $color-background;
+}
+
+
+html,
+body {
+  font-family: "Roboto", sans-serif;
+}
+
+small {
+  font-weight: 400
+}
+
+
+.border-radius {
+  border-radius: $border-radius;
+}
+
+select:invalid {
+  color: $global-grey-placeholder;
+}
+
+option {
+  color: $body-color;
+}
+
+.title-style-1 {
+  margin-bottom: 1rem;
+  font-size: 1.875rem;
+  font-weight: bold;
+  color: #2F2F34;
+}
+
+svg {
+  fill: currentColor;
+}
+
+
+@media (min-width: 992px) {
+  .modal-size .modal-lg {
+    max-width: 1000px;
+  }
+}
+
+.custom-select.is-invalid {
+  background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='4' height='5' viewBox='0 0 4 5'%3e%3cpath fill='%23343a40' d='M2 0L0 2h4zm0 5L0 3h4z'/%3e%3c/svg%3e") right 1.5rem center/8px 10px no-repeat, #fff url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23dc3545' viewBox='0 0 12 12'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e") center right 2.5rem/calc(3em + .875rem) calc(.75em + .875rem) no-repeat;
+  background-position: right 1.5rem center !important;
+}
+
+
+.bg-white {
+  background-color: white !important;
+}
+
+
+.circle {
+  border-radius: 50%;
+  width: 2vw;
+  height: 3vh;
+  background-color: rgb(34, 60, 138);
+}
+
+.circle::before {
+  content: "+";
+  width: 2vw;
+  height: 3vh;
+  font-size: 2vw;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-family: courier;
+  color: white;
+}
+
+.circle:hover {
+  background-color: rgb(96, 110, 143);
+  transition: all 0.3s ease-in-out;
+}
+
+.invalid-feedback {
+  color: red;
+}
+
+.me-large {
+  margin-right: 6rem;
+}
+
+.me-xl {
+  margin-right: 10%;
+}
+
+.flex-block-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-title {
+  color: #2F2F34;
+  font: Nunito;
+  font-weight: 700;
+  font-size: x-large;
+}
+
+
+
+.container-shadow {
+  border: 1px solid $color-neutral-strong;
+  box-shadow: 3px 3px 0 0 #2F2F34;
+  border-radius: 0.7rem;
+}
+
+.scale-1-5 {
+  transform: scale(1.5);
+}
+
+.cursor-pointer:hover {
+  cursor: pointer;
+}
+
+.modal-with-scroll .modal-dialog {
+  overflow-y: initial !important
+}
+
+.modal-with-scroll .modal-body {
+  max-height: 75vh;
+  overflow-y: auto;
+}
+
+
+.main-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+@media (max-width: 1439.98px) {
+  .main-header {
+    padding-top: 4rem;
+  }
+}
+
+.container-shadow {
+  border: 1px solid $color-neutral-strong;
+  box-shadow: 6px 6px 0 0 $color-neutral-strong;
+  margin-bottom: 1.5rem;
+  border-radius: 1rem;
+  background-color: white;
+  padding: 1rem;
+  position: relative;
+}
+
+.main-header {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  background-color: $color-neutral-bg-medium;
+  padding-bottom: 0.5rem;
+  padding-left: 0px !important;
+  padding-right: 0px !important;
+  overflow: hidden;
+}
+
+.main-title {
+  font-family: $font-family-nunito ;
+  font-weight: 900;
+  color: $color-neutral-strong;
+  font-size: 1.875rem;
+
+  margin: 0;
+  padding: 0;
+  margin-left: 1rem;
+  font-size: 2em;
+  
+
+}
+
+.header-image-wrapper {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: -1;
+}
+
+.header-bg-image {
+  width: 20rem;
+  height: 20rem;
+  opacity: 1.8;
+  pointer-events: none;
+  transform: translate(25%, -25%);
+}
+
+.main-content {
+  flex: 1;
+  margin-top: 1rem;
+  padding-left: 0 !important;
+  padding-right: 0.5rem;
+}
+
+
+.title-container {
+  position: relative;
+  margin-bottom: $number-spacing-2xlarge;
+}
+
+.title-image {
+  display: block;
+  position: relative;
+  top: 10px;
+  width: 30px;
+  height: 30px;
+}
+
+
+.disabled-link {
+  pointer-events: none;
+  text-decoration: none;
+}
+
+.block-legend {
+  padding: 0.5rem;
+  border: 1px solid $color-neutral-strong;
+  background-color: white;
+  border-radius: 0.5rem;
+}
+
+
+
+@media (max-width: 992px) {
+  .alert-box{
+    width: 100% !important;
+  }
+}

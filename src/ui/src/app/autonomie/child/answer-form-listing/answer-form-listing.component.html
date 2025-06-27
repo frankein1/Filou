@@ -1,0 +1,106 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+    <app-header-title title="Mes auto-évaluations"></app-header-title>
+</div>
+
+<div class="main-content container-fluid">
+    <div class="row">
+        <div class="col">
+            <!-- table -->
+            <div class="commun-style-card d-flex flex-column h-100"
+                 *ngIf="formsToAnswer.length">
+                <div class="card-body">
+                    <table class="custom-table">
+                        <thead>
+                        <tr>
+                            <th>
+                            <span class="inline-header" id="table-title-form">
+                                Questionnaire
+                            </span>
+                            </th>
+                            <th>
+                            <span class="inline-header" id="table-title-started">
+                                Commencé le
+                            </span>
+                            </th>
+                            <th>
+                            <span class="inline-header" id="table-title-finished">
+                                Finalisé le
+                            </span>
+                            </th>
+                            <th>
+                            <span class="inline-header" id="table-title-form-status">
+                                Statut
+                            </span>
+                            </th>
+                        </tr>
+                        </thead>
+                        <tbody id="body-test">
+                        <tr *ngFor="let item of formsToAnswer; let i = index"
+                            [ngClass]="{
+                                            'even-row': i % 2 === 0,
+                                             'odd-row': i % 2 !== 0,
+                                              'last-row':formsToAnswer.length -1 === i
+                                              }">
+                            <td id="form-name-{{i}}">Questionnaire d'auto-évaluation {{item.motif}}</td>
+                            <td id="form-started-{{i}}">{{formatDate(item.startedDate)}}</td>
+                            <td id="form-finished-{{i}}">{{formatDate(item.endedDate)}}</td>
+                            <td>
+                                <a *ngIf="!isComplete(item.status) && userHasPermission('AUTONOMY_ANSWER_EDIT')
+                                    || (isComplete(item.status) && userHasPermission('AUTONOMY_ANSWER_VIEW'))"
+                                    id="form-status-{{i}}"
+                                    class="answer-link" href="javascript:void(0)" (click)="onFormClick(item)">
+                                    <div>
+                                        {{formatClickableMessage(item.status)}}
+                                    </div>
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div>
+                <div class="card card commun-style-card d-flex flex-column h-100"
+                     *ngIf="!formsToAnswer.length">
+                    <div class="card-body">
+                        <div class="text-center">
+                            <h3 id="label-no-form">
+                                Aucun questionnaire d'auto-évaluation à remplir
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="base-container">
+        <div class="card-header">
+            <h2>Informations utiles</h2>
+            <div class="btn-link-container">
+                <button class="btn-link-form" target="_blank">
+                    <a id="btn-base-link" class="base-link-text" href="https://www.la-base.org/" target="_blank">Aller sur le site de la B-ASE</a>
+                </button>
+                <button class="btn-link-form" target="_blank">
+                    <a id="btn-refugies-link" class="base-link-text" href="https://refugies.info/" target="_blank">Aller sur le site refugies.info</a>
+                </button>
+            </div>
+        </div>
+        <div class="cards-container">
+            <app-answer-form-base-card
+                    *ngFor="let card of cardsToShow"
+                    [card]="card"
+                    (urlClicked)="onUrlClicked($event)"
+            >
+            </app-answer-form-base-card>
+            <p *ngIf="cardsToShow === null || cardsToShow?.length <= 0">Aucune information utile !</p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,212 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+    <app-header-title title="Autonomie"></app-header-title>
+</div>
+
+<div class="main-content container-fluid">
+    <div class="p-8 rounded-lg h-full mt-4 relative z-10 table-root">
+        <div class="text-center">
+            <div class="container my-5">
+                <div class="row">
+                    <div class="col">
+
+                        <!-- table -->
+                        <div class="card card commun-style-card d-flex flex-column h-100">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mt-2 mb-2 table-header">
+                                    <input id="searchEvent"
+                                        class="form-control icon-search input-search-bar text-search-bar mt-2"
+                                        placeholder="Rechercher un enfant" type="text" maxlength="255"
+                                        (input)="searchChild($event.target.value)" />
+                                    <button *ngIf="userHasPermission('AUTONOMY_MANAGE_EDIT')"
+                                            class="btn btn-primary float-right mr-2 mt-16 mb-16"
+                                            id="send-form" (click)="openModalInvitation()"> Inviter à remplir un nouveau
+                                        questionnaire
+                                    </button>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="custom-table">
+                                        <thead>
+                                            <tr>
+                                                <th>
+                                                    <span class="inline-header">
+                                                        Enfants
+                                                        <span (click)="sortBy('childName')" class="sorting">
+                                                            <ng-container
+                                                                *ngTemplateOutlet="iconTemplate"></ng-container>
+                                                        </span>
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="inline-header">
+                                                        Motif
+                                                        <span (click)="sortBy('formName')" class="sorting">
+                                                            <ng-container
+                                                                *ngTemplateOutlet="iconTemplate"></ng-container>
+                                                        </span>
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="inline-header">
+                                                        Envoyé le
+                                                        <span (click)="sortBy('sentDate')" class="sorting">
+                                                            <ng-container
+                                                                *ngTemplateOutlet="iconTemplate"></ng-container>
+                                                        </span>
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="inline-header">
+                                                        Statut
+                                                        <span (click)="sortBy('status')" class="sorting">
+                                                            <ng-container
+                                                                *ngTemplateOutlet="iconTemplate"></ng-container>
+                                                        </span>
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="inline-header">
+                                                        Commencé le
+                                                        <span (click)="sortBy('startedDate')" class="sorting">
+                                                            <ng-container
+                                                                *ngTemplateOutlet="iconTemplate"></ng-container>
+                                                        </span>
+                                                    </span>
+                                                </th>
+                                                <th>
+                                                    <span class="inline-header">
+                                                        Finalisé le
+                                                        <span (click)="sortBy('endedDate')" class="sorting">
+                                                            <ng-container
+                                                                *ngTemplateOutlet="iconTemplate"></ng-container>
+                                                        </span>
+                                                    </span>
+                                                </th>
+                                                <th></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr *ngFor="let child of childsFormToShow; let i = index"
+                                                [ngClass]="{'even-row': i % 2 === 0, 'odd-row': i % 2 !== 0}">
+
+                                                <td [ngClass]="{'even-row': i % 2 === 0, 'odd-row': i % 2 !== 0}">
+                                                    <div class="vertical-align">
+                                                        <div>{{ child.childName }}</div>
+                                                        <div class="child-age">{{ child.birthDate }} ({{ child.childAge }})</div>
+                                                    </div>
+                                                </td>
+                                                <td>{{ child.formName }}</td>
+                                                <td>{{ child.sentDate | date: 'dd/MM/yyyy'}}</td>
+                                                <td>
+                                                    <div class="d-inline-flex label-color status-{{child.status}} text-label"
+                                                        id="status">
+                                                        <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"
+                                                            viewBox="0 0 8 8" [ngClass]="'status_' + child.status">
+                                                            <circle cx="4" cy="4" r="4"
+                                                                class="status-circle status_{{child.status}}" />
+                                                        </svg>{{ child.status.replaceAll('_', ' ') }}
+                                                    </div>
+                                                </td>
+                                                <td>{{ child.startedDate | date: 'dd/MM/yyyy' }}</td>
+                                                <td>{{ child.endedDate | date: 'dd/MM/yyyy' }}</td>
+                                                <td class="options" [ngClass]="{'disabled': !isComplete(child.status)}">
+                                                    <div class="dropdown">
+                                                        <button id="id_options" class="btn btn-options p-0 fs-3"
+                                                            type="button" [disabled]="!isComplete(child.status) || !userHasPermission('AUTONOMY_ANSWER_VIEW')"
+                                                            data-bs-toggle="dropdown" aria-expanded="false">
+                                                            ...
+                                                        </button>
+                                                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                                            <li>
+                                                                <button id="btn_see_questionnaire_{{child.formId}}"
+                                                                    class="dropdown-item"
+                                                                    (click)="viewEvent(child)"
+                                                                >
+                                                                    <i class="bi bi-eye me-2"></i>
+                                                                    <span>Voir</span>
+                                                                </button>
+                                                            </li>
+                                                        </ul>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <nav *ngIf="totalItems > 0" class="pagination-container">
+                                <div class="pagination-info">
+                                    <span class="elements">Éléments {{firstElement}} à {{secondElement}} sur
+                                        {{totalItems}}</span>
+                                </div>
+                                <div class="pagination-controls">
+                                    <ul class="pagination-inline">
+                                        <li class="page-item" [ngClass]="{ 'disabled': currentPage === 1 }">
+                                            <a class="page-link" href="#" (click)="prevPage($event)" id="previousPage">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20"
+                                                    viewBox="0 0 21 20" fill="none">
+                                                    <path fill-rule="evenodd" clip-rule="evenodd"
+                                                        d="M12.9643 3.99408C13.2897 4.31951 13.2897 4.84715 12.9643 5.17259L8.13684 10L12.9643 14.8274C13.2897 15.1528 13.2897 15.6805 12.9643 16.0059C12.6388 16.3314 12.1112 16.3314 11.7857 16.0059L6.36908 10.5893C6.04364 10.2638 6.04364 9.73618 6.36908 9.41074L11.7857 3.99408C12.1112 3.66864 12.6388 3.66864 12.9643 3.99408Z"
+                                                        fill="#8C8C8C" />
+                                                </svg>
+                                            </a>
+                                        </li>
+
+                                        <ng-container *ngFor="let page of paginationRange">
+                                            <li *ngIf="page === -1" class="page-item disabled">
+                                                <span class="page-link">...</span>
+                                            </li>
+                                            <li *ngIf="page !== -1" class="page-item"
+                                                [ngClass]="{ 'active': currentPage === page }">
+                                                <a class="page-link" href="#" [id]="'page_' + page"
+                                                    (click)="navigateToPage(page, $event)">{{ page }}</a>
+                                            </li>
+                                        </ng-container>
+
+                                        <li class="page-item"
+                                            [ngClass]="{ 'disabled': currentPage === pageNumbers.length }">
+                                            <a class="page-link" href="#" (click)="nextPage($event)" id="nextPage">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20"
+                                                    viewBox="0 0 21 20" fill="none">
+                                                    <path fill-rule="evenodd" clip-rule="evenodd"
+                                                        d="M8.03583 3.99408C8.36126 3.66864 8.8889 3.66864 9.21434 3.99408L14.631 9.41074C14.9564 9.73618 14.9564 10.2638 14.631 10.5893L9.21434 16.0059C8.8889 16.3314 8.36126 16.3314 8.03583 16.0059C7.71039 15.6805 7.71039 15.1528 8.03583 14.8274L12.8632 10L8.03583 5.17259C7.71039 4.84715 7.71039 4.31951 8.03583 3.99408Z"
+                                                        fill="#646464" />
+                                                </svg>
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="vague-right desktop-only">
+                                    <img alt="Decorative image" class="style-line-tab"
+                                        src="assets/images/listChildren/line2.svg" />
+                                </div>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Templates -->
+
+<ng-template #iconTemplate>
+    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none">
+        <path
+            d="M8.95159 0.843429C8.69621 0.607716 8.30259 0.607735 8.04723 0.843471L3.71422 4.84347C3.44368 5.09322 3.42683 5.51499 3.67657 5.78553C3.92632 6.05607 4.34809 6.07292 4.61863 5.82317L8.49948 2.24059L12.3811 5.82322C12.6517 6.07294 13.0734 6.05604 13.3231 5.78548C13.5729 5.51492 13.556 5.09315 13.2854 4.84343L8.95159 0.843429Z"
+            fill="#62626F" />
+        <path
+            d="M4.61878 10.1768C4.34824 9.92705 3.92647 9.94392 3.67673 10.2145C3.42699 10.485 3.44385 10.9068 3.71439 11.1565L8.04756 15.1565C8.30293 15.3922 8.69655 15.3923 8.95193 15.1565L13.2856 11.1565C13.5561 10.9068 13.573 10.485 13.3233 10.2145C13.0736 9.94393 12.6518 9.92704 12.3813 10.1768L8.49978 13.7594L4.61878 10.1768Z"
+            fill="#62626F" />
+    </svg>
+</ng-template>

@@ -1,0 +1,46 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="card commun-style-card" id="caratereChildSection">
+    <div class="d-flex flex-row card-header-home">
+        <div class="title-card">
+            <div>
+                <img alt="Decorative image" class="responsive-img" src="assets/images/home/memoriesTitle.svg"
+                    id="identityIcon" />
+            </div>
+            <div class="align-self-center">
+                <div class="d-flex flex-column">
+                    <div id="identityTitle">Mes souvenirs</div>
+                </div>
+                <div *ngIf="!hasMemoriesRight()" class="alert-box-right full-width d-flex flex-column flex-md-row align-items-center text-md-left">
+                    <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
+                    <span class="alert-message-right">{{noRightMessage}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container-fluid my-1 ms-2 pe-4">
+        <div class="overflow-hidden">
+            <div class="d-flex flex-nowrap">
+                <div *ngFor="let souvenir of souvenirs" class="img-container">
+                    <img id="img_album_{{souvenir.fileId}}" (load)="imageLoaded(souvenir)" [src]="souvenir.previewUrl"
+                        alt="Image 1">
+                </div>
+            </div>
+        </div>
+        <div class="row my-3 me-1">
+            <div class="col">
+                <div class="d-flex justify-content-end" *ngIf="hasMemoriesRight()">
+                    <button class="btn btn btn-tertiary" id="btn_see_more" routerLink="/souvenirs">
+                        <span class="me-1">Voir tous mes souvenirs</span>
+                        <i class="bi bi-arrow-right fs-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

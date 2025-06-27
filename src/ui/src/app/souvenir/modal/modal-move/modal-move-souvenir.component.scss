@@ -1,0 +1,61 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.current-album {
+  background-color: $color-additional-bg;
+}
+
+.album-card {
+  border: 1px solid $color-neutral-border-medium;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.album-card:hover {
+  border-color: $color-primary;
+}
+
+.album-card .card-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.form-check-input {
+  accent-color: $color-primary; 
+}
+
+.radio-top-right {
+  position: absolute;
+  top: 0.5rem; 
+  right: 0.5rem;
+}
+
+.custom-radio input[type="radio"] {
+  display: none;
+}
+.custom-radio .radio-image {
+  cursor: pointer; 
+  transition: transform 0.2s ease; 
+}
+
+.custom-radio input[type="radio"]:checked + .radio-image {
+  content: url("/assets/images/souvenirs/icon-checked-radio.svg"); 
+}
+
+.album-card.selected {
+    background-color: $color-secondary-bg !important;
+    border: 2px solid $color-primary;
+    color: $color-primary !important;
+}
+
+.album-card.selected * {
+    color: inherit !important; 
+  }

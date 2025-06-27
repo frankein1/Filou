@@ -1,0 +1,31 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div *ngIf="showHeaderMenu" class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+
+    <app-header-title title="Souvenirs"></app-header-title>
+
+    <div *ngIf="!(error$ | async)" class="content">
+        <div class="my-3 ps-0">
+            <div class="d-inline-block align-items-center nav-tabs-container w-100-xsm">
+                <button class="btn btn-nav-tabs w-50-xsm" [routerLink]=NavigationEnum.SOUVENIRS_ALBUM_LIST routerLinkActive="btn-nav-tabs-selected"
+                    id="memories-albums" >Mes albums souvenirs</button>
+                <button class="btn btn-nav-tabs  w-50-xsm" [routerLink]=NavigationEnum.SOUVENIRS_LIST routerLinkActive="btn-nav-tabs-selected"
+                    id="all-memories">Tous mes souvenirs</button>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="error$ | async" class="content">
+        <div class="alert alert-warning" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <span>Vous n'avez pas les autorisations pour afficher les souvenirs.</span>
+        </div>
+    </div>
+</div>
+
+<router-outlet id="routerOutlet"></router-outlet>

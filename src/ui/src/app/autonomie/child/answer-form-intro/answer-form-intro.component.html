@@ -1,0 +1,28 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+
+    <app-answer-form-back-btn></app-answer-form-back-btn>
+    <app-header-title title="Questionnaire d'auto-évaluation"></app-header-title>
+    <!-- <app-header-title title="Questionnaire d'auto-évaluation"></app-header-title> -->
+</div>
+<div class="main-content">
+    <div class="row">
+        <h2 id="self-assessment-welcome-message">Bienvenue dans ton questionnaire d'auto-évaluation !</h2>
+    </div>
+
+    <div class="card-container">
+        <app-answer-form-intro-card *ngFor="let step of stepsToShow; let i = index;" [step]="step" [index]="i+1" [motif]="motif"></app-answer-form-intro-card>
+    </div>
+
+    <div class="footer">
+        <a id="submit-continue" class="btn btn-primary footer-button" (click)="navigateToRecapPage()">Continuer</a>
+    </div>
+
+</div>

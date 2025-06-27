@@ -1,0 +1,168 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+$color-primary: #300047;
+$link-color: $color-primary;
+$color-secondary: #E7BBFF;
+$color-secondary-bg: #D2E0FF;
+$color-purple: rgba(48, 0, 71, 1);
+
+$color-neutral: white;
+$values-bg-neutral-medium: #F7F5EE;
+$color-neutral-strong: #2F2F34;
+$color-neutral-medium: #646464;
+$color-neutral-border-medium: #D6D2C4;
+$color-neutral-border-strong: #2F2F34;
+$color-neutral-bg-medium: #F7F5EE;
+$color-neutral-bg-soft: #2F2F34;
+$color-neutral-bg-strong: #FFFFFF;
+$color-neutral-content-strong: #2F2F34;
+$color-additional-bg: #FFE577;
+$color-additional-bg-color1: #C3C2F8;
+$color-placeholder: #929292;
+$color-background: #F7F5EE;
+$color-bg-info: #BAF5FF;
+$color-tertiary : $color-primary;
+$color-blue-light: #EAE8F7;
+$color-content-link: #0057FF;
+$color-bg-5: #E7BBFF;
+$color-edition-border:#646464;
+$color-action-tertiary-background-default: #FFFFFF · 0%;
+$color-edition-content-default: #646464;
+// Input
+$input-padding-y: 0.5rem;
+$input-padding-x: 0.5rem;
+
+$values-ghost: #ced4da;
+
+// Interacting
+$color-teritary-content-interacting: #0057FF;
+$color-bg-secondary-interacting: #F0F5FF;
+$color-bg-primary-interacting:#F0F5FF;
+$color-content-interacting: #0057FF;
+$color-primary-interacting: #B229FF;
+$color-secondary-bg-interacting: #FFC0E9;
+
+// Colors
+$green: green;
+$yellow: yellow;
+$red: red;
+$black: black;
+
+$primary: white;
+$secondary: white;
+$success: $green;
+$warning: $yellow;
+$danger: $red;
+
+$color-light-gray: #f8f9fa;
+
+
+$bs-nav-link-font-size: 2rem;
+
+$global-grey: #646464;
+$global-grey-placeholder: #858383;
+$body-color: $global-grey;
+$input-focus-border-color: $global-grey;
+$dropdown-border-color: $global-grey;
+$color-bg-disabled: #D9D9D9;
+$color-content-disabled :#8C8C8C;
+
+// Fonts
+$font-family-nunito : 'Nunito', sans-serif;
+
+
+// Font size
+$font-size-base: 1rem; // Assumes the browser default, typically `16px`
+$font-size-md: $font-size-base * 0.875; // 14px
+$font-size-small: $font-size-base * 0.75; // 12px
+
+$h1-font-size: $font-size-base * 1.75;
+$h2-font-size: $font-size-base * 1.5;
+$h3-font-size: $font-size-base * 1.25;
+$h4-font-size: $font-size-base * 1;
+$h5-font-size: $font-size-base * 1;
+
+
+// Spacing
+$spacing-small: 0.75rem;
+$spacing-medium: 1rem;
+
+$spacing-x-small: 0.5rem;
+$spacing-2x-small: 0.625rem;
+$spacing-4x-small: 0.25rem;
+$number-spacing-none: 0;
+
+
+// Radius
+$number-radius-round: 9999;
+$radius-medium: 0.625rem;
+$number-radius-small: 0.5rem;
+$number-radius-medium: 0.6rem;
+$number-radius-xlarge: 1rem;
+
+
+//Buttons
+$btn-border-radius:10px;
+$btn-padding-y: $spacing-small;
+$btn-padding-x: $spacing-medium;
+
+$btn-border-radius-sm: $radius-medium;
+$btn-padding-y-sm: $spacing-2x-small;
+$btn-padding-x-sm: $spacing-2x-small;
+
+
+//Alerts
+$alert-padding-x: 0.5em;
+$alert-padding-y: 0.5em;
+
+$grid-gutter-width: 1.875rem;
+
+$border-color: $global-grey;
+
+$border-radius: .5rem; 
+$box-shadow: 0 .125rem 0.625rem 0 rgba($black, 0.1);
+
+$headings-margin-bottom: 1rem;
+$headings-color: $primary;
+
+$input-btn-padding-y: 0.875rem;
+$input-btn-padding-x: 1.5rem;
+$input-btn-font-size: 0.875rem;
+
+$navbar-padding-y: 1.125rem;
+$navbar-padding-x: $grid-gutter-width;
+
+$navbar-nav-link-padding-x: 1.25rem;
+
+$navbar-toggler-padding-y: .75rem;
+$navbar-toggler-padding-x: .75rem;
+
+$navbar-light-color: $primary;
+$navbar-light-hover-color: $navbar-light-color;
+$navbar-light-active-color: $navbar-light-color;
+
+//spacing
+$number-spacing-2xlarge: 2rem; 
+$number-spacing-xlarge: 1.5rem;  // m-4
+$number-spacing-large: 1.25rem; 
+$number-spacing-medium: 1rem;  // m-3
+$number-spacing-small: 0.8rem;
+$number-spacing-xsmall: 0.6rem; // m-1
+$number-spacing-2xsmall: 0.5rem; // m-2
+$number-spacing-4xsmall: 0.25rem;
+$number-spacing-5xsmall: 0.13rem;
+
+$grid-gutter-width: 2rem;
+
+
+// Dropdown
+$dropdown-link-hover-bg: $color-bg-secondary-interacting;
+
+//table
+$table-striped-bg: $color-background;
+

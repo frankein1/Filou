@@ -1,0 +1,125 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import 'variables';
+
+.entity-type{
+    display: flex;
+    position: absolute;
+    right: 2rem;
+    width: 5rem;
+    height: 1.25rem;
+    top: 0;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0.25rem 0.5rem;
+    border-radius: $number-spacing-none $number-spacing-none $number-radius-small $number-radius-small;
+
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.entity-type > img{
+  width: 1rem;
+  height: 1rem;
+}
+
+.entity-link{
+  background: #00788D;
+  color: white;
+}
+
+.entity-contact{
+    background: $color-neutral-bg-soft;
+    color: white;
+}
+
+.contact-style-card {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding: 0.75rem 0.75rem 0.75rem 0.75rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+
+  border-radius: 1rem;
+  border: 1px solid #D6D2C4;
+  background: #FFFFFF;
+}
+
+$type-colors: (
+        "ADMINISTRATIVE": #BAF5FF,
+        "HEALTH": #88EEBB,
+        "ASE": #C3C2F8,
+        "SCHOOLING": #FFC0E9,
+        "OTHER": #FFDEC0,
+        "UTILS": #FFB0B0
+);
+
+
+@mixin generate-type-classes($map) {
+  @each $type, $color in $map {
+    .type-#{$type} {
+      background-color: $color;
+    }
+  }
+}
+
+
+@include generate-type-classes($type-colors);
+
+.title-style-card {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #333;
+  
+}
+
+.info-block {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 0.75rem;
+  align-self: stretch;
+  flex-wrap: wrap;
+  justify-content: space-between;
+
+  word-break: break-all;
+  overflow-wrap: break-word;
+  white-space: normal;
+}
+
+.card-item-style {
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: #646464;
+}
+
+.card-value-style {
+  font-size: 0.9rem;
+  color: #2F2F34;
+}
+
+.card-link-style {
+  font-size: 0.9rem;
+  color: #0057FF;
+}
+
+.badge {
+  border-radius: 12px;
+  font-size: 0.8em;
+  padding: 0.25rem 0.5rem;
+  color: rgba(47, 47, 52, 1);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1rem;
+  place-self: center;
+  
+}

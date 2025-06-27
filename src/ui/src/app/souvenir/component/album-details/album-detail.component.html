@@ -1,0 +1,110 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+
+    <div>
+        <button href="#" [routerLink]=NavigationEnum.SOUVENIRS_ALBUM_LIST id="memories-albums"
+            class="btn btn-tertiary ps-0 mt-3">
+            <i class="bi bi-chevron-left me-2"></i>
+            Retour à tous mes albums
+        </button>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row flex-wrap justify-content-between align-items-center  ps-0">
+        <div class="block w-100-xsm">
+            <div class="title-container">
+                <img src="assets/images/commun/Shape.svg" height="25" width="25" alt="Description de l'image"
+                    class="title-image">
+                <h1 id="headerTitle" class="main-title">{{albumName}}</h1>
+            </div>
+            <div class="txt-body-small-regular-strong mt-1">
+                <span>{{souvenirs?.length}} souvenir</span>
+                <span *ngIf="souvenirs?.length > 1">s</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="btn-group d-block d-sm-none ms-auto">
+                    <button class="btn btn-secondary btn-lg dropdown-toggle" type="button" data-bs-toggle="dropdown"
+                        aria-haspopup="true" aria-expanded="false">
+                        Actions
+                    </button>
+                    <div class="dropdown-menu">
+                        <a *ngIf="hasWritePermission()" class="dropdown-item" (click)="openRenameAlbumModal(album)"
+                            id="rename-album-mobile">Renommer</a>
+                        <a *ngIf="!isAlbumEmpty" class="dropdown-item" (click)="downloadAlbum(album)"
+                            id="download-album-mobile">Télécharger</a>
+                        <a *ngIf="hasDeletePermission()" class="dropdown-item" (click)="openDeleteAlbumModal(album)"
+                            id="delete-album-mobile">Supprimer</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="d-flex flex-column flex-sm-row flex-wrap gap-2 w-100-xsm">
+            <button class="btn btn-secondary display-none-xsm" href="#" (click)="openRenameAlbumModal(album)"
+                id="rename-album" *ngIf="hasWritePermission()">
+                <img alt="rename" src="assets/images/souvenirs/icon-pen-colored.svg" />
+                <span class="ms-2">Renommer</span>
+            </button>
+            <button class="btn btn-secondary display-none-xsm" *ngIf="!isAlbumEmpty" href="#"
+                (click)="downloadAlbum(album)" id="download-album">
+                <img alt="download" src="assets/images/souvenirs/icon-download-colored.svg" />
+                <span class="ms-2">Télécharger</span>
+            </button>
+            <button class="btn btn-secondary display-none-xsm" href="#" (click)="openDeleteAlbumModal(album)"
+                id="delete-album" *ngIf="hasDeletePermission()">
+                <img alt="delete" src="assets/images/souvenirs/icon-trash-colored.svg" />
+                <span class="ms-2">Supprimer</span>
+            </button>
+        </div>
+    </div>
+    <div *ngIf="!isAlbumEmpty && hasWritePermission()" class="align-items-center my-3 ps-0">
+        <button class="ms-auto btn btn-primary w-100-xsm" href="#" (click)="openSelectAddUploadModal()" id="add-memory">
+            <img alt="download" src="assets/images/souvenirs/icon-plus-white.svg" width="20" class="me-1" />
+            <span>Ajouter un souvenir</span>
+        </button>
+    </div>
+    <div *ngIf="error$ | async" class="content">
+        <div class="alert alert-warning" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <span>Vous n'avez pas les autorisations pour afficher les souvenirs.</span>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="!(error$ | async)" class="main-content">
+    <!-- Empty content with no souvenirs -->
+    <div *ngIf="isAlbumEmpty" class="flex-block-column justify-content-center align-items-center">
+        <img id="img_album_empty" alt="Empty album" class="border-radius-xl scale-1-5 mb-5 pt-2"
+            src="assets/images/souvenirs/empty-album.svg" />
+        <div *ngIf="hasWritePermission()">
+            <span class="txt-heading-small-strong fs-3">Ajouter un ou plusieurs souvenirs depuis :</span>
+            <div class="btn-white-shadow mt-3 mb-1 typo-monoline-large d-flex justify-content-between align-items-center "
+                (click)="openUploadSouvenirPopup()" id="upload-memory">
+                <span>Vos fichiers</span>
+                <img alt="icon" src="assets/images/souvenirs/icon-arrow-colored.svg" />
+            </div>
+            <div class="btn-white-shadow mt-3 mb-1 typo-monoline-large d-flex justify-content-between align-items-center"
+                *ngIf="albumAllSouvenirs?.nbDocuments > 0" (click)="openAddSouvenirPopup()" id="import-memory">
+                <span>Vos souvenirs déjà importés</span>
+                <img alt="icon" src="assets/images/souvenirs/icon-arrow-colored.svg" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Souvenirs -->
+    <div *ngIf="!isAlbumEmpty" class="card-document">
+        <div class="my-3">
+            <div class="row g-4">
+                <div *ngFor="let souvenir of souvenirs" class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <app-souvenir-preview [actionButton]="true" [souvenir]="souvenir"
+                        (onSelection)="onClickSouvenir($event)" (dataChanged)="loadSouvenirs()"></app-souvenir-preview>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

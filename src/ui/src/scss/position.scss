@@ -1,0 +1,28 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.sticky-top {
+    z-index: 999;
+}
+
+.position-top-right {
+    top: 0;
+    right: 0;
+}
+
+.position-top-left {
+    top: 0;
+    left: 0;
+}
+
+.border-radius-xl {
+    border-radius: 16px;
+}
+
+.w-90 {
+    width: 90%;
+}

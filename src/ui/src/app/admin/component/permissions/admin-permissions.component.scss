@@ -1,0 +1,33 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+table,
+caption,
+th,
+td {
+    border: 1px solid gray;
+    padding-left: 1rem;
+    padding-right: 1rem;
+}
+
+.view{
+    color: green;
+}
+
+.edit{
+    color: orange;
+}
+
+.delete{
+    color: red;
+}
+
+ tr:nth-child(even) {
+    background-color: white; 
+}

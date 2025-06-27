@@ -1,0 +1,140 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+    <div>
+        <button (click)="this.relativeNavigateTo(NavigationEnum.SOUVENIRS_ALBUM_DETAILS, {albumName:albumName})" id="all-memories"
+            class="btn btn-tertiary">
+            <i class="bi bi-chevron-left me-1"></i>
+            Retour aux souvenirs
+        </button>
+    </div>
+    <div *ngIf="error$ | async" class="content">
+        <div class="alert alert-warning" role="alert">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <span>Vous n'avez pas les autorisations pour afficher les souvenirs.</span>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="!(error$ | async)" class="main-content container-fluid">
+    <app-file-upload #fileUpload (fileSelected)="fileSelected($event)"></app-file-upload>
+
+    <div *ngIf="souvenirSrcUrl" class="d-flex justify-content-center ">
+        <div class="image-container container-shadow">
+            <div class="buttons-container">
+                <button class="btn align-items-center px-1 me-2" (click)="downloadSouvenir()" id="download-memory">
+                    <img alt="download" src="assets/images/souvenirs/icon-download-grey.svg" />
+                    <span class="txt-body-small-regular-medium ms-1">Télécharger</span>
+                </button>
+                <button class="btn align-items-center px-1 me-2" (click)="openUploadDiag()" id="replace-memory"
+                    *ngIf="hasWritePermission()">
+                    <img alt="download" src="assets/images/souvenirs/icon-replace.svg" />
+                    <span class="txt-body-small-regular-medium ms-1">Remplacer</span>
+                </button>
+                <button class="btn align-items-center px-1" (click)="openDeleteModal()" id="delete-memory"
+                    *ngIf="hasDeletePermission()">
+                    <img alt="download" src="assets/images/souvenirs/icon-delete.svg" />
+                    <span class="txt-body-small-regular-medium ms-1">Supprimer</span>
+                </button>
+            </div>
+            <img  [src]="souvenirSrcUrl" alt="Description de l'image" class="image img-fluid">
+
+            <div *ngIf="!isModification" class="description pe-5">
+                <span class="typo-monoline-large">{{souvenir.souvenirName}}</span>
+                <div class="d-flex align-items-center">
+                    <img class="me-1 mt-1" src="assets/images/souvenirs/icon-file.svg" />
+                    <span class="mt-1 txt-body-small-regular-medium">{{souvenir.name ?? '-'}}</span>
+                </div>
+
+                <span class="mt-4">Importateur du document</span>
+                <span class="typo-monoline-large">{{souvenirFullName ?? '-'}}</span>
+
+                <span class="mt-4">Date d'ajout du document</span>
+                <span class="typo-monoline-large">{{souvenir.uploadDate | date_custom}}</span>
+
+                <span class="mt-4">Date du souvenir :</span>
+                <span class="typo-monoline-large">{{souvenir.souvenirDate | date_custom }}</span>
+
+                <span class="mt-4">Lieu du souvenir</span>
+                <span class="typo-monoline-large">{{souvenir.souvenirPlace ?? '-'}}</span>
+
+                <span class="mt-4">Description : </span> 
+                <span class="typo-monoline-large">{{souvenir.souvenirDescription ?? '-'}}</span>
+                
+                <button class="btn btn-tertiary mt-auto text-align-right ms-auto" 
+                        (click)="displayModification()" id="update-memory"
+                        *ngIf="hasWritePermission()">
+                        <i class="bi bi-pencil me-1"></i>
+                    <span >Modifier</span>
+                </button>
+            </div>
+
+            <!-- form to edit souvenir info-->
+            <form *ngIf="isModification" [formGroup]="form" class="description pe-5 ">
+                <app-privacy-reminder></app-privacy-reminder>
+                
+                <label for="souvenirName">Nom du souvenir</label>
+                <input formControlName="name" name="souvenirName" type="text" class="form-control" id="souvenirName"
+                    placeholder="Saisissez le nom" />
+                 <div class="invalid-feedback d-block" *ngIf="form.get('name').invalid && form.get('name').touched">
+                    <small>Nom obligatoire avec maximum 50 caractères</small>
+                </div>
+
+                <div class="d-flex align-items-center mt-1">
+                    <img class="me-1 mt-1" src="assets/images/souvenirs/icon-file.svg" />
+                    <span class="mt-1 txt-body-small-regular-medium">{{souvenir.name ?? '-'}}</span>
+                </div>
+
+                <span class="mt-4">Importateur du document</span>
+                <span class="typo-monoline-large">{{souvenirFullName ?? '-'}}</span>
+
+                <span class="mt-4">Date d'ajout du document</span>
+                <span class="typo-monoline-large">{{souvenir.uploadDate | date_custom}}</span>
+
+                <span class="mt-4">Date du souvenir :</span>
+                <app-date-picker 
+                    placeholder="Sélectionnez la date"
+                    [dateSelected]="dateSelected"
+                    [readonly]="false"
+                    (dateSelection)="onDateSelection($event)">
+                </app-date-picker>
+                 <div class="invalid-feedback d-block" *ngIf="form.get('date').invalid && form.get('date').touched">
+                    <small>Date obligatoire au format DD/MM/YYYY</small>
+                </div>
+
+                <span class="mt-4">Lieu du souvenir</span>
+                <input formControlName="place" name="souvenirName" type="text" class="form-control" id="souvenirPlace"
+                        placeholder="Saisissez un lieu" />
+                 <div class="invalid-feedback d-block" *ngIf="form.get('place').invalid && form.get('place').touched">
+                    <small>Maximum 100 caractères</small>
+                </div>
+
+                <span class="mt-4">Description : </span> 
+                <textarea formControlName="description" class="form-control" id="input-description" 
+                            rows="5" placeholder="Saisissez une description">
+                </textarea>
+                 <div class="invalid-feedback d-block" *ngIf="form.get('description').invalid && form.get('description').touched">
+                    <small>Maximum 500 caractères</small>
+                </div>
+
+                 <div class="invalid-feedback d-block" *ngIf="errorSave">
+                    <small>Erreur pendant l'enregistrement des données du souvenir</small>
+                </div>
+                <div class="mt-auto d-flex flex-row pt-3">
+                    <button class="btn btn-tertiary ms-auto" (click)="cancelModification()" id="cancel-update-memory">
+                        Annuler
+                    </button>
+                    <button class="btn btn-primary ms-auto me-0" (click)="submitChanges()" id="save-memory">
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

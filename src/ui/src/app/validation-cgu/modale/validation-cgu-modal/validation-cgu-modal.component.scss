@@ -1,0 +1,45 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.content-cgu {
+    display: flex;
+    padding-bottom: 1.5rem;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0;
+    align-self: stretch;
+    padding: 0.5rem 1.5rem;
+}
+
+.link-cgu {
+    color: $color-content-link;
+}
+
+.footer-cgu {
+    display: flex;
+    padding: 0.5rem 1.5rem 1rem 1.5rem;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+    align-self: stretch;
+}
+
+.logout {
+    display: flex;
+    padding: 0.75rem 1rem 0.75rem 0.75rem;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.logo-cgu {
+    width: 1rem;
+    height: 1rem;
+}

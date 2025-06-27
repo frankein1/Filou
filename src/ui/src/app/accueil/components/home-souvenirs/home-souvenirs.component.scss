@@ -1,0 +1,73 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.card {
+  margin-bottom: 0.625rem;
+}
+
+.commun-style-card {
+  border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
+  box-shadow: 6px 6px 0px 0px #2F2F34;
+  
+  border-radius: 1rem;
+  width: 100%;
+  display: flex;
+  padding: var(--number-spacing-none, 0rem);
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.card-header-home {
+  display: flex;
+  padding: var(--number-spacing-medium, 1rem) var(--number-spacing-xlarge, 1.5rem);
+  align-items: center;
+  gap: var(--number-spacing-medium, 16px);
+  align-self: stretch;
+
+  border-radius: var(--number-radius-none, 0px);
+
+  color: var(--color-neutral-content-strong, #2F2F34);
+  
+  font-family: Nunito;
+  font-size: 1.25rem;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 120%;
+  
+  letter-spacing: -0.4px;
+}
+
+.title-card {
+  display: flex;
+  align-items: center;
+  gap: var(--number-spacing-small, 12px);
+  flex: 1 0 0;
+}
+
+.ratio-1x2 {
+  aspect-ratio: 1 / 2;
+}
+
+.img-cover {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+.img-container {
+  aspect-ratio: 4 / 5;
+  flex: 0 0 auto;
+  overflow: hidden;
+  margin-right: 1rem;
+}
+
+.img-container img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0.8rem;
+}

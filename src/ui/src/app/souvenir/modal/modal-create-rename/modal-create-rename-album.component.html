@@ -1,0 +1,45 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<app-spinner />
+<form>
+    <div class="modal-header border-0">
+        <span class="title-nunito-strong">
+            <img class="card-icon me-2" alt="title-icon" src="assets/images/souvenirs/icon-folder.svg"/>
+            <span *ngIf="isCreation">Créer un album</span>
+            <span *ngIf="!isCreation">Renommer l'album</span>
+        </span>
+        <button id="btn-close" type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+    </div>
+
+    <div class="modal-body">
+        <app-alert></app-alert>
+         <app-privacy-reminder></app-privacy-reminder>
+        <div class="row">
+            <div class="col ">
+                <span>Nom de l'album</span>
+                <input id="albumName" type="text" class="form-control  form-control-sm w-100 mt-2"
+                    [disabled]="onGoing" #name="ngModel" required minlength="3" [(ngModel)]="newAlbumName"
+                    name="newAlbumName" />
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer border-0">
+        <button id="btn-cancel" class="btn btn-tertiary me-2" (click)="close()"
+            [disabled]="onGoing">Annuler</button>
+        <button id="btn-submit" *ngIf="!onGoing" class="btn btn-primary" (click)="createOrRenameAlbum()" 
+                [disabled]="isButtonDisabled">
+            <span *ngIf="isCreation">Créer</span>
+            <span *ngIf="!isCreation">Renommer</span>
+        </button>
+        <button *ngIf="onGoing" class="btn btn-primary" type="button" disabled>
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Création...
+        </button>
+    </div>
+</form>

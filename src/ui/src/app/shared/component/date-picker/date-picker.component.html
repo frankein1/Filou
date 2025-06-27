@@ -1,0 +1,34 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="input-group w-100" id="{{uniqueId}}" >
+  <div class="position-relative w-100 cursor-pointer" (click)="openReadOnly()" >
+    <span class="position-absolute top-50 start-20 translate-middle-y ps-3 fs-3 cursor-pointer" (click)="open()">
+        <i class="bi bi-calendar4"></i>
+    </span>
+    <input type="text" class="form-control ps-5 w-100"  id="dateRange"
+      [placeholder]="placeholder" 
+      name="dp"
+      [disabled]="disabled"
+      ngbDatepicker 
+      autocomplete="off"
+      #d="ngbDatepicker" 
+      [dayTemplate]="dayTemplate"
+      [(ngModel)]="dateSelected"
+      (ngModelChange)="onDateEdit($event)"
+      [autoClose]="'outside'"
+      [readonly]="readonly"
+      [minDate]="minDate"
+      (dateSelect)="onDateSelection($event)" placement="bottom-left" />
+</div>
+</div>
+
+<ng-template #dayTemplate let-date="date" let-focused="focused" let-selected="selected">
+  <span class="custom-day" [class.selected-day]="selected || focused">
+    {{ date.day }}
+  </span>
+</ng-template>

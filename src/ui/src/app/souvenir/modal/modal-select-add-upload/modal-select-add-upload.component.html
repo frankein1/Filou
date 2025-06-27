@@ -1,0 +1,42 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form>
+    <div class="modal-header border-0">
+        <span class="title-nunito-strong">
+            <img class="card-icon me-2" alt="title-icon" src="assets/images/document/icon-upload-title.svg"/>
+            <span>Ajouter un ou plusieurs souvenirs</span>
+        </span>
+        <button id="btn-close" type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+    </div>
+
+    <div class="modal-body">
+         <app-privacy-reminder></app-privacy-reminder>
+        <div class="flex-block-column justify-content-center align-items-center">
+            <img id="img_album_empty" alt="Empty album" class="border-radius-xl scale-1-5 mb-5" 
+                    src="assets/images/souvenirs/empty-album.svg" />
+            <div>
+                <div class="btn-white-shadow  mt-3 typo-monoline-large d-flex justify-content-between"
+                    id="btn-upload"
+                    (click)="openUploadSouvenirPopup()">
+                    <span>Depuis vos fichiers</span>
+                    <img alt="icon" src="assets/images/souvenirs/icon-arrow-colored.svg" />
+                </div>
+                <div class="btn-white-shadow mt-3 typo-monoline-large d-flex justify-content-between"
+                    *ngIf="albumAllSouvenirs.nbDocuments > 0" id="btn-add"
+                    (click)="openAddSouvenirPopup()">
+                    <span>Depuis vos souvenirs déjà importés</span>
+                    <img alt="icon" src="assets/images/souvenirs/icon-arrow-colored.svg" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer border-0">
+        <button id="btn-cancel" type="button" class="btn btn-tertiary me-2" (click)="close()">Annuler</button>
+    </div>
+</form>

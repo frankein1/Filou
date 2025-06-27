@@ -1,0 +1,49 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+
+    <app-answer-form-back-btn></app-answer-form-back-btn>
+    <app-header-title title="Questionnaire d'auto-évaluation"></app-header-title>
+    <!-- <app-header-title title="Questionnaire d'auto-évaluation"></app-header-title> -->
+</div>
+<div class="main-content container">
+    <div class="main-container">
+        <h2>Les thématiques</h2>
+        <p id="thematic-title">Pour valider ton questionnaire, tu dois compléter toutes les thématiques</p>
+
+        <div class="thematic-sheet-container">
+            <div class="thematic-sheet-block"
+                 *ngFor="let thematicsheet of currentForm?.thematicSheets" (click)="onThematicSheetClick(thematicsheet)"
+                 [attr.id]="'thematic-' + thematicsheet.id">
+                <div class="number-container" [ngClass]="isThematicCompleted(thematicsheet) ? 'good-number' : 'bad-number'">
+                    <p>{{currentForm.thematicSheets.indexOf(thematicsheet)+1}}</p>
+                </div>
+                <div class="thematic-sheet-informations">
+                    <h3>{{thematicsheet.title}}</h3>
+                    <div *ngIf="!isThematicCompleted(thematicsheet)"  class="thematic-sheet-progess">
+                        <div class="progress-container">
+                            <div class="progress-bar" [style.width.%]="getProgress(thematicsheet)"></div>
+                        </div>
+                        <p>{{answeredQuestions(thematicsheet)}}/{{totalQuestions(thematicsheet)}}</p>
+                    </div>
+                    <div *ngIf="isThematicCompleted(thematicsheet)" class="thematic-sheet-progess">
+                        <img src="assets/images/forms/thematic_complete.svg" alt="Description de l'image">
+                    </div>
+                </div>
+                <img src="assets/images/forms/arrow_right.svg" class="img-fluid" class="arrow-icon">
+            </div>
+        </div>
+        <div class="save-btn-container">
+            <button id="send-form" class="btn btn-primary save-btn" [disabled]="!canValidAnswer" (click)="submitAnswer()">
+                Envoyer le questionnaire
+            </button>
+        </div>
+    </div>
+</div>
+

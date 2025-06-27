@@ -1,0 +1,204 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header" id="modal-header">
+    <div class="modal-left" id="modal-left">
+        <img alt="icon" class="modal-icon" id="modal-icon" src="assets/images/portrait/iconeCentreOf.svg" />
+        <div class="titre-model" id="modal-title">{{ generateMessage("title") | translate}}</div>
+    </div>
+    <button id="modal-close-btn" (click)="cancel()" class="modal-close">&times;</button>
+</div>
+<div class="modal-body" id="modal-body">
+    <app-privacy-reminder></app-privacy-reminder>
+    <form [formGroup]="centerOfInterestForm" id="centerOfInterest-form">
+        <div class="row" id="form-row">
+            <div class="col-4 sidebar-col" id="sidebar-col">
+                <div class="sidebar" id="sidebar">
+                    <button id="tab-couleurEtAnimal-btn" (click)="setActiveTab('couleurEtAnimal')"
+                        [class.active]="activeTab === 'couleurEtAnimal'" class="sidebar-tab">
+                        {{ getGenericMessage("couleurEtAnimal") | translate}}
+                    </button>
+                    <button id="tab-alimentation-btn" (click)="setActiveTab('alimentation')"
+                        [class.active]="activeTab === 'alimentation'" class="sidebar-tab">
+                        {{ getGenericMessage("alimentation") | translate}}
+                    </button>
+                    <button id="tab-divertissement-btn" (click)="setActiveTab('divertissement')"
+                        [class.active]="activeTab === 'divertissement'" class="sidebar-tab">
+                        {{ getGenericMessage("divertissement") | translate}}
+                    </button>
+                </div>
+            </div>
+            <div class="col-8 responsive-col" id="form-content-col">
+                <div *ngIf="activeTab === 'couleurEtAnimal'" class="form-section-couleurEtAnimal"
+                    id="couleurEtAnimal-section">
+                    <div class="row" id="row-11">
+                        <div class="col-12 mb-3" id="couleur-col-1">
+                            <div class="form-group" id="couleur-form-group">
+                                <label id="couleur-label" for="couleur">{{ generateMessage("maCouleurPrefere") |
+                                    translate}}</label>
+                                <input id="couleur" class="form-control" formControlName="couleurPreferee"
+                                    placeholder="Ex : Bleu" type="text" maxlength="50" />
+                            </div>
+                        </div>
+                        <div class="col-12" id="animal-col-2">
+                            <div class="form-group" id="animal-form-group">
+                                <label id="animal-label" for="animal">{{ generateMessage("monAnimalPrefere") |
+                                    translate}}</label>
+                                <input id="animal" formControlName="animalPrefere" placeholder="Ex : Lapin"
+                                    class="form-control" type="text" maxlength="50" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'alimentation'" class="form-section-alimentation" id="alimentation-section">
+                    <div class="row" id="row-12">
+                        <div class="col-12 mb-3" id="mange-col-1">
+                            <div class="form-group" id="mange-form-group">
+                                <label id="favorite-food-label" for="mange">{{ generateMessage("ceQueAdoreManger") |
+                                    translate}}</label>
+                                <small id="favorite-food-subtitle">{{ getGenericMessage("subtitle1") | translate
+                                    }}</small>
+                                <div id="mange" class="input-tag-container" (click)="foodInput.focus()">
+                                    <span class="tag tag-item-mange"
+                                        *ngFor="let food of favoriteFoodsArray.controls; let i = index">
+                                        {{ food.value }}
+                                        <span id="likedFood-{{i}}" class="remove-tag" (click)="removeFood(i)">×</span>
+                                    </span>
+                                    <input id="favorite-food-input" #foodInput type="text"
+                                        (keydown.enter)="addFood($event)" (keydown.backspace)="handleBackspace($event)"
+                                        (keydown)="virguleKeydown($event)" placeholder="Ex : Les pâtes carbonara"
+                                        autocomplete="off" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12" id="mangePas-col-2">
+                            <div class="form-group" id="mangePas-form-group">
+                                <label id="disliked-food-label" for="mangePas">{{ generateMessage("ceQueNaimePasManger")
+                                    | translate}}</label>
+                                <small id="disliked-food-subtitle">{{ getGenericMessage("subtitle1") | translate
+                                    }}</small>
+                                <div id="mangePas" class="input-tag-container" (click)="dislikeFoodInput.focus()">
+                                    <span class="tag tag-item-pas-mange"
+                                        *ngFor="let food of dislikedFoodsArray.controls; let i = index">
+                                        {{ food.value }}
+                                        <span id="dislikedFood-{{i}}" class="remove-tag"
+                                            (click)="removeDislikedFood(i)">×</span>
+                                    </span>
+                                    <input id="disliked-food-input" #dislikeFoodInput type="text"
+                                        (keydown.enter)="addDislikedFood($event)"
+                                        (keydown.backspace)="handleDislikeBackspace($event)"
+                                        (keydown)="virguleDislikeKeydown($event)"
+                                        placeholder="Ex : Les choux de Bruxelles" autocomplete="off" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'divertissement'" class="form-section-divertissement"
+                    id="divertissement-section">
+                    <div class="row" id="row-13">
+                        <div class="col-12 mb-3" id="musique-col-1">
+                            <div class="form-group" id="musique-form-group">
+                                <label id="favorite-music-label" for="musique">{{
+                                    generateMessage("musiquesOuArtistesPreferes") | translate}}</label>
+                                <small id="favorite-music-subtitle">{{ getGenericMessage("subtitle2") | translate
+                                    }}</small>
+                                <div id="musique" class="input-tag-container" (click)="musicInput.focus()">
+                                    <span class="tag tag-item-musiquesOuArtistesPreferes"
+                                        *ngFor="let music of favoriteMusicArray.controls; let i = index">
+                                        {{ music.value }}
+                                        <span id="favoriteMusic-{{i}}" class="remove-tag"
+                                            (click)="removeFavoriteMusic(i)">×</span>
+                                    </span>
+                                    <input id="favorite-music-input" #musicInput type="text"
+                                        (keydown.enter)="addFavoriteMusic($event)"
+                                        (keydown.backspace)="handleMusicBackspace($event)"
+                                        (keydown)="virguleMusicKeydown($event)" placeholder="Ex : Gims"
+                                        autocomplete="off" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mb-3" id="serie-col-2">
+                            <div class="form-group" id="serie-form-group">
+                                <label id="favorite-serie-label" for="serie">{{
+                                    generateMessage("seriesOuFilmsPreferes")| translate}}</label>
+                                <small id="favorite-serie-subtitle">{{ getGenericMessage("subtitle3") | translate
+                                    }}</small>
+                                <div id="serie" class="input-tag-container" (click)="serieInput.focus()">
+                                    <span class="tag tag-item-seriesOuFilmsPreferes"
+                                        *ngFor="let serie of favoriteSeriesArray.controls; let i = index">
+                                        {{ serie.value }}
+                                        <span id="favoriteSerie-{{i}}" class="remove-tag"
+                                            (click)="removeFavoriteSerie(i)">×</span>
+                                    </span>
+                                    <input id="favorite-serie-input" #serieInput type="text"
+                                        (keydown.enter)="addFavoriteSerie($event)"
+                                        (keydown.backspace)="handleSerieBackspace($event)"
+                                        (keydown)="virguleSerieKeydown($event)"
+                                        placeholder="Ex : Game of Thrones, Le Joker" autocomplete="off" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mb-3" id="livre-col-3">
+                            <div class="form-group" id="livre-form-group">
+                                <label id="favorite-book-label" for="livre">{{
+                                    generateMessage("livresOuBandesDessineesPreferes") | translate}}</label>
+                                <small id="favorite-book-subtitle">{{ getGenericMessage("subtitle4") | translate
+                                    }}</small>
+                                <div id="livre" class="input-tag-container" (click)="livreInput.focus()">
+                                    <span class="tag tag-item-livresOuBandesDessineesPreferes"
+                                        *ngFor="let livre of favoriteBooksArray.controls; let i = index">
+                                        {{ livre.value }}
+                                        <span id="favoriteBook-{{i}}" class="remove-tag"
+                                            (click)="removeFavoriteBook(i)">×</span>
+                                    </span>
+                                    <input id="favorite-book-input" #livreInput type="text"
+                                        (keydown.enter)="addFavoriteBook($event)"
+                                        (keydown.backspace)="handleBookBackspace($event)"
+                                        (keydown)="virguleBookKeydown($event)" placeholder="Ex : Hunter x Hunter"
+                                        autocomplete="off" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12" id="temps-col-4">
+                            <div class="form-group" id="temps-form-group">
+                                <label id="favorite-hobby-label" for="temps">{{ generateMessage("passeTemps") |
+                                    translate}}</label>
+                                <small id="favorite-hobby-subtitle">{{ getGenericMessage("subtitle5") | translate
+                                    }}</small>
+                                <div id="temps" class="input-tag-container" (click)="tempsInput.focus()">
+                                    <span class="tag tag-item-passeTemps"
+                                        *ngFor="let temps of favoriteHobbiesArray.controls; let i = index">
+                                        {{ temps.value }}
+                                        <span id="favoriteHobby-{{i}}" class="remove-tag"
+                                            (click)="removeFavoriteHobby(i)">×</span>
+                                    </span>
+                                    <input id="favorite-hobby-input" #tempsInput type="text"
+                                        (keydown.enter)="addFavoriteHobby($event)"
+                                        (keydown.backspace)="handleHobbyBackspace($event)"
+                                        (keydown)="virguleHobbyKeydown($event)"
+                                        placeholder="Ex : Jouer aux jeux vidéos et voir mes amis" autocomplete="off" />
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button (click)="cancel()" id="cancel-btn" class="btn btn-tertiary" type="button">{{'buttons.cancel' |
+        translate}}</button>
+    <button (click)="saveChanges()" id="save-btn" class="btn btn-primary"
+        [disabled]="!centerOfInterestForm.dirty || !centerOfInterestForm.valid" type="button">{{'buttons.save' |
+        translate}}</button>
+</div>

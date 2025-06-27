@@ -1,0 +1,208 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header" id="modal-header">
+    <div class="modal-left" id="modal-left">
+        <img alt="icon" id="modal-icon" class="modal-icon" src="assets/images/profilEnfant/icontitleSante.svg" />
+        <div class="titre-model" id="modal-title">{{'menuProfilEnfant.popupHealthy.titre' | translate}}</div>
+    </div>
+    <button id="modal-close-btn" (click)="cancel()" class="modal-close">&times;</button>
+</div>
+
+<div class="modal-body" id="modal-body">
+   <app-privacy-reminder></app-privacy-reminder>
+
+    <form [formGroup]="profilMedicalForm" id="profil-medical-form">
+        <div class="row" id="form-row">
+            <div class="col-4 sidebar-col" id="sidebar-col">
+                <div class="sidebar" id="sidebar">
+                    <button id="tab-profil-btn" (click)="setActiveTab('profil')" [class.active]="activeTab === 'profil'"
+                        class="sidebar-tab">
+                        {{'menuProfilEnfant.popupHealthy.profil' | translate}}
+                    </button>
+                    <button id="tab-medecinTrait-btn" (click)="setActiveTab('medecinTrait')"
+                        [class.active]="activeTab === 'medecinTrait'" class="sidebar-tab">
+                        {{'menuProfilEnfant.popupHealthy.medecinTrait' | translate}}
+                    </button>
+                    <button id="tab-suiviMedic-btn" (click)="setActiveTab('suiviMedic')"
+                        [class.active]="activeTab === 'suiviMedic'" class="sidebar-tab">
+                        {{'menuProfilEnfant.popupHealthy.suiviMedic' | translate}}
+                    </button>
+                </div>
+            </div>
+            <div class="col-8 responsive-col">
+                <div *ngIf="activeTab === 'profil'" class="form-section-profil">
+                    <div class="row mb-3">
+                        <!-- Notification MDPH -->
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label for="notif">{{'menuProfilEnfant.popupHealthy.mdphNotification' |
+                                    translate}}</label>
+                                <span id="notif">{{ profilMedicalForm.get('mdphNotification')?.value }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Prénom et nom du référent -->
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label for="referent">{{'menuProfilEnfant.popupHealthy.referent' | translate}}</label>
+                                <input class="form-control" formControlName="referent" id="referent" maxlength="100"
+                                    placeholder="Jacques Dupont" type="text"
+                                    [class.is-invalid]="profilMedicalForm.get('referent')?.invalid && profilMedicalForm.get('referent')?.touched">
+                                <div class="invalid-feedback"
+                                    *ngIf="profilMedicalForm.get('referent')?.invalid && profilMedicalForm.get('referent')?.touched">
+                                    <small *ngIf="profilMedicalForm.get('referent')?.hasError('maxlength')">
+                                        {{ 'menuProfilEnfant.popupHealthy.invalidText100' | translate }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <!-- Allergies et traitements -->
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label id="allergy-label">{{'menuProfilEnfant.popupHealthy.allergy' |
+                                    translate}}</label>
+                                <small>{{ 'menuProfilEnfant.popupHealthy.subtitle1' | translate }}</small>
+                                <div id="allergy-input-container" (click)="allergyInput.focus()">
+                                    <span *ngFor="let allergy of allergies.controls; let i = index" class="tag"
+                                        id="allergy-tag-{{ i }}">
+                                        {{ allergy.value }}
+                                        <span id="remove-allergy-tag-{{ i }}" (click)="removeAllergy(i)"
+                                            class="remove-tag">×</span>
+                                    </span>
+                                    <input id="allergy-input" #allergyInput (keydown)="virguleKeydownAllergy($event)"
+                                        (keydown.backspace)="handleBackspaceAllergy($event)"
+                                        (keydown.comma)="addAllergy($event)" (keydown.enter)="addAllergy($event)"
+                                        placeholder="Ex : Nocé [Épinéphrine]" class="form-control" type="text" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Opérations -->
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label>{{'menuProfilEnfant.popupHealthy.operation' | translate}}</label>
+                                <small>{{ 'menuProfilEnfant.popupHealthy.subtitle2' | translate }}</small>
+                                <div (click)="operationInput.focus()">
+                                    <span *ngFor="let operation of operations.controls; let i = index" class="tag"
+                                        id="operation-tag-{{ i }}">
+                                        {{ operation.value }}
+                                        <span id="remove-operation-tag-{{ i }}" (click)="removeOperation(i)"
+                                            class="remove-tag">×</span>
+                                    </span>
+                                    <input #operationInput id="operation-input"
+                                        (keydown)="virguleKeydownOperation($event)"
+                                        (keydown.backspace)="handleBackspaceOperation($event)"
+                                        (keydown.comma)="addOperation($event)" (keydown.enter)="addOperation($event)"
+                                        placeholder="Ex : Opération du genou droit" class="form-control" type="text" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <!-- Appareillage -->
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label>{{'menuProfilEnfant.popupHealthy.appareil' | translate}}</label>
+                                <small>{{ 'menuProfilEnfant.popupHealthy.subtitle3' | translate }}</small>
+                                <div (click)="appareillageInput.focus()">
+                                    <span *ngFor="let appareil of appareillages.controls; let i = index" class="tag">
+                                        {{ appareil.value }}
+                                        <span (click)="removeAppareillage(i)" class="remove-tag">×</span>
+                                    </span>
+                                    <input #appareillageInput id="appareillage-input"
+                                        (keydown)="virguleKeydownAppareillage($event)"
+                                        (keydown.backspace)="handleBackspaceAppareillage($event)"
+                                        (keydown.comma)="addAppareillage($event)"
+                                        (keydown.enter)="addAppareillage($event)" placeholder="Ex : Appareil dentaire"
+                                        class="form-control" type="text" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'medecinTrait'" class="form-section-medecinTrait">
+                    <div class="row mb-3">
+                        <!-- Prénom et nom du médecin traitant -->
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label for="medecinName">{{'menuProfilEnfant.popupHealthy.labels.name' |
+                                    translate}}</label>
+                                <input class="form-control" formControlName="medecinName" id="medecinName"
+                                    maxlength="100" placeholder="Ex. John Doe" type="text">
+                                <div *ngIf="profilMedicalForm.get('medecinName')?.invalid && profilMedicalForm.get('medecinName')?.touched"
+                                    class="text-danger">
+                                    <small *ngIf="profilMedicalForm.get('medecinName')?.errors?.['maxlength']">
+                                        {{ 'menuProfilEnfant.popupHealthy.invalidText100' | translate }}.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Téléphone du médecin traitant -->
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label for="medecinPhone">{{ 'menuProfilEnfant.popupHealthy.labels.phone' | translate
+                                    }}</label>
+                                <input id="medecinPhone" formControlName="medecinPhone" placeholder="03 80 76 97 97"
+                                    type="text" maxlength="15" class="form-control"
+                                    [class.is-invalid]="profilMedicalForm.get('medecinPhone')?.invalid && profilMedicalForm.get('medecinPhone')?.touched" />
+                                <div class="invalid-feedback"
+                                    *ngIf="profilMedicalForm.get('medecinPhone')?.invalid && profilMedicalForm.get('medecinPhone')?.touched">
+                                    <small *ngIf="profilMedicalForm.get('medecinPhone')?.hasError('pattern')">
+                                        {{ 'menuProfilEnfant.popupHealthy.invalidPhone' | translate }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'suiviMedic'" class="form-section-suiviMedic">
+                    <div class="row mb-3">
+                        <div *ngIf="selectedSuiviIndex >= 0" class="col">
+                            <button id="suivi-btn-{{ i }}" (click)="selectSuivi(i)"
+                                *ngFor="let suivi of profilMedicalForm.get('medicalFollowUps').value; let i = index"
+                                [ngClass]="{ 'active': selectedSuiviIndex === i }" class="btn-custum-suivi-name">
+                                {{ suivi.name || 'Nouveau suivi' | truncateText:20 }}
+                            </button>
+                        </div>
+                        <div class="col justify-items-end-custom">
+                            <button id="add-suivi-btn" (click)="addSuivi()" [disabled]="!isSuiviValid()"
+                                class="btn btn-secondary d-flex align-items-center">
+                                <img *ngIf="isSuiviValid()" alt="icon" class="icon-plus"
+                                    src="assets/images/commun/plus.svg" />
+                                <img *ngIf="!isSuiviValid()" alt="icon" class="icon-plus"
+                                    src="assets/images/commun/plus-disabled.svg" />
+                                {{ 'buttons.add' | translate }}
+                            </button>
+                        </div>
+                    </div>
+                    <app-suivi-modal (suiviRemoved)="removeSuivi(selectedSuiviIndex)"
+                        (suiviUpdated)="onSuiviUpdated(selectedSuiviIndex, $event)" *ngIf="selectedSuiviIndex >= 0"
+                        [suivi]="profilMedicalForm.get('medicalFollowUps').value[selectedSuiviIndex]">
+                    </app-suivi-modal>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer align-items-end">
+    <div class="modal-footer-buttons">
+        <button (click)="cancel()" id="cancel-btn" class="btn btn-tertiary" type="button">{{'buttons.cancel' |
+            translate}}</button>
+        <button (click)="saveChanges()" id="save-btn" class="btn btn-primary" [disabled]="!canSave()"
+            type="button">{{'buttons.save' | translate}}</button>
+    </div>
+    <div *ngIf="!canSave()" class="no-active-error-message-container">
+        <div class="invalid-feedback d-block">
+            <small>Enregistrement indisponible - Veuillez remplir tous les champs</small>
+        </div>
+    </div>
+</div>

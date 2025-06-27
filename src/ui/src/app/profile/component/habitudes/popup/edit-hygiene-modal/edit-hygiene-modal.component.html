@@ -1,0 +1,97 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+    <div class="modal-left">
+        <img alt="icon" class="modal-icon" id="modalIcon" src="assets/images/life-habits/hygiene.svg" />
+        <div class="titre-model" id="titreModal">{{ 'menuProfilEnfant.popupHygiene.titre' | translate }}</div>
+    </div>
+    <button id="modalClose" (click)="cancel()" class="modal-close">&times;</button>
+</div>
+
+<div id="modalBody" class="modal-body">
+    <app-privacy-reminder></app-privacy-reminder>
+    <form [formGroup]="hygieneForm">
+        <div class="row mb-3">
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="enuresis"
+                        [ngStyle]="{'color': hygieneForm.get('enuresis')?.invalid && hygieneForm.get('enuresis')?.touched ? 'red' : 'rgb(100, 100, 100)'}">{{
+                        'menuProfilEnfant.popupHygiene.labels.enuresis' | translate }}
+                    </label>
+                    <input
+                        [class.is-invalid]="hygieneForm.get('enuresis')?.invalid && hygieneForm.get('enuresis')?.touched"
+                        class="form-control" formControlName="enuresis" id="enuresis" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupHygiene.placeholders.enuresis' | translate }}" />
+                    <div *ngIf="hygieneForm.get('enuresis')?.invalid && hygieneForm.get('enuresis')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="hygieneForm.get('enuresis')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupHygiene.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="encopresis">{{ 'menuProfilEnfant.popupHygiene.labels.encopresis' | translate }}</label>
+                    <input
+                        [class.is-invalid]="hygieneForm.get('encopresis')?.invalid && hygieneForm.get('encopresis')?.touched"
+                        class="form-control" formControlName="encopresis" id="encopresis" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupHygiene.placeholders.encopresis' | translate }}" />
+                    <div *ngIf="hygieneForm.get('encopresis')?.invalid && hygieneForm.get('encopresis')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="hygieneForm.get('encopresis')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupHygiene.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="bodyCare"
+                        [ngStyle]="{'color': hygieneForm.get('bodyCare')?.invalid && hygieneForm.get('bodyCare')?.touched ? 'red' : 'rgb(100, 100, 100)'}">{{
+                        'menuProfilEnfant.popupHygiene.labels.bodyCare' | translate }}
+                    </label>
+                    <input
+                        [class.is-invalid]="hygieneForm.get('bodyCare')?.invalid && hygieneForm.get('bodyCare')?.touched"
+                        class="form-control" formControlName="bodyCare" id="bodyCare" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupHygiene.placeholders.bodyCare' | translate }}" />
+                    <div *ngIf="hygieneForm.get('bodyCare')?.invalid && hygieneForm.get('bodyCare')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="hygieneForm.get('bodyCare')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupHygiene.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="other">{{ 'menuProfilEnfant.popupHygiene.labels.other' | translate }}</label>
+                    <input [class.is-invalid]="hygieneForm.get('other')?.invalid && hygieneForm.get('other')?.touched"
+                        class="form-control" formControlName="other" id="other" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupHygiene.placeholders.other' | translate }}" />
+                    <div *ngIf="hygieneForm.get('other')?.invalid && hygieneForm.get('other')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="hygieneForm.get('other')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupHygiene.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer" id="modalFooter">
+    <button (click)="cancel()" class="btn btn-tertiary" type="button" id="btnCancel">{{'buttons.cancel' |
+        translate}}</button>
+    <button (click)="saveChanges()" class="btn btn-primary" type="button" id="btnSave">{{'buttons.save' |
+        translate}}</button>
+</div>

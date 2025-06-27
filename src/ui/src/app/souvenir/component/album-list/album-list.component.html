@@ -1,0 +1,92 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div *ngIf="!(error$ | async)" class="main-content container-fluid">
+    <!-- Empty content with no album -->
+    <div *ngIf="albums?.length == 0" class="flex-block-column justify-content-center align-items-center">
+        <img id="img_album_empty" alt="Empty album" class="border-radius-xl w-25 px-5 pb-5" 
+             src="assets/images/souvenirs/empty-album.svg" />
+
+        <button class="btn btn-primary" id="create-album-button"
+                *ngIf="hasWritePermission()" href="#" (click)="openNewAlbumModal()" >
+                <img alt="download" src="assets/images/souvenirs/icon-plus-white.svg" width="20" class="me-1"/>
+            <span>Créer un album</span>
+        </button>
+    </div>
+
+    <!-- If at least one album -->
+    <div *ngIf="albums?.length > 0">
+        <div class=" my-3 ps-0">
+            <div class=" align-items-center">
+                <button class="btn btn-primary w-100-xsm " id="create-album-button"
+                        *ngIf="hasWritePermission()" href="#" (click)="openNewAlbumModal()">
+                    <img alt="download" src="assets/images/souvenirs/icon-plus-white.svg" width="20" class="me-1"/>
+                    <span>Créer un album</span>
+                </button>
+            </div>
+        </div>
+        <div class="card-document">
+            <div class="row g-3" >
+                <!-- Blocs with images -->
+                <div *ngFor="let album of albums" class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <div class="block card h-100 border-radius-xl cursor-pointer" (click)="navigateToAlbum($event,album)">
+                        <div class="card-body d-flex flex-column p-4">
+                            <div class="custom-container flex-grow-1">
+                                <div class="position-relative image-container">
+                                    <div *ngIf="album.firstSouvenir as souvenir">
+                                        <img id="img_album_{{souvenir.fileId}}" alt="Empty album"
+                                            class="border-radius-xl image-content" [src]="souvenir.previewUrl"
+                                            (load)="imageLoaded(souvenir)" />
+                                    </div>
+                                    <div *ngIf="!album.firstSouvenir">
+                                        <img id="img_album_{{album.fileId}}" alt="Empty album"
+                                            class="border-radius-xl image-content"
+                                            src="assets/images/souvenirs/empty-album.svg" />
+                                    </div>
+                                    <div *ngIf="isDisplayDropDown(album)" 
+                                        ngbDropdown placement="bottom-end" class="position-absolute position-top-right" 
+                                        (click)="$event.stopPropagation()"  #myDrop="ngbDropdown" >
+                                        <button 
+                                            type="button"
+                                            class="card-button no-caret" 
+                                            id="dropdownManual"
+                                            (click)="$event.stopPropagation()"
+                                            ngbDropdownToggle>
+                                                <img alt="icon" id="remove-hobby-icon" class="icon-dots" 
+                                                                src="assets/images/commun/icon-dots.svg" />
+                                            </button>
+                                        <div ngbDropdownMenu aria-labelledby="dropdownMenuButton">
+                                            <button *ngIf="album.nbDocuments > 0" class="dropdown-item p-2" href="#" 
+                                                    (click)="downloadAlbum($event, album)" id="download-album">
+                                                <img alt="P-diddy" src="assets/images/souvenirs/icon-download.svg" />
+                                                <span class="ms-2 pt-2">Télécharger</span>
+                                            </button>
+                                            <button *ngIf="hasDeletePermission()" class="dropdown-item p-2" href="#" 
+                                                    (click)="openDeleteAlbumModal($event, album)" id="delete-album">
+                                                <img alt="icon" src="assets/images/souvenirs/icon-delete.svg" />
+                                                <span class="ms-2 pt-2">Supprimer</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-container mt-3">
+                                    <a href="#" class="typo-monoline-large text-decoration-none">
+                                        {{album.name}}
+                                    </a>
+                                    <div class="mt-1 typo-monoline-small">
+                                        <span>{{album.nbDocuments}} souvenir</span>
+                                        <span *ngIf="album.nbDocuments > 1">s</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

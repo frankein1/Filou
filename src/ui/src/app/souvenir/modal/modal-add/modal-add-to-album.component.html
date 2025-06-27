@@ -1,0 +1,42 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form>
+    <div class="modal-header border-0">
+        <span class="title-nunito-strong">
+            <img class="card-icon me-2" alt="title-icon" src="assets/images/document/icon-upload-title.svg" />
+            <span>Ajouter depuis vos souvenirs déjà importés</span>
+        </span>
+        <button id="btn-close" type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+    </div>
+
+    <div class="modal-body">
+         <app-privacy-reminder></app-privacy-reminder>
+        <div *ngIf="dataLoaded" class="row g-3 " >
+            <div *ngFor="let souvenir of souvenirs" class="col-12 col-sm-6 col-md-4 col-lg-4">
+                <app-souvenir-preview 
+                    [souvenir]="souvenir" 
+                    [selectionButton]="true"
+                    (onSelection)="onSelection($event)">
+                </app-souvenir-preview>
+            </div>
+            <span *ngIf="!atLeastOneSouvenir" class="text-center body-medium-bold">Aucun souvenir n'a été importé</span>
+        </div>
+    </div>
+
+    <div class="modal-footer border-0">
+        <button id="btn-cancel" class="btn btn-tertiary me-2" (click)="close()" [disabled]="onGoing">Annuler</button>
+        <button id="btn-submit" *ngIf="!onGoing && atLeastOneSouvenir" class="btn btn-primary" (click)="addSouvenirs()"
+            [disabled]="isSubmitDisabled">
+            <span>Ajouter</span>
+        </button>
+        <button *ngIf="onGoing" class="btn btn-primary" type="button" disabled>
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Ajout en cours...
+        </button>
+    </div>
+</form>

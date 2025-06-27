@@ -1,0 +1,26 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div id="list-events-container" [ngClass]="isDesktopView ? 'agenda-events-desktop-list' : 'agenda-events-mobile-list'">
+    <img *ngIf="isDesktopView"
+         src="assets/images/calendar/chevron_double_right.svg"
+         alt="arrow"
+         class="desktop-btn"
+         [ngClass]="isDesktopView ? 'rotate' : ''"
+         (click)="closeModal()" />
+    <div id="day-info" class="day-info">
+        <h2 class="txt-heading-small-strong text-capitalize">{{ isDesktopView ? generateDesktopEventDate() : generateMobileEventDate()}}</h2>
+        <h3 class="txt-heading-xsmall-medium">({{events.length}})</h3>
+    </div>
+    <div class="events-container">
+        <app-event-card-component
+                *ngFor="let event of events"
+                (click)="openEventDetails(event)" (deleteEventSignal)="deleteEvent($event)"
+                [event]="event" [isDekstopView]=isDesktopView >
+        </app-event-card-component>
+    </div>
+</div>

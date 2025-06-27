@@ -1,0 +1,20 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="custom-card">
+    <div class="custom-card-header">
+        <p class="custom-card-number">{{index}}</p>
+        <h2>{{step.title}}</h2>
+    </div>
+    <div class="custom-card-instructions">
+        <img src="{{step.image}}">
+        <div class="custom-card-instruction" *ngFor="let ssstep of step.steps">
+            <img class="custom-card-instruction-logo" src="{{ssstep.image}}">
+            <p>{{ssstep.content}}</p>
+        </div>
+    </div>
+</div>

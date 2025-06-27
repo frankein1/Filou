@@ -1,0 +1,67 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div *ngIf="isShowLogo" class="d-flex flex-column align-items-center">
+    <img alt="" id="header-logo" class="w-12 h-12" height="100" src="assets/images/logo/lefil.svg" />
+</div>
+<div id="left-menu" class="left-menu-style align-items-center align-items-sm-start">
+    <div id="menu-content" class="menu-responsive w-100">
+        <div id="mobile-header-row" class="row d-flex align-items-center justify-content-between hide-on-large">
+            <div id="close-button-col" class="col-12 d-flex justify-content-end">
+                <div id="close-menu-btn" (click)="closeMenu()" aria-label="Close menu" class="btn-close-menu">
+                    <i id="close-menu-icon" class="bi bi-x"></i>
+                </div>
+            </div>
+        </div>
+        <div class="header-profil d-flex">
+            <div class="fixed-size-icon align-content-center">
+                <img alt="Profile Icon" id="user-icon" class="icon w-100" src="assets/images/menu/iconeProfil.svg"/>
+            </div>
+            <div class="flex-column d-flex center-main flex-grow-1" >
+                <span id="user-name" class="ms-2 txt-body-small-bold-neutral">{{ user?.person.firstName }} {{ user?.person.lastName }}</span>
+                <span id="user-role" class="ms-2 txt-monoline-xsmall-bg-5 ">{{ getRole() }}</span>
+            </div>
+            <div class="align-vh fixed-size-icon">
+                <button id="logout-btn" alt="logout" class="btn btn-link"
+                        type="button" data-toggle="tooltip" data-html="true" title="Deconnexion"
+                        (click)="logout()">
+                    <img id="logout-icon" alt="logout" src="assets/images/menu/logout.svg" class="cursor-pointer"/>
+                </button>
+            </div>
+        </div>
+
+        <app-admin-department-picker *ngIf="hasPermissionChangeDepartment()"></app-admin-department-picker>
+
+        <button id="back-to-children-btn" class="nav-item w-100 btn btn-secondary mt-3" *ngIf="isChildSelected() && !isExcludedRole()" (click)="goBackToChildren()">
+            <img id="back-to-children-icon" alt="logout" src="assets/images/menu/exit.svg" class="cursor-pointer "/>
+            <span id="back-to-children-text" class="ms-2 d-sm-inline">{{ 'leftMenu.back' | translate }}</span>
+        </button>
+        <div class="options-div">
+            <ul id="menu-list" class="fs-3 nav nav-pills flex-grow-1 mt-large">
+                <li *ngFor="let entry of filteredMenuList" id="menu-{{entry.code}}" class="nav-item w-100 position-relative"
+                    (mouseenter)="mouseEnter(entry)" (mouseleave)="mouseLeave(entry)" (click)="closeMenu()">
+                    <a id="menu-{{entry.code}}-link" routerLinkActive="active" class="nav-link align-middle px-2 mb-2 d-flex justify-content-between"
+                       [routerLink]="entry.route">
+                        <div>
+                            <img id="menu-{{entry.code}}-icon" [src]="getIconMenuEntry(entry)" alt="Accueil" class="icon"/>
+                            <span id="menu-{{entry.code}}-text" class="ms-2 typo-body-small-bold">{{ entry.label }}</span>
+                        </div>
+                        <span *ngIf="entry.code === 'notif' && notificationCount > 0"
+                              class="badge text-bg-light custom-badge">
+                            {{ notificationCount }}
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- L'icone centrée dans le div au milieu -->
+    <div id="bottom-left-icon" class="bottom-left-icon d-flex justify-content-center align-items-center">
+        <img id="menu-icon" alt="Decorative image" class="responsive-img" src="assets/images/commun/Menu.svg"/>
+    </div>
+
+</div>

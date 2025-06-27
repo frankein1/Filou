@@ -1,0 +1,70 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+.notifications-panel {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem;
+  max-width: 700px;
+}
+
+.notifications-section {
+  margin-bottom: 1.0rem;
+}
+
+.notifications-section h3 {
+  font-size: 0.875rem;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.notification {
+  background: #F7F5EE;
+  padding: 0.625rem;
+  border-radius: 6px;
+  display: block;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.notification:hover,
+.notification:focus-within,
+.notification.selected {
+  border: 2px solid #007bff; 
+  border-radius: 8px;
+  background-color: rgba(0, 123, 255, 0.1);
+  cursor: pointer;
+}
+
+
+.date {
+  font-size: 0.75rem;
+  color: #888;
+}
+
+.message {
+  flex-grow: 1;
+  font-weight: 600;
+}
+
+.icon {
+  font-size: 1.0rem;
+  color: #666;
+}
+
+h2, h3 {
+  color: black;
+}
+.card-button{
+  background-color: white;
+  margin: 0 0 1rem 0;
+  border-radius: 0.5rem;
+  display: inline-block;
+  border: 1px solid $color-primary;
+}

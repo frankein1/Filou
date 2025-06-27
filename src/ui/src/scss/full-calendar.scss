@@ -1,0 +1,65 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.fc-addEvent-button.fc-button.fc-button-primary {
+    background-color: $color-primary !important;
+    border: none;
+    border-radius: 0.7rem !important;
+    padding: 0.7rem 1rem 0.7rem 1rem;
+    font-family: "Roboto", sans-serif !important;
+    font-weight: 600;
+    background-image: url('/assets/images/calendar/icon-plus.svg');
+    background-repeat: no-repeat;
+    background-position: 0.5rem center;
+    background-size: 20px;
+    padding-left: 2rem; 
+}
+
+.fc-event{
+    cursor: pointer;
+}
+
+.fc-toolbar.fc-header-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .fc-toolbar-chunk:first-child>div {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    justify-items: start;
+    align-items: center;
+  }
+  
+  .fc-toolbar-chunk:first-child>div>* {
+    margin-right: 0.625rem;
+  }
+  
+  .fc-prev-button,
+  .fc-next-button,
+  .fc-toolbar-title {
+    background-color: transparent !important;
+    color: black !important;
+    border: none !important;
+    border-radius: 5px !important;
+    padding: 0.3125rem 0.625rem !important;
+    cursor: pointer !important;
+    transition: all 0.3s ease-in-out !important;
+  }
+  
+  .fc-daygrid-day-top {
+    display: flex;
+    justify-content: left;
+  }
+  
+  .fc-daygrid-day-number {
+    text-decoration: transparent !important;
+  }

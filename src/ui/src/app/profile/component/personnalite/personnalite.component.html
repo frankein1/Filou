@@ -1,0 +1,269 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <!-- Common header -->
+    <app-profile-header></app-profile-header>
+
+    <div  class="d-flex justify-content-end pt-2 flex-wrap responsive-container" id="portraitContainer">
+        <div class="align-self-end me-5 menu-container" id="portraitMenuContainer">
+            <ul class="nav nav-pills nav-secondary" id="portraitMenu">
+                <li class="nav-item" *ngIf="hasPermission('CHARACTER_VIEW')" id="myCaractereNavItem">
+                    <a (click)="scrollToSection('myCaractereSection')"
+                       [ngClass]="{ 'active': selectedSection === 'myCaractereSection' }"
+                       class="nav-link" id="myCaractereLink">
+                        {{ generateMessage("mycaratere") | translate}}
+                    </a>
+                </li>
+                <li class="nav-item" *ngIf="hasPermission('INTEREST_VIEW')" id="centerOfInterestNavItem">
+                    <a (click)="scrollToSection('centerOfInterestSection')"
+                            [ngClass]="{ 'active': selectedSection === 'centerOfInterestSection' }"
+                            class="nav-link" id="centerOfInterestLink">
+                        {{ generateMessage("centerOfInterest") | translate}}
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div  class="main-content container-fluid">
+    <!-- mon caractere -->
+    <div *ngIf="hasPermission('CHARACTER_VIEW')" class="card commun-style-card" id="myCaractereSection">
+        <div class="d-flex flex-row" id="portraitHeader">
+            <div class="p-2" id="portraitIconContainer">
+                <img alt="Decorative image" class="responsive-img" id="myCaractereIcon"
+                    src="../../../../../assets/images/portrait/iconeCarac.svg"/>
+            </div>
+            <div class="align-self-center flex-grow-1" id="portraitTitleContainer">
+                <div class="d-flex flex-column title-style-card" id="hobbiesTitleCard">
+                    <div class="p-2" id="myCaractereTitle">{{generateMessage("mycaratere") | translate}}</div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('CHARACTER_EDIT')" class="align-self-center pe-3 pt-2"
+                id="editMyCaractereButtonContainer">
+                <button (click)="openEditMyCaractereModal()" class="btn btn-secondary"
+                        [disabled]="!isDataLoaded()"
+                        id="editMyCaractereButton">
+                    <img alt="edit icon" class="me-1" id="editIconMyCaractere"
+                        src="../../../../../assets/images/profilEnfant/iconModifier.svg">
+                    {{'buttons.update' | translate}}
+                </button>
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="sleepLastEditmyCaratere" *ngIf="myCaratere" >
+                    <span class="pe-3">Dernière modification le {{ myCaratere?.lastEdit }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body" *ngIf="!hasPermission('CHARACTER_EDIT')">
+            <div class="container-fluid">
+                <div class="alert-box">
+                    <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
+                    <span class="alert-message">{{'menuProfilEnfant.menu4.msg1' | translate}}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body" id="myCaractereCardBody">
+            <div class="container-fluid mb-3">
+                <div class="row">
+                    <div class="col-xl-6 col-md-12" id="mesTraitsDeCaractere">
+                        <strong class="card-item-style"
+                                id="mesTraitsDeCaractereLabel">
+                                
+                                {{ generateMessage("mesTraitsDeCaractere") | translate}}</strong>
+                        <p class="card-value-style"
+                        id="mesTraitsDeCaractereValue">{{ myCaratere?.traitsDeCaractere || '-'}}</p>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="relationAvecLesAutres">
+                        <strong class="card-item-style"
+                                id="relationAvecLesAutresLabel">{{generateMessage("relationAvecLesAutres") | translate}}</strong>
+                        <p class="card-value-style"
+                        id="relationAvecLesAutresValue">{{ myCaratere?.relationAvecLesAutres || '-' }}</p>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12" id="maCommunicationAvecLesAutres">
+                        <strong class="card-item-style"
+                                id="maCommunicationAvecLesAutresLabel">{{generateMessage("maCommunicationAvecLesAutres") | translate}}</strong>
+                        <p class="card-value-style"
+                        id="maCommunicationAvecLesAutresValue">{{ myCaratere?.communicationAvecLesAutres || '-'}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div *ngIf="hasPermission('INTEREST_VIEW')" class="card commun-style-card" id="centerOfInterestSection">
+        <div class="d-flex flex-row" id="centerOfInterestHeader">
+            <div class="p-2" id="centerOfInterestIconContainer">
+                <img alt="Decorative image" class="responsive-img" id="centerOfInterestIcon"
+                    src="../../../../../assets/images/portrait/iconeCentreOf.svg"/>
+            </div>
+            <div class="align-self-center flex-grow-1" id="centerOfInterestTitleContainer">
+                <div class="d-flex flex-column title-style-card" id="centerOfInterestTitleCard">
+                    <div class="p-2"
+                        id="centerOfInterestTitle">{{ generateMessage("centerOfInterest") | translate}}</div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('INTEREST_EDIT')" class="align-self-center pe-3 pt-2"
+                id="editCenterOfInterestButtonContainer">
+                <button (click)="openEditCenterOfInterestModal()" class="btn btn-secondary"
+                        [disabled]="!isDataLoaded()"
+                        id="editCenterOfInterestButton">
+                    <img alt="edit icon" class="me-1" id="editIconCenterOfInterest"
+                        src="../../../../../assets/images/profilEnfant/iconModifier.svg">
+                    {{'buttons.update' | translate}}
+                </button>
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="sleepLastEditcenterOfInterest" *ngIf="centerOfInterest" >
+                    <span class="pe-3">Dernière modification le {{ centerOfInterest?.lastEdit }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body" id="centerOfInterestCardBody">
+            <div class="container-fluid mb-3">
+                <div class="row">
+                    <div class="col-xl-6 col-md-12" id="couleurPreferee">
+                        <strong class="card-item-style"
+                                id="couleurPrefereeLabel">{{ generateMessage("couleurPreferee") | translate}}</strong>
+                        <p class="card-value-style"
+                        id="couleurPrefereeValue">{{ centerOfInterest?.couleurPreferee || '-' }}</p>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="animalPrefere">
+                        <strong class="card-item-style"
+                                id="animalPrefereLabel">{{ generateMessage("animalPrefere") | translate}}</strong>
+                        <p class="card-value-style" id="animalPrefereValue">{{ centerOfInterest?.animalPrefere || '-' }}</p>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12" id="ceQuilAdoreManger">
+                        <strong class="card-item-style"
+                                id="ceQuilAdoreMangerLabel">{{ generateMessage("ceQuilAdoreManger") | translate}}</strong>
+                        <div class="card-value-style" id="ceQuilAdoreMangerValue">
+                            <ng-container
+                                    *ngIf="centerOfInterest?.ceQuilAdoreManger && centerOfInterest?.ceQuilAdoreManger.length > 0; else emptyState">
+                    <span *ngFor="let item of centerOfInterest?.ceQuilAdoreManger; let i = index"
+                        [id]="'ceQuilAdoreManger-' + i" class="highlighted-item highlighted-item-mange">
+                        {{ item }}
+                    </span>
+                            </ng-container>
+                            <ng-template #emptyState>
+                                <span>-</span>
+                            </ng-template>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="ceQuilNaimePasManger">
+                        <strong class="card-item-style"
+                                id="ceQuilNaimePasMangerLabel">{{ generateMessage("ceQuilNaimePasManger") | translate}}</strong>
+                        <div class="card-value-style" id="ceQuilNaimePasMangerValue">
+                            <ng-container
+                                    *ngIf="centerOfInterest?.ceQuilNaimePasManger && centerOfInterest?.ceQuilNaimePasManger.length > 0; else emptyState">
+                    <span *ngFor="let item of centerOfInterest?.ceQuilNaimePasManger; let i = index"
+                        [id]="'ceQuilNaimePasManger-' + i" class="highlighted-item highlighted-item-pas-mange">
+                        {{ item }}
+                    </span>
+                            </ng-container>
+                            <ng-template #emptyState>
+                                <span>-</span>
+                            </ng-template>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12" id="musiquesOuArtistesPreferes">
+                        <strong class="card-item-style"
+                                id="musiquesOuArtistesPreferesLabel">{{ generateMessage("musiquesOuArtistesPreferes") | translate}}</strong>
+                        <div class="card-value-style" id="musiquesOuArtistesPreferesValue">
+                            <ng-container
+                                    *ngIf="centerOfInterest?.musiquesOuArtistesPreferes && centerOfInterest?.musiquesOuArtistesPreferes.length > 0; else emptyState">
+                    <span *ngFor="let item of centerOfInterest?.musiquesOuArtistesPreferes; let i = index"
+                        [id]="'musiquesOuArtistesPreferes-' + i"
+                        class="highlighted-item highlighted-item-musiquesOuArtistesPreferes">
+                        {{ item }}
+                    </span>
+                            </ng-container>
+                            <ng-template #emptyState>
+                                <span>-</span>
+                            </ng-template>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="seriesOuFilmsPreferes">
+                        <strong class="card-item-style"
+                                id="seriesOuFilmsPreferesLabel">{{ generateMessage("seriesOuFilmsPreferes") | translate}}</strong>
+                        <div class="card-value-style" id="seriesOuFilmsPreferesValue">
+                            <ng-container
+                                    *ngIf="centerOfInterest?.seriesOuFilmsPreferes && centerOfInterest?.seriesOuFilmsPreferes.length > 0; else emptyState">
+                    <span *ngFor="let item of centerOfInterest?.seriesOuFilmsPreferes; let i = index"
+                        [id]="'seriesOuFilmsPreferes-' + i"
+                        class="highlighted-item highlighted-item-seriesOuFilmsPreferes">
+                        {{ item }}
+                    </span>
+                            </ng-container>
+                            <ng-template #emptyState>
+                                <span>-</span>
+                            </ng-template>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12" id="livresOuBandesDessineesPreferes">
+                        <strong class="card-item-style" id="livresOuBandesDessineesPreferesLabel">
+                            {{ generateMessage("livresOuBandesDessineesPreferes") | translate}}</strong>
+                        <div class="card-value-style" id="livresOuBandesDessineesPreferesValue">
+                            <ng-container
+                                    *ngIf="centerOfInterest?.livresOuBandesDessineesPreferes && centerOfInterest?.livresOuBandesDessineesPreferes.length > 0; else emptyState">
+                    <span *ngFor="let item of centerOfInterest?.livresOuBandesDessineesPreferes; let i = index"
+                        [id]="'livresOuBandesDessineesPreferes-' + i"
+                        class="highlighted-item highlighted-item-livresOuBandesDessineesPreferes">
+                        {{ item }}
+                    </span>
+                            </ng-container>
+                            <ng-template #emptyState>
+                                <span>-</span>
+                            </ng-template>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="passeTemps">
+                        <strong class="card-item-style"
+                                id="passeTempsLabel">{{ generateMessage("passeTemps") | translate}}</strong>
+                        <div class="card-value-style" id="passeTempsValue">
+                            <ng-container
+                                    *ngIf="centerOfInterest?.passeTemps && centerOfInterest?.passeTemps.length > 0; else emptyState">
+                    <span *ngFor="let item of centerOfInterest?.passeTemps; let i = index"
+                        [id]="'passeTemps-' + i" class="highlighted-item highlighted-item-passeTemps">
+                        {{ item }}
+                    </span>
+                            </ng-container>
+                            <ng-template #emptyState>
+                                <span>-</span>
+                            </ng-template>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <button (click)="scrollToTop()" class="back-to-top" id="backToTopBtn">
+        {{'buttons.haut' | translate}}
+        <svg fill="none" height="25" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L5 10H9V22H15V10H19L12 2Z" fill="currentColor"/>
+        </svg>
+    </button>
+</div>

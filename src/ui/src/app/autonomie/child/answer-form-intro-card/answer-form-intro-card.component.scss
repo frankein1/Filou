@@ -1,0 +1,117 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.custom-card{
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 0;
+
+  max-width: 22.5rem;
+  height: 100%;
+
+  align-items: flex-start;
+
+  align-self: stretch;
+  border-radius: 1rem;
+  border: 0.06rem solid $color-neutral-border-strong;
+  background: var(--Background-White, #FFF);
+
+  
+  box-shadow: 0.4rem 0.4rem 0px 0px #2F2F34;
+}
+
+.custom-card-header{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+
+  padding: $number-spacing-medium $number-spacing-xlarge 0 $number-spacing-xlarge;
+  gap: $number-spacing-medium;
+  align-self: stretch;
+}
+
+.custom-card-header p{
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: $number-spacing-xsmall;
+  text-align: center;
+  justify-content: center;
+  align-items: center;
+  gap: $number-spacing-none;
+  border-radius: $number-radius-small;
+  background: $color-additional-bg-color1;
+
+  color: $color-neutral-content-strong;
+  
+  font-family: Nunito;
+  font-size: 1.3rem;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 120%; 
+  letter-spacing: -0.4px;
+}
+
+.custom-card-header h2{
+  color: $color-neutral-content-strong;
+
+  
+  font-family: Nunito;
+  font-size: 1.3rem;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 120%; 
+  letter-spacing: -0.4px;
+}
+
+.custom-card-instructions {
+  display: flex;
+  padding: 0 $number-spacing-xlarge $number-spacing-xlarge $number-spacing-xlarge;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: $number-spacing-medium;
+}
+
+.custom-card-instruction-logo{
+  display: flex;
+  padding: $number-spacing-xsmall;
+  align-items: center;
+  gap: $number-spacing-none;
+  border-radius: $number-radius-small;
+  background: $color-additional-bg-color1;
+}
+
+.custom-card-instruction{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  gap: $number-spacing-xsmall;
+}
+
+.custom-card-instructions p{
+  color: $color-neutral-medium;
+
+  
+  font-family: Roboto;
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 143%; 
+  letter-spacing: -0.07px;
+  margin: 0rem;
+}
+
+
+@media screen and (max-width: 1280px) {
+  .custom-card{
+    max-width: unset;
+    align-items: center;
+  }
+}

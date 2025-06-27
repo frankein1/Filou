@@ -1,0 +1,123 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form>
+    <div class="modal-header">
+        <div class="align-items-center">
+            <img alt="icon" id="modalIcon" class="modal-icon me-2" src="assets/images/autonomie/iconTitle.svg" />
+            <div class="titre-model" id="modalIcon">Inviter à remplir un nouveau questionnaire d'auto-évaluation</div>
+        </div>
+        <button (click)="cancel()" class="modal-close btn-close" id="modalClose"></button>
+    </div>
+    <div class="modal-body" id="modalBody">
+        <div class="mb-3">
+            <span class="section-title-modal">Définissez les modalités du questionnaire d'auto-évaluation pour créer le
+                questionnaire. Le jeune recevra
+                par la suite une notification qui l'invitera à le remplir.</span>
+        </div>
+
+        <form [formGroup]="invitationForm">
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <div class="form-group position-relative">
+                        <span class="section-title-modal"
+                              id="searchEventInvitationLabel"
+                              [ngStyle]="{'color': selectedChildren.length === 0 ? 'red' : 'rgb(100, 100, 100)'}">
+                        Enfant(s) sélectionné(s)
+                        </span>
+                        <input id="searchEventInvitation" #inputRef
+                            autocomplete="off"
+                            class="form-control icon-search input-search-bar text-search-bar mt-2"
+                            placeholder="Rechercher un enfant pour le lier" type="text" maxlength="255"
+                            (input)="onChildSelected($event.target.value)" (click)="showDropdown()"/>
+                        <ul *ngIf="filteredChildren.length > 0 && isEmptySearch === false && isShowDropdown" class="dropdown-list show">
+                            <li *ngFor="let child of filteredChildren" (click)="selectChild(child)"
+                                class="dropdown-item cursor-pointer">
+                                {{ child.childName }}
+                            </li>
+                        </ul>
+                        <ul *ngIf="autonomyData.children.length > 0 && isEmptySearch === true && isShowDropdown === true" class="dropdown-list show">
+                            <li *ngFor="let child of autonomyData.children" (click)="selectChild(child)"
+                                class="dropdown-item cursor-pointer">
+                                {{ child.childName }}
+                            </li>
+                        </ul>
+                         <div class="invalid-feedback d-block"
+                            *ngIf="selectedChildren.length === 0">
+                            <small>Vous devez sélectionner au moins 1 enfant</small>
+                        </div>
+                        <div *ngIf="selectedChildren.length > 0" class="mt-2">
+                            <div *ngFor="let child of selectedChildren; let i = index" id="childSelected" class="d-inline-block">
+                                <span id="selected-child-{{i}}" class="child-label">{{ child.childName }}
+                                    <span class="child-remove" (click)="removeChild(child)">x</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-12 col-md-6 mb-3">
+                    <div class="form-group">
+                        <label id="purposeIdLabel" for="purposeId" class="section-title-modal">Motif du questionnaire</label>
+                        <select class="form-select" id="purposeId" formControlName="purpose"
+                            (change)="checkIfAllowToSendForm()">
+                            <option id="purpose-{{option.id}}" *ngFor="let option of purposeOptions" [value]="option.name">{{ option.name }}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <div class="form-check-inline checkbox-all d-inline-flex">
+                            <label class="form-check-label title-bold"
+                                    id="thematicTitle"
+                                   [ngStyle]="selectedThematic.length < 1 ? {'color': 'red'} : {'color': 'rgb(100, 100, 100)'}">
+                            Thématique(s) du questionnaire
+                            </label>
+                            <input class="form-check-input cursor-pointer" type="checkbox" (change)="checkAll()"
+                                id="allThematicInput" [checked]="allChecked" >
+                            <label class="form-check-label title-bold cursor-pointer" for="label-select-all" id="allThematicLabel">
+                                Tout sélectionner
+                            </label>
+                        </div>
+                    <div *ngIf="selectedThematic.length < 1" class="no-active-error-message-container">
+                        <div class="invalid-feedback d-block" id="warningChooseThematic">
+                            <small>Veuillez choisir au moins une thématique</small>
+                        </div>
+                    </div>
+
+                    <div *ngIf="autonomyData.thematicList.length > 0">
+                        <div *ngFor="let thematic of autonomyData.thematicList; let i = index;"
+                            class="form-check-inline checkbox-border d-inline-flex">
+                            <input class="form-check-input cursor-pointer" type="checkbox" [value]="thematic.thematicId"
+                                (change)="onClickThematic(thematic)" id="thematic-label-{{ i }}" [checked]="thematic.checked">
+                            <label class="form-check-label cursor-pointer" for="thematic-label-{{ i }}">
+                                {{ thematic.thematic }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-footer align-items-end" id="modalFooter">
+        <div class="modal-footer-buttons">
+            <button (click)="cancel()" class="btn btn-tertiary" type="button" id="btnCancel">Annuler</button>
+            <button (click)="saveChanges()" class="btn btn-primary ms-3" type="button" id="btnSave"
+                [disabled]="isSaveButtonDisabled">Inviter
+            </button>
+        </div>
+        <div *ngIf="isSaveButtonDisabled" class="no-active-error-message-container">
+            <div class="invalid-feedback d-block">
+                <small>Enregistrement indisponible - Veuillez remplir tous les champs</small>
+            </div>
+        </div>
+    </div>
+</form>

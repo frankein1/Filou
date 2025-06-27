@@ -1,0 +1,231 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form [formGroup]="familyGroup">
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="firstName"[ngStyle]="{'color': familyGroup.get('firstName')?.invalid && familyGroup.get('firstName')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                       id="firstName-label">{{ 'menuProfilEnfant.popupFamily.labels.firstName' | translate }}
+                    <span class="align-text-bottom">.</span>
+                    <span>{{ 'menuProfilEnfant.popupFamily.required' | translate }}</span>
+                </label>
+                <input [class.is-invalid]="familyGroup.get('firstName')?.invalid && familyGroup.get('firstName')?.touched"
+                       class="form-control" formControlName="firstName"
+                       id="firstName"
+                       maxlength="50"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.firstName' | translate }}"/>
+                <div *ngIf="familyGroup.get('firstName')?.invalid && familyGroup.get('firstName')?.touched"
+                     class="invalid-feedback">
+                    <small *ngIf="familyGroup.get('firstName')?.hasError('required')">
+                        {{ 'menuProfilEnfant.popupFamily.errors.firstName' | translate }}
+                    </small>
+                    <small *ngIf="familyGroup.get('firstName')?.hasError('maxlength')">
+                        {{ 'menuProfilEnfant.popupFamily.errors.firstNameMaxLength' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="lastName"[ngStyle]="{'color': familyGroup.get('lastName')?.invalid && familyGroup.get('lastName')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                       id="lastName-label">{{ 'menuProfilEnfant.popupFamily.labels.lastName' | translate }}
+                    <span class="align-text-bottom">.</span>
+                    <span>{{ 'menuProfilEnfant.popupFamily.required' | translate }}</span>
+                </label>
+                <input [class.is-invalid]="familyGroup.get('lastName')?.invalid && familyGroup.get('lastName')?.touched"
+                       class="form-control" formControlName="lastName"
+                       id="lastName"
+                       maxlength="64"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.lastName' | translate }}"/>
+                <div *ngIf="familyGroup.get('lastName')?.invalid && familyGroup.get('lastName')?.touched"
+                     class="invalid-feedback">
+                    <small *ngIf="familyGroup.get('lastName')?.hasError('required')">
+                        {{ 'menuProfilEnfant.popupFamily.errors.lastName' | translate }}
+                    </small>
+                    <small *ngIf="familyGroup.get('lastName')?.hasError('maxlength')">
+                        {{ 'menuProfilEnfant.popupFamily.errors.lastNameMaxLength' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="relationShip"[ngStyle]="{'color': familyGroup.get('relationShip')?.invalid && familyGroup.get('relationShip')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                       id="relationShip-label">{{ 'menuProfilEnfant.popupFamily.labels.relationShip' | translate }}
+                    <span class="align-text-bottom">.</span>
+                    <span>{{ 'menuProfilEnfant.popupFamily.required' | translate }}</span>
+                </label>
+                <div class="select-container">
+                    <select
+                            id="relationShip"
+                            formControlName="relationShip"
+                            class="form-control"
+                            [class.is-invalid]="familyGroup.get('relationShip')?.invalid && familyGroup.get('relationShip')?.touched"
+                            (focus)="isLienAvecLenfantOpen = true"
+                            (focusout)="isLienAvecLenfantOpen = false"
+                            (change)="checkSelection($event, $event.target)"
+                    >
+                        <option value="" disabled selected>
+                            {{ 'menuProfilEnfant.popupFamily.placeholders.relationShip' | translate }}
+                        </option>
+                        <option *ngFor="let lien of lienOptions | keyvalue" [value]="lien.key">
+                            {{ lien.value }}
+                        </option>
+                    </select>
+
+                    <i class="fa-solid fa-chevron-down arrow-icon"
+                       [ngClass]="(familyGroup.get('relationShip')?.invalid && familyGroup.get('relationShip')?.touched) ? 'p-4' : ''"
+                       [class.open]="!isLienAvecLenfantOpen"></i>
+                </div>
+
+                <div class="invalid-feedback" *ngIf="familyGroup.get('relationShip')?.invalid && familyGroup.get('relationShip')?.touched">
+                    <small *ngIf="familyGroup.get('relationShip')?.hasError('required')">
+                        {{ 'menuProfilEnfant.popupFamily.errors.relationShip' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="email" id="email-label">{{ 'menuProfilEnfant.popupFamily.labels.email' | translate }}</label>
+                <input [class.is-invalid]="familyGroup.get('email')?.invalid && familyGroup.get('email')?.touched"
+                       class="form-control" formControlName="email"
+                       id="email"
+                       maxlength="50"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.email' | translate }}"/>
+                <div class="invalid-feedback" *ngIf="familyGroup.get('email')?.invalid && familyGroup.get('email')?.touched">
+                    <small *ngIf="familyGroup.get('email')?.hasError('email')">
+                        {{ 'errors.email.invalid' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="phone" id="phone-label">{{ 'menuProfilEnfant.popupFamily.labels.phone' | translate }}</label>
+                <input [class.is-invalid]="familyGroup.get('phone')?.invalid && familyGroup.get('phone')?.touched"
+                       class="form-control" formControlName="phone"
+                       id="phone"
+                       maxlength="15"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.phone' | translate }}"/>
+                <div *ngIf="familyGroup.get('phone')?.invalid && familyGroup.get('phone')?.touched"
+                     class="invalid-feedback">
+                    <small *ngIf="familyGroup.get('phone')?.hasError('pattern')">
+                        {{ 'menuProfilEnfant.popupHobbies.errors.invalidPhone' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="address" id="principalAddress-label">{{ 'menuProfilEnfant.popupFamily.labels.address' | translate }}</label>
+                <input class="form-control" formControlName="address"
+                       id="principalAddress"
+                       maxlength="100"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.address' | translate }}"/>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="addressAdditionalDetails" id="addressAdditionalDetails-label">{{ 'menuProfilEnfant.popupFamily.labels.addressAdditionalDetails' | translate }}</label>
+                <input class="form-control" formControlName="addressAdditionalDetails"
+                       id="addressAdditionalDetails"
+                       maxlength="50"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.addressAdditionalDetails' | translate }}"/>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="addressAdditionalDetails2" id="addressAdditionalDetails2-label">
+                    {{ 'menuProfilEnfant.popupFamily.labels.addressAdditionalDetails2' | translate }}</label>
+                <input class="form-control" formControlName="addressAdditionalDetails2"
+                       id="addressAdditionalDetails2"
+                       maxlength="100"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.addressAdditionalDetails2' | translate }}"/>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="city" id="city-label">{{ 'menuProfilEnfant.popupFamily.labels.city' | translate }}</label>
+                <input class="form-control" formControlName="city"
+                       id="city"
+                       maxlength="50"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.city' | translate }}"/>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="postalCode" id="postalCode-label">
+                    {{ 'menuProfilEnfant.popupFamily.labels.postalCode' | translate }}</label>
+                <input class="form-control" formControlName="postalCode"
+                       id="postalCode"
+                       maxlength="100"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.postalCode' | translate }}"/>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="additionalRecipientDetails" id="additionalRecipientDetails-label">
+                    {{ 'menuProfilEnfant.popupFamily.labels.additionalRecipientDetails' | translate }}</label>
+                <input class="form-control" formControlName="additionalRecipientDetails"
+                       id="additionalRecipientDetails"
+                       maxlength="50"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.additionalRecipientDetails' | translate }}"/>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="birthDate" id="birthDate-label">
+                    {{ 'menuProfilEnfant.popupFamily.labels.birthDate' | translate }}</label>
+                <div class="input-group align-items-center">
+                    <app-date-picker 
+                        class="w-100"
+                        placeholder="Ex : 01/04/1985"
+                        [readonly]="false"
+                        [dateSelected]="dateSelected"
+                        (dateSelection)="onDateSelection($event)">
+                    </app-date-picker>
+                </div>
+                <div class="text-danger" *ngIf="familyGroup.get('dateOfBirth')?.invalid && formSubmitted">
+                    <small>Le format de la date doit être : dd/mm/yyyy</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-6">
+            <div class="form-group">
+                <label for="relationDescription" id="relationDescription-label">{{ 'menuProfilEnfant.popupFamily.labels.relationDescription' | translate }}</label>
+                <input class="form-control" formControlName="relationDescription"
+                       id="relationDescription"
+                       maxlength="50"
+                       placeholder="{{ 'menuProfilEnfant.popupFamily.placeholders.relationDescription' | translate }}"/>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-6">
+            <button (click)="removeFamily()" id="remove-family-btn"  class="btn-remove-family d-flex align-items-center border border-dark"
+                    type="button">
+                <img alt="icon"  id="remove-family-icon"  class="icon-plus" src="assets/images/commun/icon-delete-rouge.svg"/>
+                {{ 'buttons.delete' | translate }}
+            </button>
+        </div>
+    </div>
+</form>
+

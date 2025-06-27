@@ -1,0 +1,178 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="card contact-style-card d-flex flex-column">
+    <div>
+        <!--*ngIf="contact.type === ContactTypeEnum.ENTITY || contact.type === ContactTypeEnum.PERSON"-->
+        <div
+                class="entity-type"
+                [ngClass]="{
+                            'entity-link': contact.contactType === ContactTypeEnum.ENTITY,
+                            'entity-contact': contact.contactType === ContactTypeEnum.PERSON
+                            }">
+            <img *ngIf="contact.contactType === ContactTypeEnum.ENTITY" alt="contact" src="../../../../assets/images/commun/white_link.svg" />
+            <img *ngIf="contact.contactType === ContactTypeEnum.PERSON" alt="contact" src="../../../../assets/images/commun/white_person.svg" />
+            <p>{{ getTagText() }}</p>
+        </div>
+    </div>
+    <div class="d-flex justify-content-between mb-2 w-100">
+        <span class="badge type-{{ contact.category }}">{{'contact.contactCategory.'+contact.category | translate}}</span>
+        <div *ngIf="contact.id !== null && contact.id !== undefined && !contact.generic && userHasPermission('CONTACTS_EDIT')"  class="dropdown">
+            <button class="btn p-0 fs-3 border-0" type="button" id="dropdownMenuButton"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                <img alt="rename" src="assets/images/commun/icon-dots.svg" width="30px"/>
+            </button>
+            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                <li>
+                    <button class="dropdown-item align-v" (click)="editContact(contact)">
+                        <img alt="rename" src="assets/images/document/icon-rename.svg"/>
+                        <span class="body-small-regular ms-2">{{ 'contact.buttons.edit' | translate}}</span>
+                    </button>
+                </li>
+                <li>
+                    <button class="dropdown-item align-v" (click)="deleteContact(contact)">
+                        <img alt="replace" src="assets/images/document/icon-delete.svg"/>
+                        <span class="body-small-regular ms-2">{{ 'contact.buttons.delete' | translate}}</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <!-- HEADER BODY -->
+    <div *ngIf="currentFilterType === FilterEnum.NEED" class="d-flex flex-column align-items-start">
+        <div  class="title-style-card" id="entity-header">
+            {{ contact.needTypeToShow }}
+        </div>
+    </div>
+    <div class="d-flex flex-column align-items-center mb-2">
+        <!--<img alt="" class="responsive-img me-2" src="assets/images/contact/iconContact.svg" />-->
+        <div *ngIf="contact.contactType === ContactTypeEnum.PERSON" class="d-flex flex-column">
+            <div *ngIf="currentFilterType === FilterEnum.NEED" id="type-contact">
+                {{ this.getFormattedContactFunction(contact.function) }}
+            </div>
+            <div  class="title-style-card" id="contact-name">
+                {{ contact.contactName !== null ? contact.contactName :
+                contact.lastName && contact.firstName ?
+                    contact.lastName + ' ' + contact.firstName :
+                    '-' }}
+            </div>
+        </div>
+
+        <div *ngIf="contact.contactType === ContactTypeEnum.ENTITY && currentFilterType !== FilterEnum.NEED" class="d-flex flex-column align-items-start">
+            <div  class="title-style-card" id="entity-header">
+                <!--{{ currentFilterType === FilterEnum.NEED ? translateKey(contact.needType) : contact.denomination }}-->
+                {{ contact.denomination }}
+            </div>
+        </div>
+    </div>
+
+    <div  *ngIf="contact.contactType === ContactTypeEnum.PERSON" class="info-block">
+        <div id="phoneSection">
+            <div class="card-item-style" id="phoneLabelsContainer">
+                {{ 'contact.labels.phone' |translate}}
+            </div>
+            <div class="d-flex flex-column">
+                <div *ngIf="contact.phoneNumber" class="card-value-style d-flex flex-row" id="principalPhoneContainer">
+                    <strong>
+                        <p id="principalPhoneLabel">{{ translateKey("contact.labels.principalPhone") + ' : ' }}</p>
+                    </strong>
+                    <div>
+                        <strong>
+                            <a id="principalPhoneNumber" href="tel:{{ contact.phoneNumber }}" class="card-value-style">
+                                {{ contact.phoneNumber || '-' }}
+                            </a>
+                        </strong>
+                    </div>
+                </div>
+                <div *ngIf="contact.mobilePhone" class="card-value-style d-flex flex-row" id="mobilePhoneContainer">
+                    <strong>
+                        <p id="mobilePhoneLabel">{{ translateKey("contact.labels.mobilePhone") + ' : ' }}</p>
+                    </strong>
+                    <div>
+                        <strong>
+                            <a id="mobilePhoneNumber" href="tel:{{ contact.phoneNumber }}" class="card-value-style">
+                                {{ contact.mobilePhone }}
+                            </a>
+                        </strong>
+                    </div>
+                </div>
+                <div *ngIf="contact.workPhone" class="card-value-style d-flex flex-row" id="workPhoneContainer">
+                    <strong>
+                        <p id="workPhoneLabel">{{ translateKey("contact.labels.workPhone") + ' : ' }}</p>
+                    </strong>
+                    <div>
+                        <strong>
+                            <a id="workPhoneNumber" href="tel:{{ contact.workPhone }}" class="card-value-style">
+                                {{ contact.workPhone }}
+                            </a>
+                        </strong>
+                    </div>
+                </div>
+                <strong *ngIf="!atLeastOnePhone(contact)"><p>-</p></strong>
+            </div>
+        </div>
+        <div id="contactEmailSection">
+            <div class="card-item-style" id="contactEmailValue">
+                {{ 'contact.labels.email' |translate}}
+            </div>
+            <strong *ngIf="contact.email" class="card-value-style" id="contactEmailLabel">
+                <a id="emailLabel" href="mailto:{{ contact.email }}" class="card-value-style">
+                    {{ contact.email }}
+                </a>
+            </strong>
+            <strong *ngIf="!contact.email"><p>-</p></strong>
+        </div>
+        <div *ngIf="contact.reportingStructure" id="structureSection">
+            <div class="card-item-style" id="structureValue">
+                {{ 'contact.labels.structure' |translate}}
+            </div>
+            <strong class="card-value-style" id="structureLabel">
+                {{ contact.reportingStructure }}
+            </strong>
+        </div>
+    </div>
+    <div  *ngIf="contact.contactType === ContactTypeEnum.ENTITY" class="info-block">
+        <div *ngIf="currentFilterType === FilterEnum.NEED" id="entitydenominationSection">
+            <div class="card-item-style" id="denominationTitle">
+                {{ 'contact.labels.entity.name' |translate}}
+            </div>
+            <div class="d-flex flex-column">
+                <div *ngIf="contact.denomination" class="card-value-style d-flex flex-row" id="denominationContainer">
+                    <strong>
+                        <p id="denominationLabel">{{ contact.denomination }}</p>
+                    </strong>
+                </div>
+            </div>
+        </div>
+        <div id="entityPhoneSection">
+            <div class="card-item-style" id="entityPhoneLabelsContainer">
+                {{ 'contact.labels.entity.phone' |translate}}
+            </div>
+            <div class="d-flex flex-column">
+                <div *ngIf="contact.phoneNumber" class="card-value-style d-flex flex-row" id="entityPrincipalPhoneContainer">
+                    <strong>
+                        <a id="entityPrincipalPhoneNumber" href="tel:{{ contact.phoneNumber }}" class="card-value-style">
+                            {{ contact.phoneNumber || '-' }}
+                        </a>
+                    </strong>
+                </div>
+                <strong *ngIf="!atLeastOnePhone(contact)"><p>-</p></strong>
+            </div>
+        </div>
+        <div id="entityUrlSection">
+            <div class="card-item-style" id="entityUrlLabel">
+                {{ 'contact.labels.entity.url' |translate}}
+            </div>
+            <strong *ngIf="contact.url">
+                <a id="entityUrlText" href="{{ contact.url }}" class="card-link-style" target="_blank">
+                    {{ contact.url }}
+                </a>
+            </strong>
+            <strong *ngIf="!contact.url"><p>-</p></strong>
+        </div>
+    </div>
+</div>

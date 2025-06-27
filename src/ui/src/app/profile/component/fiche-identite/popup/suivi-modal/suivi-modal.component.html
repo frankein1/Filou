@@ -1,0 +1,109 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form [formGroup]="suiviForm">
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="name" [ngStyle]="{'color': suiviForm.get('name')?.invalid && suiviForm.get('name')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupHealthy.labels.name' | translate }}
+                    <span class="align-text-bottom">.</span>
+                    <span>{{ 'menuProfilEnfant.popupScolarite.memberForm.required' | translate }}</span>
+                </label>
+                <input id="name" formControlName="name" class="form-control" placeholder="Ex. Francois Dupont" maxlength="100"
+                       [class.is-invalid]="suiviForm.get('name')?.invalid && suiviForm.get('name')?.touched"/>
+                <div class="invalid-feedback d-block" *ngIf="suiviForm.get('name')?.invalid && suiviForm.get('name')?.touched">
+                    <small *ngIf="suiviForm.get('name')?.hasError('required')">
+                        {{ 'menuProfilEnfant.popupHealthy.invalidTextRequired' | translate }}
+                    </small>
+                    <small *ngIf="suiviForm.get('name')?.hasError('maxlength')">
+                        {{ 'menuProfilEnfant.popupHealthy.invalidText100' | translate }}
+                    </small>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="specialite" [ngStyle]="{'color': suiviForm.get('specialite')?.invalid && suiviForm.get('specialite')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupHealthy.labels.specialite' | translate }}
+                    <span class="align-text-bottom">.</span>
+                    <span>{{ 'menuProfilEnfant.popupScolarite.memberForm.required' | translate }}</span>
+                </label>
+                <div class="select-container">
+                    <select
+                            id="specialite"
+                            formControlName="specialite"
+                            class="form-control"
+                            [class.is-invalid]="suiviForm.get('specialite')?.invalid && suiviForm.get('specialite')?.touched"
+                            (focus)="isSpecialiteOpen = true"
+                            (focusout)="isSpecialiteOpen = false"
+                            (change)="checkSelection($event, $event.target)">
+                    >
+                        <option value="" disabled selected>
+                            {{ 'menuProfilEnfant.popupHealthy.selectPlaceholderSpecialite' | translate }}
+                        </option>
+                        <option *ngFor="let profession of medicalProfessions" [value]="profession">
+                            {{ profession }}
+                        </option>
+                    </select>
+
+                    <i class="fa-solid fa-chevron-down arrow-icon"
+                       [ngClass]="(suiviForm.get('specialite')?.invalid && suiviForm.get('specialite')?.touched) ? 'p-4' : ''"
+                       [class.open]="!isSpecialiteOpen"></i>
+                </div>
+
+                <div class="invalid-feedback d-block" *ngIf="suiviForm.get('specialite')?.invalid && suiviForm.get('specialite')?.touched">
+                    <small *ngIf="suiviForm.get('specialite')?.hasError('required')">
+                        {{ 'errors.fonction.required' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label [ngStyle]="{'color': suiviForm.get('mobile')?.invalid && suiviForm.get('mobile')?.touched ? 'red' : 'rgb(100, 100, 100)'}" >
+                    {{ 'menuProfilEnfant.popupHealthy.labels.phone' | translate }}</label>
+                <input id="medecinPhone" formControlName="mobile"
+                       placeholder="03 80 76 97 97" type="text"
+                       maxlength="15" class="form-control"
+                       [class.is-invalid]="suiviForm.get('mobile')?.invalid && suiviForm.get('mobile')?.touched" />
+                <div class="invalid-feedback" *ngIf="suiviForm.get('mobile')?.invalid && suiviForm.get('mobile')?.touched">
+                    <small *ngIf="suiviForm.get('mobile')?.hasError('pattern')">
+                        {{ 'menuProfilEnfant.popupHealthy.invalidPhone' | translate }}
+                    </small>
+                </div>
+
+
+            </div>
+
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label [ngStyle]="{'color': suiviForm.get('suivi')?.invalid && suiviForm.get('suivi')?.touched ? 'red' : 'rgb(100, 100, 100)'}" >
+                    {{ 'menuProfilEnfant.popupHealthy.labels.suivi' | translate }}</label>
+                <input type="text" id="suivi" formControlName="suivi" class="form-control" placeholder="Ex. Dentiste" maxlength="100" />
+                <div class="invalid-feedback d-block" *ngIf="suiviForm.get('suivi')?.invalid && suiviForm.get('suivi')?.touched">
+                    <small *ngIf="suiviForm.get('suivi')?.hasError('maxlength')">
+                        {{ 'menuProfilEnfant.popupHealthy.invalidText100' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6">
+            <button class="btn-remove-suivi d-flex align-items-center border border-dark" type="button"  id="btn-remove-suivi" (click)="removeSuivi()">
+                <img alt="icon" class="icon-plus" src="assets/images/commun/icon-delete-rouge.svg" />
+                {{ 'buttons.delete' | translate }}
+            </button>
+        </div>
+    </div>
+</form>
+

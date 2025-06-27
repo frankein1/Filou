@@ -1,0 +1,80 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-profile-header></app-profile-header>
+
+    <div class="d-flex flex-row align-items-center justify-content-between flex-wrap responsive-container pt-2">
+        <div class="d-flex flex-row w-100-sm">
+            <button *ngIf="hasPermission('TIMELINE_EDIT')" class="btn btn-primary w-100-sm" id="addDateButton"
+                    (click)="openModalEvent()"> + Ajouter une date clé
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="main-content container-fluid">
+    <h1 class="age">Démarches à venir</h1>
+    <div *ngIf="events?.proceduresToCome?.details && events?.proceduresToCome.details.length !== 0 ;else noProcedure">
+        <section>
+            <div class="py-2">
+                <div class="main-timeline">
+                    <div *ngFor="let procedure of events?.proceduresToCome.details; let i = index"
+                         [ngClass]="{
+                                       'timeline a-venir': true,
+                                       'left': i % 2 === 0,
+                                       'right': i % 2 !== 0,
+                                       'spaced' : i < events?.proceduresToCome.details.length - 1
+                                     }">
+                        <app-life-path-event-card
+                                [eventDetails]="procedure" [index]="i" [isInProceduresToCome]="true" [eventType]="events.proceduresToCome.typeEvent"
+                                (openEditEventModal)="openEditEventModal(procedure)"
+                                (openDeleteModal)="openDeleteModal(procedure.eventId, procedure.typeEvent, procedure.eventName)"
+                        >
+                        </app-life-path-event-card>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    <ng-template #noProcedure>
+        <div class="no-event">
+            <span>Aucune démarche à venir</span>
+        </div>
+    </ng-template>
+
+    <div class="center-separator">
+        <img alt="Decorative image" class="responsive-img me-2" src="assets/images/profilEnfant/separator.svg"/>
+    </div>
+
+    <section>
+        <div class="py-5">
+            <div class="main-timeline-ans">
+                <div *ngFor="let event of events?.eventsByAge">
+                    <h1>
+                        <span class="age">L'année de {{ event.ageString }}</span><span
+                            class="year"> - {{ event.year }}
+                        </span>
+                    </h1>
+                    <div *ngFor="let detail of event.details;let i = index"
+                         [ngClass]="{
+                                       'timeline a-venir': true,
+                                       'left': i % 2 === 0,
+                                       'right': i % 2 !== 0,
+                                       'spaced' : i < event.details.length - 1
+                                     }">
+                        <app-life-path-event-card
+                                [eventDetails]="detail" [index]="i" [isInProceduresToCome]="false"
+                                (openEditEventModal)="openEditEventModal(detail)"
+                                (openDeleteModal)="openDeleteModal(detail.eventId, detail.typeEvent, detail.eventName)"
+                        ></app-life-path-event-card>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

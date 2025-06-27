@@ -1,0 +1,85 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header" id="modal-header">
+    <div class="modal-left" id="modal-left">
+        <img alt="Decorative image" class="responsive-img" id="caratereChildIcon"
+            src="assets/images/portrait/iconeCarac.svg" />
+        <div class="titre-model" id="modal-title">{{'menuProfilEnfant.menu4.caratereChild' | translate}}</div>
+    </div>
+    <button id="modal-close-btn" (click)="cancel()" class="modal-close">&times;</button>
+</div>
+<div class="modal-body" id="modal-body">
+    <app-privacy-reminder></app-privacy-reminder>
+    <form [formGroup]="caratereChildForm" id="centerOfInterest-form">
+        <div class="row" id="form-row">
+            <div class="col-12" id="form-content-col">
+                <div class="form-section-couleurEtAnimal" id="couleurEtAnimal-section">
+                    <div class="row" id="row-1">
+                        <div class="col-12 mb-3" id="peurs-col-2">
+                            <div class="form-group" id="peurs-form-group">
+                                <label for="peurs">{{'menuProfilEnfant.menu4.popupEditCaractereOfChild.peurs' |
+                                    translate}}</label>
+                                <input id="peurs" formControlName="peurs"
+                                    placeholder="Ex : Avoir peur du noir, peur des chiens" class="form-control"
+                                    type="text" maxlength="100" />
+                            </div>
+                        </div>
+                        <div class="col-12 mb-3" id="situationsProblematique-col-3">
+                            <div class="form-group" id="situationsProblematique-form-group">
+                                <label
+                                    for="situationsProblematique">{{'menuProfilEnfant.menu4.popupEditCaractereOfChild.situationsProblematique'
+                                    | translate}}</label>
+                                <input id="situationsProblematique" formControlName="situationsProblematique"
+                                    class="form-control" placeholder="Ex : Comportement parfois violent verbalement"
+                                    type="text" maxlength="100" />
+                            </div>
+                        </div>
+                        <div class="col-12 mb-3" id="situationsApaisantes-col-4">
+                            <div class="form-group" id="situationsApaisantes-form-group">
+                                <label
+                                    for="situationsApaisantes">{{'menuProfilEnfant.menu4.popupEditCaractereOfChild.situationsApaisantes'
+                                    | translate}}</label>
+                                <input id="situationsApaisantes" formControlName="situationsApaisantes"
+                                    placeholder="Ex : Écouter de la musique, s'occuper des tout petits"
+                                    class="form-control" type="text" maxlength="100" />
+                            </div>
+                        </div>
+                        <div class="col-12 mb-3" id="comportementAvecLesAutres-col-5">
+                            <div class="form-group" id="comportementAvecLesAutres-form-group">
+                                <label
+                                    for="comportementAvecLesAutres">{{'menuProfilEnfant.menu4.popupEditCaractereOfChild.comportementAvecLesAutres'
+                                    | translate}}</label>
+                                <input id="comportementAvecLesAutres" formControlName="comportementAvecLesAutres"
+                                    class="form-control"
+                                    placeholder="Ex : Timide au départ mais devient amical avec le temps" type="text"
+                                    maxlength="100" />
+                            </div>
+                        </div>
+                        <div class="col-12" id="communicationAvecLesAutres-col-6">
+                            <div class="form-group" id="communicationAvecLesAutres-form-group">
+                                <label
+                                    for="communicationAvecLesAutres">{{'menuProfilEnfant.menu4.popupEditCaractereOfChild.communicationAvecLesAutres'
+                                    | translate}}</label>
+                                <input id="communicationAvecLesAutres" formControlName="communicationAvecLesAutres"
+                                    placeholder="Ex : À l'aise avec ses camarades" class="form-control" type="text"
+                                    maxlength="100" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button (click)="cancel()" id="cancel-btn" class="btn btn-tertiary" type="button">{{'buttons.cancel' |
+        translate}}</button>
+    <button (click)="saveChanges()" id="save-btn" class="btn btn-primary"
+        [disabled]="!caratereChildForm.dirty || !caratereChildForm.valid" type="button">{{'buttons.save' |
+        translate}}</button>
+</div>

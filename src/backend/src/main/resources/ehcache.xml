@@ -1,0 +1,25 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<config
+	xmlns:xsi='http://www.w3.org/2001/XMLSchema-instance'
+	xmlns='http://www.ehcache.org/v3'
+	xsi:schemaLocation="http://www.ehcache.org/v3 http://www.ehcache.org/schema/ehcache-core-3.7.xsd">
+
+	<cache-template name="default">
+		<expiry>
+			<ttl unit="seconds">3600</ttl>
+		</expiry>
+		<resources>
+			<heap>10000</heap>
+		</resources>
+	</cache-template>
+
+    <cache alias="profilesMaxPermissionLevel" uses-template="default"/>
+    <cache alias="allPermissionGroup" uses-template="default"/>
+    
+</config>

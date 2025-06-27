@@ -1,0 +1,16 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form>
+    <div class="row mt-2">
+            <div class="form-group">
+                <select [(ngModel)]="selectedCode" name="selectedCode" class="form-select" id="selectedCode" (change)="chooseDepartment()">
+                    <option *ngFor="let dep of departments" [value]="dep.code">{{ dep.code }} - {{ dep.name }}</option>
+                </select>
+            </div>
+    </div>
+</form>

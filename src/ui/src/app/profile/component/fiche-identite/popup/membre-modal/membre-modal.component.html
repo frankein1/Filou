@@ -1,0 +1,131 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form [formGroup]="memberForm">
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="name"
+                       [ngStyle]="{'color': memberForm.get('name')?.invalid && memberForm.get('name')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupScolarite.memberForm.labels.name' | translate }}
+                    <span class="align-text-bottom">.</span>
+                    <span>{{ 'menuProfilEnfant.popupScolarite.memberForm.required' | translate }}</span>
+                </label>
+
+                <input formControlName="name"
+                       class="form-control" id="name"
+                       [placeholder]="'menuProfilEnfant.popupScolarite.memberForm.placeholders.name' | translate"
+                       type="text" maxlength="100"
+                       [class.is-invalid]="memberForm.get('name')?.invalid && memberForm.get('name')?.touched"/>
+
+                <div class="invalid-feedback" *ngIf="memberForm.get('name')?.invalid && memberForm.get('name')?.touched">
+                    <small *ngIf="memberForm.get('name')?.hasError('required')">
+                        {{ 'errors.name.required' | translate }}
+                    </small>
+                    <small *ngIf="memberForm.get('name')?.hasError('maxlength')">
+                        {{ 'errors.name.maxLength' | translate }}
+                    </small>
+                </div>
+            </div>
+
+
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="fonction" [ngStyle]="{'color': memberForm.get('fonction')?.invalid && memberForm.get('fonction')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupScolarite.memberForm.labels.fonction' | translate }}
+                    <span class="align-text-bottom">.</span>
+                    <span>{{ 'menuProfilEnfant.popupScolarite.memberForm.required' | translate }}</span>
+                </label>
+                <div class="select-container">
+                    <select id="fonction" formControlName="fonction" class="form-control"
+                            [ngClass]="{ 'form-control-selected': memberForm.get('fonction')?.value }"
+                            [class.is-invalid]="memberForm.get('fonction')?.invalid && memberForm.get('fonction')?.touched"
+                            (focusout)="isFonctionSelected = false"
+                            (focus)="isFonctionSelected = true"
+                            (change)="checkSelection($event, $event.target)">
+
+                        <option value="" disabled selected id="fonction-placeholder">
+                            {{ 'menuProfilEnfant.popupScolarite.memberForm.optionsFonction.selectPlaceholder' | translate }}
+                        </option>
+
+                        <option *ngFor="let profession of schoolProf" [value]="profession" [id]="'fonction-option-' + profession">
+                            {{ profession }}
+                        </option>
+                    </select>
+
+                    <i class="fa-solid fa-chevron-down arrow-icon"
+                       [ngClass]="(memberForm.get('fonction')?.invalid && memberForm.get('fonction')?.touched) ? 'p-4' : ''"
+                       [class.open]="!isFonctionSelected"></i>
+                </div>
+
+                <div class="invalid-feedback" *ngIf="memberForm.get('fonction')?.invalid && memberForm.get('fonction')?.touched">
+                    <small *ngIf="memberForm.get('fonction')?.hasError('required')">
+                        {{ 'errors.fonction.required' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="email" [ngStyle]="{'color': memberForm.get('email')?.invalid && memberForm.get('email')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupScolarite.memberForm.labels.email' | translate }}
+                </label>
+                <input formControlName="email" class="form-control"
+                        id="email" [placeholder]="'menuProfilEnfant.popupScolarite.memberForm.placeholders.email' | translate"
+                        type="email" [class.is-invalid]="memberForm.get('email')?.invalid && memberForm.get('email')?.touched"/>
+                <div class="invalid-feedback" *ngIf="memberForm.get('email')?.invalid && memberForm.get('email')?.touched">
+                    <small *ngIf="memberForm.get('email')?.hasError('email')">
+                        {{ 'errors.email.invalid' | translate }}
+                    </small>
+                </div>
+            </div>
+
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="phone" [ngStyle]="{'color': memberForm.get('phone')?.invalid && memberForm.get('phone')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupScolarite.memberForm.labels.phone' | translate }}</label>
+                <input formControlName="phone" id="phone" [placeholder]="'menuProfilEnfant.popupScolarite.memberForm.placeholders.phone' | translate" type="text"
+                       maxlength="15" class="form-control"
+                       [class.is-invalid]="memberForm.get('phone')?.invalid && memberForm.get('phone')?.touched"/>
+                <div class="invalid-feedback" *ngIf="memberForm.get('phone')?.invalid && memberForm.get('phone')?.touched">
+                    <small *ngIf="memberForm.get('phone')?.hasError('pattern')">
+                        {{ 'menuProfilEnfant.popupScolarite.invalidPhone' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="mobile" [ngStyle]="{'color': memberForm.get('mobile')?.invalid && memberForm.get('mobile')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupScolarite.memberForm.labels.mobile' | translate }}</label>
+                <input formControlName="mobile" id="mobile" [placeholder]="'menuProfilEnfant.popupScolarite.memberForm.placeholders.mobile' | translate" type="text"
+                       maxlength="15" class="form-control"
+                       [class.is-invalid]="memberForm.get('mobile')?.invalid && memberForm.get('mobile')?.touched"/>
+                <div class="invalid-feedback" *ngIf="memberForm.get('mobile')?.invalid && memberForm.get('mobile')?.touched">
+                    <small *ngIf="memberForm.get('mobile')?.hasError('pattern')">
+                        {{ 'menuProfilEnfant.popupScolarite.invalidPhone' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-6">
+            <button class="btn-remove-member d-flex align-items-center border border-dark"  id="btn-remove-member" type="button" (click)="removeMember()">
+                <img alt="icon" class="icon-plus" src="assets/images/commun/icon-delete-rouge.svg" />
+                {{ 'buttons.delete' | translate }}
+            </button>
+        </div>
+    </div>
+</form>
+

@@ -1,0 +1,209 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header" id="modal-header">
+    <div class="modal-left" id="modal-left">
+        <img alt="icon" class="modal-icon" id="modal-icon" src="assets/images/structure/iconAjout.svg" />
+        <div *ngIf="!editMode" class="titre-model" id="modal-title-add">{{ titrePopup | translate }}</div>
+        <div *ngIf="editMode" class="titre-model" id="modal-title-update">{{ titreEditPopup | translate }}</div>
+    </div>
+    <button (click)="cancel()" class="modal-close" id="modal-close-btn">&times;</button>
+</div>
+
+<div class="modal-body" id="modal-body">
+    <div *ngIf="!editMode" class="alert-box mb-1">
+        <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
+        <span class="alert-message">{{ user?.structureType === 'STRUCTURE' ? ('popupEducateur.msgInfo' | translate)
+            : ('popupEducateur.msgInfoAssist' | translate) }}</span>
+    </div>
+
+    <form [formGroup]="educateurForm" id="educateur-form">
+        <!-- Informations personnelles -->
+        <div class="form-section">
+            <h4 class="text-black mt-2">{{'popupEducateur.informationsPersonnelles' | translate}}</h4>
+
+            <div class="row mb-3" id="informationsPersonnelles">
+                <div class="col-6 responsive-col" id="prenom-col">
+                    <div class="form-group" id="prenom-form-group">
+                        <label
+                            [ngStyle]="{'color': educateurForm.get('professionalFirstName')?.invalid
+                                       && educateurForm.get('professionalFirstName')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                            for="prenom">
+                            {{'popupEducateur.prenom' | translate}}
+                            <span class="align-text-bottom">.</span>
+                            <span class="obligatoire">{{ 'popupEducateur.required' | translate }}</span>
+                        </label>
+                        <input
+                            [class.is-invalid]="educateurForm.get('professionalFirstName')?.invalid && educateurForm.get('professionalFirstName')?.touched"
+                            class="form-control" formControlName="professionalFirstName" id="prenom" maxlength="50"
+                            placeholder="Saisissez le prénom" type="text" />
+                        <div *ngIf="educateurForm.get('professionalFirstName')?.invalid && educateurForm.get('professionalFirstName')?.touched"
+                            class="invalid-feedback">
+                            <small *ngIf="educateurForm.get('professionalFirstName')?.hasError('required')">
+                                {{ 'menuProfilEnfant.popupScolarite.invalidTextRequired' | translate }}
+                            </small>
+                            <small *ngIf="educateurForm.get('professionalFirstName')?.hasError('maxlength')">
+                                {{ 'menuProfilEnfant.popupScolarite.invalidText50' | translate }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 responsive-col" id="nom-col">
+                    <div class="form-group" id="nom-form-group">
+                        <label
+                            [ngStyle]="{'color': educateurForm.get('professionalLastName')?.invalid
+                                       && educateurForm.get('professionalLastName')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                            for="nom">
+                            {{'popupEducateur.nom' | translate}}
+                            <span class="align-text-bottom">.</span>
+                            <span class="obligatoire">{{ 'popupEducateur.required' | translate }}</span>
+                        </label>
+                        <input
+                            [class.is-invalid]="educateurForm.get('professionalLastName')?.invalid && educateurForm.get('professionalLastName')?.touched"
+                            class="form-control" formControlName="professionalLastName" id="nom" maxlength="64"
+                            placeholder="Saisissez le nom" type="text" />
+                        <div *ngIf="educateurForm.get('professionalLastName')?.invalid && educateurForm.get('professionalLastName')?.touched"
+                            class="invalid-feedback">
+                            <small *ngIf="educateurForm.get('professionalLastName')?.hasError('required')">
+                                {{ 'menuProfilEnfant.popupScolarite.invalidTextRequired' | translate }}
+                            </small>
+                            <small *ngIf="educateurForm.get('professionalLastName')?.hasError('maxlength')">
+                                {{ 'menuProfilEnfant.popupScolarite.invalidText64' | translate }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3" id="emailInfo">
+                <div class="form-group ">
+                    <label
+                        [ngStyle]="{'color': educateurForm.get('professionalEmail')?.invalid
+                                       && educateurForm.get('professionalEmail')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                        for="email">
+                        {{'popupEducateur.email' | translate}}
+                        <span class="align-text-bottom">.</span>
+                        <span class="obligatoire">{{ 'popupEducateur.required' | translate }}</span>
+                    </label>
+                    <input
+                        [class.is-invalid]="educateurForm.get('professionalEmail')?.invalid && educateurForm.get('professionalEmail')?.touched"
+                        [readonly]="editMode" class="form-control" formControlName="professionalEmail" id="email"
+                        maxlength="64" placeholder="Ex : nael.poti@domaine.fr" type="email">
+                    <div *ngIf="educateurForm.get('professionalEmail')?.invalid && educateurForm.get('professionalEmail')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="educateurForm.get('professionalEmail')?.hasError('email')">
+                            {{ 'errors.email.invalid' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <!-- Droit de gestion -->
+            <div class="row mb-3" id="droitsGestionInfo">
+                <div class="form-group">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" formControlName="droitsGestion" id="droitsGestion" role="switch"
+                            type="checkbox">
+                        <label class="form-check-label" for="droitsGestion">
+                            {{'popupEducateur.droitsGestion' | translate}}
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <!-- Groupe de vie -->
+            <h4 *ngIf="afficherChamp('STRUCTURE')" class="text-black mt-2">{{'popupEducateur.groupeVie' | translate}}
+            </h4>
+            <div *ngIf="afficherChamp('STRUCTURE')" class="row mb-3" id="groupeVieInfo">
+                <div class="form-group col-6 responsive-col">
+                    <label for="groupeVie">
+                        {{'popupEducateur.groupeVie' | translate}}
+                        <span class="align-text-bottom">.</span>
+                        <span class="obligatoire">{{ 'popupEducateur.facultatif' | translate }}</span>
+                    </label>
+                    <input class="form-control" formControlName="groupeVie" id="groupeVie" maxlength="100"
+                        placeholder="Saisissez le groupe de vie" type="text">
+                    <div *ngIf="educateurForm.get('groupeVie')?.hasError('maxlength')" class="invalid-feedback"
+                        style="display: block">
+                        <small *ngIf="educateurForm.get('groupeVie')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupScolarite.invalidText100' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ville -->
+            <h4 *ngIf="afficherChamp('SERVICE')" class="text-black mt-2">{{'popupEducateur.service' | translate}}</h4>
+            <div *ngIf="afficherChamp('SERVICE')" class="row mb-3" id="cityInfo">
+                <div class="form-group col-6 responsive-col">
+                    <label for="city">
+                        {{'popupEducateur.city' | translate}}
+                        <span class="align-text-bottom">.</span>
+                        <span class="obligatoire">{{ 'popupEducateur.facultatif' | translate }}</span>
+                    </label>
+                    <input class="form-control" formControlName="city" id="city" maxlength="100"
+                        placeholder="Saisissez ville" type="text">
+                    <div *ngIf="educateurForm.get('city')?.hasError('maxlength')" class="invalid-feedback"
+                        style="display: block">
+                        <small *ngIf="educateurForm.get('city')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupScolarite.invalidText100' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Children -->
+            <div class="row">
+                <div class="col-12 mb-3">
+                    <div class="form-group position-relative">
+                        <h4 class="text-black mt-2">{{'popupEducateur.enfantsLies' | translate}}</h4>
+                        <input id="searchEvent" #inputRef class="form-control icon-search text-search-bar mt-2"
+                            placeholder="Rechercher un enfant pour le lier" type="text" maxlength="255"
+                            (input)="handleSearchChildren($event.target.value)" (click)="showDropdown()"/>
+                        <ul *ngIf="filteredChildren.length > 0 && isEmptySearch === false && isShowDropdown" class="dropdown-list show">
+                            <li *ngFor="let child of filteredChildren" (click)="selectChild(child)"
+                                class="dropdown-item">
+                                {{ child.person.firstAndLastName }}
+                            </li>
+                        </ul>
+                        <ul *ngIf="children.length > 0 && isEmptySearch === true && isShowDropdown === true" class="dropdown-list show">
+                            <li *ngFor="let child of children" (click)="selectChild(child)"
+                                class="dropdown-item">
+                                {{ child.person.firstAndLastName }}
+                            </li>
+                        </ul>
+                         <div class="invalid-feedback d-block"
+                            *ngIf="selectedChildren.length === 0 && isEmptySearch === true">
+                            <small>Vous devez sélectionner au moins 1 enfant</small>
+                        </div>
+                        <div *ngIf="selectedChildren.length > 0;else noChildren" class="mt-2">
+                            <div *ngFor="let child of selectedChildren" id="childSelected" class="d-inline-block">
+                                <span class="child-label">{{ child.person.firstAndLastName }}
+                                    <span class="child-remove" (click)="removeChild(child)">x</span>
+                                </span>
+                            </div>
+                        </div>
+                        <ng-template #noChildren>
+                            <div class="mt-3">
+                                <div class="centered-message">
+                                    <img alt="icon" class="icon-plus" src="assets/images/structure/Chatting.svg"/>
+                                </div>
+                                <div class="centered-message">
+                                    <p class="message">{{'popupEducateur.aucunEnfantLie' | translate}}</p>
+                                </div>
+                            </div>
+                        </ng-template>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button (click)="cancel()" class="btn btn-tertiary" id="cancel-btn" type="button">{{'buttons.cancel' |
+        translate}}</button>
+    <button (click)="saveChanges()" [disabled]="!canSave()" class="btn btn-primary" id="save-btn"
+        type="button">{{'buttons.save' | translate}}</button>
+</div>

@@ -1,0 +1,19 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-organisation-header></app-organisation-header>
+    <div class="main-content container-fluid">
+        <div class="d-flex justify-content-end align-items-center mb-3" *ngIf="showButton">
+            <button class="btn btn-primary d-flex" id="addEncadButton" (click)="openAddEducateurModal()">
+                <img alt="add icon"  src="assets/images/structure/plus.svg"  id="ajoutIcon" height="20" width="20" class="me-1">
+                {{'buttons.addEnca' | translate}}
+            </button>
+        </div>
+        <router-outlet id="routerOutlet"></router-outlet>
+    </div>
+</div>

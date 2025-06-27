@@ -1,0 +1,68 @@
+<?xml version="1.0"?>
+
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<!DOCTYPE module PUBLIC
+        "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+        "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<module name="Checker">
+
+    <!-- Exclure les fichiers .properties -->
+    <property name="fileExtensions" value="java"/> <!-- Inclure uniquement les fichiers Java (.java) -->
+
+    <module name="TreeWalker">
+
+        <!-- Vérifie l'indentation (utilisation de 4 espaces) -->
+        <module name="Indentation">
+            <property name="basicOffset" value="4"/>
+            <property name="braceAdjustment" value="0"/>
+        </module>
+
+        <!-- Vérifie les espaces autour des opérateurs -->
+        <module name="WhitespaceAround">
+            <property name="tokens"
+                      value="ASSIGN, BAND, BOR, BXOR, DIV, EQUAL, GE, GT, LAND, LE, LT, MINUS, MOD, NOT_EQUAL, PLUS, SL, SR, STAR"/>
+        </module>
+
+        <!-- Vérifie les déclarations import -->
+        <module name="RedundantImport"/>
+
+        <!-- Vérifie les espaces autour des parenthèses -->
+        <module name="ParenPad"/>
+
+        <!-- Règle pour le nommage des méthodes et fonctions -->
+        <module name="MethodName">
+            <property name="format" value="^[a-z][a-zA-Z0-9]*$"/>
+        </module>
+    </module>
+
+
+
+    <!-- Vérifie la longueur maximale des lignes ( 160 caractères) -->
+    <module name="LineLength">
+        <property name="max" value="160"/>
+        <property name="ignorePattern" value="^package.*$"/>
+    </module>
+
+    <!-- Vérifie les espaces en fin de ligne -->
+    <module name="FileTabCharacter">
+        <property name="eachLine" value="true"/>
+        <property name="fileExtensions" value="java"/>
+    </module>
+
+    <!-- Règle pour le nommage des variables -->
+    <module name="RegexpSingleline">
+        <property name="format" value="^[a-zA-Z][a-zA-Z0-9]*$"/>
+        <property name="message" value="Nom de variable non valide"/>
+        <property name="fileExtensions" value="java"/>
+    </module>
+
+
+</module>
+

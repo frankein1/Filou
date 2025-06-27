@@ -1,0 +1,237 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+    <div class="modal-left">
+        <div class="titre-model">{{ 'menuProfilEnfant.popupKeyDate.title' | translate}}</div>
+    </div>
+    <button (click)="cancel()" class="modal-close" id="closeModal">&times;</button>
+</div>
+
+<div class="modal-body">
+       <app-privacy-reminder></app-privacy-reminder>
+    <form [formGroup]="eventForm" class="form-group">
+        <!-- Choix du type de date clé -->
+        <div class="mb-3">
+            <label class="form-label d-block">
+                <span class="field-label">{{ 'menuProfilEnfant.popupKeyDate.chooseKeyDateType' | translate}}</span>
+            </label>
+            <div class="btn-group custom-btn-group" role="group" aria-label="Type de date clé">
+                <input type="radio" class="btn-check" name="type_date_cle" id="typeEvent" autocomplete="off"
+                    formControlName="eventType" name="eventType" value="Evènement" (ngModelChange)="onChangeType()">
+                <label class="btn btn-checked btn-outline-primary" for="typeEvent" id="labelEvent">
+                    <i class="bi bi-calendar-event-fill me-1"></i>
+                    <span>{{ 'menuProfilEnfant.popupKeyDate.dateKeyType.event' | translate}}</span>
+                </label>
+                <input type="radio" class="btn-check" name="type_date_cle" id="typeDemarche" autocomplete="off"
+                      formControlName="eventType" name="eventType" value="Démarche" (ngModelChange)="onChangeType()">
+                <label class="btn btn-checked  btn-outline-primary" for="typeDemarche" id="labelDemarche">
+                    <i class="bi bi-file-text me-1"></i>
+                    <span>{{ 'menuProfilEnfant.popupKeyDate.dateKeyType.demarche' | translate}}</span>
+                </label>
+            </div>
+        </div>
+
+        <!-- Intitulé & Catégorie -->
+        <div class="row mb-3">
+            <!-- Intitulé  -->
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="name"
+                           [ngStyle]="{'color': eventForm.get('name')?.invalid && eventForm.get('name')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                           id="name-label">
+                        {{ 'menuProfilEnfant.popupKeyDate.intitule.titre' | translate }}
+                        <span class="align-text-bottom">.</span>
+                        <span>{{ 'menuProfilEnfant.popupFamily.required' | translate }}</span>
+                    </label>
+                    <input type="text"
+                           [class.is-invalid]="eventForm.get('name')?.invalid && eventForm.get('name')?.touched"
+                           class="form-control"
+                           formControlName="name"
+                           id="name"
+                           maxlength="50"
+                           placeholder="Saisissez l'intitulé"
+                           required>
+                    <div *ngIf="eventForm.get('name')?.invalid && eventForm.get('name')?.touched"
+                         class="invalid-feedback">
+                        <small *ngIf="eventForm.get('name')?.hasError('required')">
+                            {{ 'menuProfilEnfant.popupKeyDate.intitule.errors.required' | translate }}
+                        </small>
+                        <small *ngIf="eventForm.get('name')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupKeyDate.intitule.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category  -->
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="category"
+                           [ngStyle]="{'color': eventForm.get('categoryId')?.invalid && eventForm.get('categoryId')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                           id="category-label">
+                        {{ 'menuProfilEnfant.popupKeyDate.category.title' | translate }}
+                        <span class="align-text-bottom">.</span>
+                        <span>{{ 'menuProfilEnfant.popupFamily.required' | translate }}</span>
+                    </label>
+                    <div class="select-container">
+                        <select
+                                [class.is-invalid]="eventForm.get('categoryId')?.invalid && eventForm.get('categoryId')?.touched"
+                                formControlName="categoryId"
+                                class="form-control"
+                                id="category"
+                                (focus)="isCategorieOpen = true"
+                                (focusout)="isCategorieOpen = false"
+                                (change)="checkSelection($event, $event.target)"
+                                required>
+                            <option value="" selected hidden>Sélectionnez la catégorie</option>
+                            <option *ngFor="let cat of categoriesFiltered" [value]="cat.id">{{ cat.label }}</option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down arrow-icon"
+                           [ngClass]="(eventForm.get('categoryId')?.invalid && eventForm.get('categoryId')?.touched) ? 'p-4' : ''"
+                           [class.open]="!isCategorieOpen"></i>
+                    </div>
+                    <div *ngIf="eventForm.get('categoryId')?.invalid && eventForm.get('categoryId')?.touched"
+                         class="invalid-feedback d-block">
+                        <small>
+                            {{ 'menuProfilEnfant.popupKeyDate.category.errors.required' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <!-- Date limite -->
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="limiteDate"
+                           [ngStyle]="{'color': eventForm.get('startDate')?.invalid && eventForm.get('startDate')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                           id="limiteDate">
+                        {{ 'menuProfilEnfant.popupKeyDate.limitDate.title' | translate }}
+                        <span class="align-text-bottom">.</span>
+                        <span>{{ 'menuProfilEnfant.popupFamily.required' | translate }}</span>
+                    </label>
+                    <app-date-picker-range placeholder="{{ 'menuProfilEnfant.popupKeyDate.limitDate.placeholder' | translate }}"
+                                           [ngClass]="{'is-invalid': eventForm.get('startDate')?.invalid && eventForm.get('startDate')?.touched}"
+                                           (dateRangeSelection)="onDateRangeSelection($event)">
+                    </app-date-picker-range>
+                    <div *ngIf="eventForm.get('startDate').invalid && eventForm.get('startDate').touched"
+                         class="invalid-feedback">
+                        <small>
+                            {{ 'menuProfilEnfant.popupKeyDate.limitDate.errors.required' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lien URL  -->
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="lienUrl"
+                           [ngStyle]="{'color': eventForm.get('url')?.invalid && eventForm.get('url')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                           id="lienUrl-label">
+                        {{ 'menuProfilEnfant.popupKeyDate.url.title' | translate }}
+                    </label>
+                    <div class="position-relative">
+                        <span class="position-absolute top-50 start-10 translate-middle-y ps-3 fs-1">
+                            <i class="bi bi-link-45deg"></i>
+                        </span>
+                        <input formControlName="url"
+                               type="url"
+                               class="form-control ps-5"
+                               id="lienUrl"
+                               placeholder="{{ 'menuProfilEnfant.popupKeyDate.url.placeholder' | translate }}"
+                               [class.is-invalid]="eventForm.get('url')?.invalid && eventForm.get('url')?.touched"
+                        >
+                    </div>
+                    <div *ngIf="eventForm.get('url')?.invalid && eventForm.get('url')?.touched"
+                         class="invalid-feedback d-block">
+                        <small>{{ 'menuProfilEnfant.popupKeyDate.url.errors.maxLength' | translate }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row mb-3">
+            <!-- Lieu -->
+            <div class="col-md-6" *ngIf="!isTypeProcedure">
+                <div class="form-group">
+                    <label for="place"
+                           [ngStyle]="{'color': eventForm.get('place')?.invalid && eventForm.get('place')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                        {{ 'menuProfilEnfant.popupKeyDate.place.title' | translate }}
+                    </label>
+                    <input formControlName="place"
+                           class="form-control"
+                           id="place"
+                           placeholder="{{ 'menuProfilEnfant.popupKeyDate.place.placeholder' | translate }}"
+                           [class.is-invalid]="eventForm.get('place')?.invalid && eventForm.get('place')?.touched"
+                    >
+                    <div *ngIf="eventForm.get('place')?.invalid && eventForm.get('place')?.touched" class="invalid-feedback">
+                        <small>{{ 'menuProfilEnfant.popupKeyDate.place.errors.maxLength' | translate }}</small>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Cette démarche est obligatoire -->
+            <div class="col-md-6" *ngIf="isTypeProcedure">
+                <label class="form-label field-label ms-2 ">{{ 'menuProfilEnfant.popupKeyDate.demarche.label' | translate }}</label>
+                <div class="ps-2">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" formControlName="mandatory" name="mandatory" id="demarcheOui"
+                            value="true" required>
+                        <label class="form-check-label" for="demarcheOui">{{ 'menuProfilEnfant.popupKeyDate.demarche.yes' | translate }}</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" formControlName="mandatory" name="mandatory" id="demarcheNon"
+                            value="false" required checked>
+                        <label class="form-check-label" for="demarcheNon">{{ 'menuProfilEnfant.popupKeyDate.demarche.no' | translate }}</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Commentaire -->
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <div class="form-group">
+                    <label for="commentaire"
+                           [ngStyle]="{'color': eventForm.get('comment')?.invalid && eventForm.get('comment')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                        {{ 'menuProfilEnfant.popupKeyDate.commentary.title' | translate }}
+                    </label>
+                    <textarea formControlName="comment"
+                              class="form-control"
+                              id="commentaire"
+                              rows="3"
+                              placeholder="{{ 'menuProfilEnfant.popupKeyDate.commentary.placeholder' | translate }}"
+                              [class.is-invalid]="eventForm.get('comment')?.invalid && eventForm.get('comment')?.touched"
+                    ></textarea>
+                    <div *ngIf="eventForm.get('comment')?.invalid && eventForm.get('comment')?.touched" class="invalid-feedback">
+                        <small>{{ 'menuProfilEnfant.popupKeyDate.commentary.errors.maxLength' | translate }}</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </form>
+</div>
+
+
+<div class="modal-footer align-items-end">
+    <div class="modal-footer-buttons">
+        <button (click)="cancel()" class="btn btn-tertiary" type="button" id="cancelButton">Annuler</button>
+        <button [disabled]="!canSave()" (click)="saveChanges()" class="btn btn-primary" type="button" id="saveButton">Enregistrer</button>
+    </div>
+
+    <div *ngIf="!canSave()" class="invalid-feedback d-block text-end">
+        <small>
+            {{ 'menuProfilEnfant.popupKeyDate.save.errors.not_all_submit' | translate }}
+        </small>
+    </div>
+</div>

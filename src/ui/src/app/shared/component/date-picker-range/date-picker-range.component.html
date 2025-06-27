@@ -1,0 +1,41 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="input-group" id="{{uniqueId}}">
+  <div class="position-relative w-100" (click)="open()">
+    <span class="position-absolute top-50 start-20 translate-middle-y ps-3 fs-3">
+        <i class="bi bi-calendar4"></i>
+    </span>
+    <input type="text" class="form-control ps-5"  id="dateRange"
+      [placeholder]="placeholder" 
+      name="dp"
+      [value]="formattedDateRange"
+      ngbDatepicker 
+      #d="ngbDatepicker" 
+      [dayTemplate]="t" 
+      [autoClose]="'outside'"
+           [minDate]="{ year: 1900, month: 1, day: 1 }"
+           [maxDate]="{ year: 2100, month: 12, day: 31 }"
+      [footerTemplate]="footerTemplate"
+      (dateSelect)="onDateSelection($event)" readonly placement="bottom-left" />
+</div>
+</div>
+<ng-template #footerTemplate let-dp>
+	<hr class="my-0" />
+  <div class="text-center">
+	  <button [disabled]="!isDateRangeValid" class="btn btn-primary btn-sm m-2" (click)="close()">Valider</button>
+  </div>
+</ng-template>
+
+<ng-template #t let-date="date" let-focused="focused">
+  <span class="custom-day" [class.focused]="focused"
+    [class.range]="isFrom(date) || isTo(date) || isInside(date) || isHovered(date)"
+    [class.faded]="isHovered(date) || isInside(date)" (mouseenter)="hoveredDate = toDate(date)"
+    (mouseleave)="hoveredDate = null">
+    {{ date.day }}
+  </span>
+</ng-template>

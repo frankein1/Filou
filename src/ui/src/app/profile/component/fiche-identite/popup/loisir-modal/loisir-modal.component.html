@@ -1,0 +1,129 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form [formGroup]="hobbyGroup">
+
+    <div class="row mb-3">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="hobby-name"[ngStyle]="{'color': hobbyGroup.get('hobby')?.invalid && hobbyGroup.get('hobby')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                       id="hobby-name-label">{{ 'menuProfilEnfant.popupHobbies.labels.hobbyName' | translate }}
+                    <span class="align-text-bottom">.</span>
+                    <span>{{ 'menuProfilEnfant.popupHobbies.required' | translate }}</span>
+                </label>
+                <input [class.is-invalid]="hobbyGroup.get('hobby')?.invalid && hobbyGroup.get('hobby')?.touched"
+                       class="form-control" formControlName="hobby"
+                       id="hobby-name"
+                       maxlength="100"
+                       placeholder="{{ 'menuProfilEnfant.popupHobbies.placeholders.hobbyName' | translate }}"/>
+                <div *ngIf="hobbyGroup.get('hobby')?.invalid && hobbyGroup.get('hobby')?.touched"
+                     class="invalid-feedback">
+                    <small *ngIf="hobbyGroup.get('hobby')?.hasError('required')">
+                        {{ 'menuProfilEnfant.popupHobbies.errors.required' | translate }}
+                    </small>
+                    <small *ngIf="hobbyGroup.get('hobby')?.hasError('maxlength')">
+                        {{ 'menuProfilEnfant.popupHobbies.errors.maxLength' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                    <label id="frequency-input-container" >{{ 'menuProfilEnfant.popupHobbies.labels.frequency' | translate }}</label>
+                <small>{{ 'menuProfilEnfant.popupHobbies.subtitle' | translate }}</small>
+                <div (click)="frequencyInput.focus()">
+        <span *ngFor="let frequency of frequencyArray.controls; let i = index" class="tag" id="frequency-tag-{{ i }}" >
+            {{ frequency.value }}
+            <span (click)="removeFrequency(i)" class="remove-tag">×</span>
+        </span>
+                    <input id="frequency-input"
+                        #frequencyInput
+                        (keydown)="handleFrequencyInput($event)"
+                        (keydown.backspace)="handleBackspaceFrequency($event)"
+                        (keydown.comma)="addFrequency($event)"
+                        (keydown.enter)="addFrequency($event)"
+                        placeholder="{{ 'menuProfilEnfant.popupHobbies.placeholders.frequency' | translate }}"
+                        class="form-control"
+                        type="text"/>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="row mb-3" formGroupName="manager">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label for="manager-name" id="manager-name-label"
+                       [ngStyle]="{'color': hobbyGroup.get('manager.name')?.invalid && hobbyGroup.get('manager.name')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupHobbies.labels.managerName' | translate }}</label>
+                <input [class.is-invalid]="hobbyGroup.get('manager.name')?.invalid && hobbyGroup.get('manager.name')?.touched"
+                       class="form-control"
+                       formControlName="name"
+                       id="manager-name"
+                       maxlength="100"
+                       placeholder="{{ 'menuProfilEnfant.popupHobbies.placeholders.managerName' | translate }}"/>
+                <div *ngIf="hobbyGroup.get('manager.name')?.invalid && hobbyGroup.get('manager.name')?.touched"
+                     class="invalid-feedback">
+                    <small *ngIf="hobbyGroup.get('manager.name')?.hasError('maxlength')">
+                        {{ 'menuProfilEnfant.popupHobbies.errors.managerNameMaxLength' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label id="manager-email-label" for="manager-email"[ngStyle]="{'color': hobbyGroup.get('manager.email')?.invalid &&
+                 hobbyGroup.get('manager.email')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupHobbies.labels.managerEmail' | translate }}</label>
+                <input [class.is-invalid]="hobbyGroup.get('manager.email')?.invalid && hobbyGroup.get('manager.email')?.touched"
+                       class="form-control"
+                       formControlName="email"
+                       id="manager-email"
+                       placeholder="{{ 'menuProfilEnfant.popupHobbies.placeholders.managerEmail' | translate }}"/>
+                <div *ngIf="hobbyGroup.get('manager.email')?.invalid && hobbyGroup.get('manager.email')?.touched"
+                     class="invalid-feedback">
+                    <small *ngIf="hobbyGroup.get('manager.email')?.hasError('email')">
+                        {{ 'menuProfilEnfant.popupHobbies.errors.invalidEmail' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3" formGroupName="manager">
+        <div class="col-12 col-md-6">
+            <div class="form-group">
+                <label id="manager-phone-label"  for="manager-phone"[ngStyle]="{'color': hobbyGroup.get('manager.phone')?.invalid &&
+                 hobbyGroup.get('manager.phone')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                    {{ 'menuProfilEnfant.popupHobbies.labels.managerPhone' | translate }}</label>
+                <input [class.is-invalid]="hobbyGroup.get('manager.phone')?.invalid && hobbyGroup.get('manager.phone')?.touched"
+                       class="form-control"
+                       formControlName="phone"
+                       id="manager-phone"
+                       placeholder="{{ 'menuProfilEnfant.popupHobbies.placeholders.managerPhone' | translate }}"/>
+                <div *ngIf="hobbyGroup.get('manager.phone')?.invalid && hobbyGroup.get('manager.phone')?.touched"
+                     class="invalid-feedback">
+                    <small *ngIf="hobbyGroup.get('manager.phone')?.hasError('pattern')">
+                            {{ 'menuProfilEnfant.popupHobbies.errors.invalidPhone' | translate }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-6">
+            <button (click)="removeHobby()" id="remove-hobby-btn"  class="btn-remove-hobby d-flex align-items-center border border-dark"
+                    type="button">
+                <img alt="icon"  id="remove-hobby-icon"  class="icon-plus" src="assets/images/commun/icon-delete-rouge.svg"/>
+                {{ 'buttons.delete' | translate }}
+            </button>
+        </div>
+    </div>
+</form>
+

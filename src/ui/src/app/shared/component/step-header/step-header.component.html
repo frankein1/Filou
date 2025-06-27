@@ -1,0 +1,14 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="step-header">
+    <ul>
+        <li *ngFor="let step of steps; let i = index" [class.active]="i === currentLocalStep" (click)="onStepChange(i)">
+            <span class="step-header-circle">{{i + 1}}</span>
+            <div>{{step}}</div>
+    </ul>
+</div>

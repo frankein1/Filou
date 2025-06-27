@@ -1,0 +1,145 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+
+.typo-body-xsmall-regular {
+  font-family: Roboto;
+  font-weight: 400;
+  font-size: 0.75rem;  
+  line-height: 1rem;
+  letter-spacing: 0rem;
+}
+
+
+.typo-body-small-regular {
+  font-family: Roboto;
+  font-weight: 400;
+  font-size: 0.875rem;  
+  line-height: 143%;
+}
+
+
+.typo-body-medium-regular {
+  font-family: Roboto;
+  font-weight: 400;
+  font-size: 1rem;   
+  line-height: 150%;
+  letter-spacing: -0.01rem;
+}
+
+
+.typo-body-large-regular {
+  font-family: Roboto;
+  font-weight: 400;
+  font-size: 1.125rem;  
+  line-height: 133%;
+  letter-spacing: -0.016875rem;
+}
+
+
+.typo-body-small-bold {
+  font-family: Roboto;
+  font-weight: 600;
+  font-size: 0.875rem;  
+  line-height: 143%;
+  letter-spacing: -0.00875rem;
+}
+
+
+.typo-body-medium-bold {
+  font-family: Roboto;
+  font-weight: 600;
+  font-size: 1rem;  
+  line-height: 150%;
+  letter-spacing: -0.015rem;
+}
+
+
+.typo-body-large-bold {
+  font-family: Roboto;
+  font-weight: 600;
+  font-size: 1.125rem;  
+  line-height: 133%;
+  letter-spacing: -0.025rem;
+}
+
+
+
+.typo-header-small {
+  font-family: $font-family-nunito;
+  font-weight: 800;
+  font-size: 1.25rem;  
+  line-height: 120%;
+  letter-spacing: -0.025rem;
+}
+
+
+.typo-heading-medium {
+  font-family: $font-family-nunito;
+  font-weight: 800;
+  font-size: 1.5rem;  
+  line-height: 117%;
+  letter-spacing: -0.0375rem;
+}
+
+
+.typo-heading-xlarge {
+  font-family: $font-family-nunito;
+  font-weight: 900;
+  font-size: 2rem;  
+  line-height: 100%;
+  letter-spacing: -0.05rem;
+}
+
+
+
+.typo-monoline-xsmall {
+  font-family: Roboto;
+  font-weight: 500;
+  font-size: 0.75rem;  
+  line-height: 1rem;  
+  letter-spacing: 0rem;
+}
+
+
+.typo-monoline-small {
+  font-family: Roboto;
+  font-weight: 500;
+  font-size: 0.875rem;  
+  line-height: 1rem;  
+}
+
+
+.typo-monoline-large {
+  font-family: Roboto;
+  font-weight: 600;
+  font-size: 1rem;  
+  line-height: 1.5rem;  
+  letter-spacing: -0.015rem;
+}
+
+
+.typo-heading-small {
+  font-family: $font-family-nunito;
+  font-weight: 800;
+  font-size: 1.25rem;
+  line-height: 120%;
+  letter-spacing: -0.025rem;
+}
+
+
+
+.typo-heading-xsmall {
+  font-family: $font-family-nunito;
+  font-size: 1.1rem;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 133%;
+  letter-spacing: -0.0225rem;
+}

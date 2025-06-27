@@ -1,0 +1,48 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form>
+    <div class="row">
+        <div class="col-12 col-md-6 mb-3">
+            <div class="form-group">
+                <label for="purposeId" class="txt-body-medium-bold-strong ">Départements</label>
+                <select [(ngModel)]="departmentId" name="departmentId" class="form-select mt-2" id="purposeId"  (change)="reloadDepartment()">
+                    <option *ngFor="let dep of departments" [value]="dep.id">{{ dep.code }} - {{ dep.name }}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <table>
+        <tr>
+            <td>Permission / Profile</td>
+            <td *ngFor="let profile of permissionSummary?.profiles">
+                <p class="mb-0">{{profile.label}}</p>
+                <!-- <p class="mb-0">{{profile.code}}</p> -->
+            </td>
+        </tr>
+        <tr *ngFor="let permissionProfileSummary of permissionSummary?.permissionProfileSummaryList">
+            <td>
+                <p class="mb-0" *ngFor="let perm of permissionProfileSummary.permissions">
+                    {{perm.code}}
+                </p>
+            </td>
+            
+            <td *ngFor="let profile of permissionSummary.profiles">
+                <div *ngIf="getPermissions(permissionProfileSummary, profile) as permLevel">
+                    <p class="view mb-0" *ngIf="permLevel.view">VIEW</p>
+                    <p class="edit mb-0" *ngIf="permLevel.edit">EDIT</p>
+                    <p class="delete mb-0" *ngIf="permLevel.delete">DELETE</p>
+                    
+                    <p class="delete mb-0" *ngIf="!permLevel.view && !permLevel.edit &&!permLevel.delete">
+                        NO RIGHT
+                    </p>
+                </div>
+            </td>
+        </tr>
+        
+    </table>
+</form>

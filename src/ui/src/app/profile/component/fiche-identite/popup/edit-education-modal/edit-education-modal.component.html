@@ -1,0 +1,242 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header" id="modal-header">
+    <div class="modal-left" id="modal-left">
+        <img alt="icon" class="modal-icon" id="modal-icon" src="assets/images/profilEnfant/school-icon.svg" />
+        <div class="titre-model" id="modal-title">{{'menuProfilEnfant.popupScolarite.titre' | translate}}</div>
+        <select class="custom-select school-year" id="school-year-select" (change)="onYearChange($event.target.value)">
+            <option *ngFor="let annee of anneesScolaires" [value]="annee">{{ annee }}</option>
+        </select>
+    </div>
+    <button id="modal-close-btn" (click)="cancel()" class="modal-close">&times;</button>
+</div>
+
+<div class="modal-body" id="modal-body">
+ <app-privacy-reminder></app-privacy-reminder>
+    <form [formGroup]="educationForm" id="education-form">
+        <div class="row" id="form-row">
+            <div class="col-4 sidebar-col" id="sidebar-col">
+                <div class="sidebar" id="sidebar">
+                    <button id="tab-etablissement-btn" (click)="setActiveTab('etablissement')"
+                        [class.active]="activeTab === 'etablissement'" class="sidebar-tab">
+                        {{'menuProfilEnfant.popupScolarite.etablissment' | translate}}
+                    </button>
+                    <button [disabled]="!isEtablissementValid()" id="tab-periscolaire-btn" (click)="setActiveTab('periscolaire')"
+                        [class.active]="activeTab === 'periscolaire'" class="sidebar-tab">
+                        {{'menuProfilEnfant.popupScolarite.presolaire' | translate}}
+                    </button>
+                    <button [disabled]="!isEtablissementValid()" id="tab-membres-btn" (click)="setActiveTab('membres')"
+                        [class.active]="activeTab === 'membres'" class="sidebar-tab">
+                        {{'menuProfilEnfant.popupScolarite.membreetab' | translate}}
+                    </button>
+                </div>
+            </div>
+            <div class="col-8 responsive-col" id="form-content-col">
+                <div *ngIf="activeTab === 'etablissement'" class="form-section-etablissment" id="etablissement-section">
+                    <div class="row mb-3" id="etablissement-row-1">
+                        <div class="col-6 responsive-col" id="etablissement-col-1">
+                            <div class="form-group" id="etablissement-form-group">
+                                <label for="etablissement" [ngStyle]="{'color': educationForm.get('etablissement')?.invalid
+                                       && educationForm.get('etablissement')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                                    {{'menuProfilEnfant.popupScolarite.etablissment' | translate}}
+                                    <span class="align-text-bottom">.</span>
+                                    <span>{{ 'menuProfilEnfant.popupScolarite.memberForm.required' | translate }}</span>
+                                </label>
+                                <input id="etablissement" class="form-control" formControlName="etablissement"
+                                    placeholder="Nom etablissement" type="text" maxlength="50"
+                                    [class.is-invalid]="educationForm.get('etablissement')?.invalid && educationForm.get('etablissement')?.touched" />
+                                <div class="invalid-feedback"
+                                    *ngIf="educationForm.get('etablissement')?.invalid && educationForm.get('etablissement')?.touched">
+                                    <small *ngIf="educationForm.get('etablissement')?.hasError('required')">
+                                        {{ 'menuProfilEnfant.popupScolarite.invalidTextRequired' | translate }}
+                                    </small>
+                                    <small *ngIf="educationForm.get('etablissement')?.hasError('maxlength')">
+                                        {{ 'menuProfilEnfant.popupScolarite.invalidText50' | translate }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 responsive-col" id="etablissement-col-2">
+                            <div class="form-group" id="adresse-form-group">
+                                <label for="adresse">{{'menuProfilEnfant.popupScolarite.adresse' | translate}}</label>
+                                <input id="adresse" formControlName="address"
+                                    placeholder="18 Rue Condorcet, 21000 Dijon" class="form-control" type="text"
+                                    maxlength="255"
+                                    [class.is-invalid]="educationForm.get('address')?.invalid && educationForm.get('address')?.touched" />
+                                <div class="invalid-feedback"
+                                    *ngIf="educationForm.get('address')?.invalid && educationForm.get('address')?.touched">
+                                    <small *ngIf="educationForm.get('address')?.hasError('maxlength')">
+                                        {{ 'menuProfilEnfant.popupScolarite.invalidText255' | translate }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label for="telephone">{{ 'menuProfilEnfant.popupScolarite.telephone' | translate
+                                    }}</label>
+                                <input id="telephone" formControlName="phone" placeholder="03 80 76 97 97" type="text"
+                                    maxlength="15" class="form-control"
+                                    [class.is-invalid]="educationForm.get('phone')?.invalid && educationForm.get('phone')?.touched" />
+                                <div class="invalid-feedback"
+                                    *ngIf="educationForm.get('phone')?.invalid && educationForm.get('phone')?.touched">
+                                    <small *ngIf="educationForm.get('phone')?.hasError('pattern')">
+                                        {{ 'menuProfilEnfant.popupScolarite.invalidPhone' | translate }}
+                                    </small>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label for="lien-pronote">{{'menuProfilEnfant.popupScolarite.lien' | translate}}</label>
+                                <input id="lien-pronote" formControlName="linkPronote" class="icon-link form-control"
+                                    placeholder="Ajouter un lien" type="text" maxlength="255"
+                                    [class.is-invalid]="educationForm.get('linkPronote')?.invalid && educationForm.get('linkPronote')?.touched" />
+                                <div class="invalid-feedback"
+                                    *ngIf="educationForm.get('linkPronote')?.invalid && educationForm.get('linkPronote')?.touched">
+                                    <small *ngIf="educationForm.get('linkPronote')?.hasError('maxlength')">
+                                        {{ 'menuProfilEnfant.popupScolarite.invalidText255' | translate }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label for="classe" [ngStyle]="{'color': educationForm.get('course')?.invalid
+                                       && educationForm.get('course')?.touched ? 'red' : 'rgb(100, 100, 100)'}">
+                                    {{'menuProfilEnfant.popupScolarite.class' | translate}}
+                                    <span class="align-text-bottom">.</span>
+                                    <span>{{ 'menuProfilEnfant.popupScolarite.memberForm.required' | translate }}</span>
+                                </label>
+                                <div class="select-container">
+                                    <select id="classe" formControlName="course"  [ngClass]="{ 'form-control-selected': educationForm.get('course')?.value }" class="form-control"
+                                            [class.is-invalid]="educationForm.get('course')?.invalid && educationForm.get('course')?.touched"
+                                            (focus)="isClassOptionsOpen = true"
+                                            (focusout)="isClassOptionsOpen = false"
+                                            (change)="checkSelection($event, $event.target)">
+                                        <option value="" disabled selected>{{
+                                                'menuProfilEnfant.popupScolarite.selectPlaceholderOption' | translate }}
+                                        </option>
+                                        <option *ngFor="let class of classes" [value]="class">
+                                            {{ class }}
+                                        </option>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down arrow-icon"
+                                       [ngClass]="(educationForm.get('course')?.invalid && educationForm.get('course')?.touched) ? 'p-4' : ''"
+                                       [class.open]="!isClassOptionsOpen"></i>
+                                </div>
+                                <div class="invalid-feedback"
+                                    *ngIf="educationForm.get('course')?.invalid && educationForm.get('course')?.touched">
+                                    <small *ngIf="educationForm.get('course')?.hasError('required')">
+                                        {{ 'menuProfilEnfant.popupScolarite.requiredField' | translate }}
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 responsive-col">
+                            <div class="form-group">
+                                <label for="options">{{ 'menuProfilEnfant.popupScolarite.options' | translate }}</label>
+                                <small>{{ 'menuProfilEnfant.popupScolarite.subtitle' | translate }}</small>
+                                <div id="options" (click)="optionInput.focus()">
+                                    <span class="tag" *ngFor="let option of optionsArray.controls; let i = index">
+                                        {{ option.value }}
+                                        <span class="remove-tag" (click)="removeOption(i)">×</span>
+                                    </span>
+                                    <input #optionInput type="text" (keydown.enter)="addOption($event)"
+                                        (keydown.backspace)="handleBackspace($event)" (keydown)="virguleKeydown($event)"
+                                        placeholder="Ajouter une option" autocomplete="off" class="form-control" />
+                                </div>
+
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'periscolaire'" class="form-section-periscolaire" id="periscolaire-section">
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for>{{ 'menuProfilEnfant.popupScolarite.cantine' | translate }}</label>
+                                <div class="d-inline-flex">
+                                    <button
+                                        *ngFor="let day of ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi']; let i = index"
+                                        (click)="toggleButton('cantine', i)" id="btn-cafeteriaDays"
+                                        [ngClass]="{ 'active': educationForm.get('cafeteriaDays').value.includes(day) }"
+                                        class="button-tog-costum mb-2 me-2" type="button">
+                                        {{ day }}
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for>{{ 'menuProfilEnfant.popupScolarite.etude' | translate }}</label>
+                                <div class="d-inline-flex">
+                                    <button
+                                        *ngFor="let day of ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi']; let i = index"
+                                        type="button" id="btn-attendanceDays" (click)="toggleButton('study', i)"
+                                        [ngClass]="{ 'active': educationForm.get('attendanceDays').value.includes(day) }"
+                                        class="button-tog-costum mb-2 me-2">
+                                        {{ day }}
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="activeTab === 'membres'" class="form-section-membres" id="membres-section">
+                    <div class="row">
+                        <div class="col-12 col-md-10" style="width: 80.333333%;" *ngIf="selectedMemberIndex >= 0">
+                            <button class="btn-custum-membre-name" id="btn-custum-membre-name"
+                                *ngFor="let member of educationForm.get('members').value; let i = index"
+                                (click)="selectMember(i)" [ngClass]="{ 'active': selectedMemberIndex === i }">
+                                {{ member.name || 'Nouveau membre' | truncateText:20 }}
+                            </button>
+                        </div>
+                        <div class="col-md-2 d-flex" [ngClass]="{ 'justify-content-end': selectedMemberIndex >= 0 }">
+                            <button class="btn btn-secondary d-flex align-items-center" (click)="addMember()"
+                                [id]="addMemberButton" [disabled]="!isMemberValid()">
+                                <img *ngIf="isMemberValid()" alt="icon" class="icon-plus"
+                                    src="assets/images/commun/plus.svg" />
+                                <img *ngIf="!isMemberValid()" alt="icon" class="icon-plus"
+                                    src="assets/images/commun/plus-disabled.svg" />
+                                {{'buttons.add' | translate}}
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <app-membre-modal *ngIf="selectedMemberIndex >= 0"
+                            [membre]="educationForm.get('members').value[selectedMemberIndex]"
+                            (memberUpdated)="onMemberUpdated(selectedMemberIndex, $event)"
+                            (memberRemoved)="removeMember(selectedMemberIndex)" [schoolProf]="professions">
+                        </app-membre-modal>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer align-items-end">
+    <div class="modal-footer-buttons">
+        <button (click)="cancel()" id="cancel-btn" class="btn btn-tertiary" type="button">{{'buttons.cancel' |
+            translate}}</button>
+        <button (click)="saveChanges()" id="save-btn" class="btn btn-primary" [disabled]="!canSave()"
+            type="button">{{'buttons.save' | translate}}
+        </button>
+    </div>
+    <div *ngIf="!canSave()" class="no-active-error-message-container">
+        <div class="invalid-feedback d-block">
+            <small>Enregistrement indisponible - Veuillez remplir tous les champs</small>
+        </div>
+    </div>
+</div>

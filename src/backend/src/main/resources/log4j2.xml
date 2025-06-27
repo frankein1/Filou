@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<Configuration>
+
+	<Appenders>
+		<Console name="STDOUT" target="SYSTEM_OUT">
+			<PatternLayout
+				pattern="%d{yyyy-MM-dd HH:mm:ss.SSS} | %5p | %X{user_id} | %X{child_id} | %C{1} | %m%n" />
+		</Console>
+	</Appenders>
+
+	<Loggers>
+		<Logger name="org.flywaydb" level="INFO" />
+		<Logger name="org.ehcache" level="WARN" />
+		<Logger name="org.springframework.security" level="WARN" />
+		
+		<Root level="WARN">
+			<AppenderRef ref="STDOUT" />
+		</Root>
+
+	</Loggers>
+</Configuration>

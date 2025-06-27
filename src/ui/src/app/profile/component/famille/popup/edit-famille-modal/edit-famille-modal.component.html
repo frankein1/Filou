@@ -1,0 +1,65 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+    <div class="modal-left">
+        <img alt="icon" class="modal-icon" id="modal-icon" src="assets/images/famille/iconeAutreMembre.svg" />
+        <div class="titre-model" id="modal-title">{{ 'menuProfilEnfant.menu3.autre' | translate }}</div>
+    </div>
+    <button (click)="cancel()" id="modal-close-btn" class="modal-close">&times;</button>
+</div>
+
+<div class="modal-body">
+
+    <app-privacy-reminder></app-privacy-reminder>
+    <div *ngIf="errorMessage" class="alert alert-danger">
+        {{errorMessage}}
+    </div>
+    <form [formGroup]="otherFamilyForm">
+        <div class="row">
+            <div class="col-12 col-md-10" style="width: 81.333333%;" *ngIf="selectedFamilyIndex >= 0">
+                <button class="btn-custum-family-name" id="family-btn-{{ i }}"
+                    *ngFor="let item of otherFamilyForm.get('listOfFamilies').value; let i = index"
+                    [ngClass]="{ 'active': selectedFamilyIndex === i }" (click)="selectFamily(i)">
+                    {{ getMemberName(item) || 'Nouveau membre' | truncateText:20 }}
+                </button>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-secondary align-v" (click)="addFamily()" id="add-family-btn"
+                    [ngClass]="{ 'btn-add-family-disabled': !isFamilyValid() }" [disabled]="!isFamilyValid()">
+                    <img *ngIf="isFamilyValid()" alt="icon" src="assets/images/commun/plus.svg"
+                        id="add-family-icon-valid" />
+                    <img *ngIf="!isFamilyValid()" alt="icon" src="assets/images/commun/plus-disabled.svg"
+                        id="add-family-icon-disabled" />
+                    <span>{{'buttons.add' | translate}}</span>
+                </button>
+            </div>
+        </div>
+        <div>
+            <app-famille-modal *ngIf="selectedFamilyIndex >= 0"
+                [family]="otherFamilyForm.get('listOfFamilies').value[selectedFamilyIndex]"
+                (familyUpdated)="onFamilyUpdated($event,selectedFamilyIndex)" [formSubmitted]="formSubmitted"
+                (familyRemoved)="removeFamily(selectedFamilyIndex)">
+            </app-famille-modal>
+
+        </div>
+    </form>
+</div>
+<div class="modal-footer align-items-end" id="modal-footer">
+    <div class="modal-footer-buttons">
+        <button (click)="cancel()" id="cancel-btn" class="btn btn-tertiary" type="button">{{'buttons.cancel' |
+            translate}}</button>
+        <button (click)="saveChanges()" id="save-btn" class="btn btn-primary" [disabled]="!this.isFamilyValid()"
+            type="button">{{'buttons.save' | translate}}
+        </button>
+    </div>
+    <div *ngIf="!isFamilyValid()" class="no-active-error-message-container">
+        <div class="invalid-feedback d-block">
+            <small>Enregistrement indisponible - Veuillez remplir tous les champs</small>
+        </div>
+    </div>
+</div>

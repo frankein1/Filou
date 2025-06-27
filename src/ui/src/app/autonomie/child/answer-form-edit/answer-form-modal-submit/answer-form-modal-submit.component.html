@@ -1,0 +1,20 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+        <img alt="icon" class="modal-icon" id="modal-icon" src="assets/images/forms/check_mark.svg"/>
+        <div class="titre-model" id="modal-title">{{ 'modals.formSubmitValidation.title' | translate }}</div>
+</div>
+
+<div class="modal-body">
+    <img src="assets/images/forms/success_character.svg" alt="success_character" class="success_characters"/>
+    <h2>Ton questionnaire d'auto-évaluation {{formMotif}} est complété !</h2>
+    <p>Pour rappel, ton référent en sera informé et reviendra vers toi pour organiser ton <strong>{{formMotif}}</strong> durant lequel vous pourrez échanger sur tes réponses. </p>
+</div>
+<div class="modal-footer" id="modal-footer">
+    <button id="button-form-completed" class="btn btn-primary" (click)="navigateToFormList()">{{ 'modals.formSubmitValidation.leaveButton' | translate }}</button>
+</div>

@@ -1,0 +1,44 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.alert-box {
+    display: flex;
+    align-items: center;
+    background-color: #d5f5f9;
+    border: 1px solid #a0d9e3;
+    border-radius: 15px;
+    padding: 0.625rem 0.9375rem;
+    font-family: Arial, sans-serif;
+    font-size: 0.875rem;
+    color: #333;
+    width: 70%;
+  }
+  
+  .alert-icon {
+    margin-right: 0.625rem;
+    color: #007a91;
+  }
+  
+  .alert-message-right {
+    flex: 1;
+    font-family: Arial, sans-serif !important;
+    font-size: 0.875rem !important;
+    font-weight: 1 !important;
+    color: #333 !important;
+  }
+
+  .alert-box-right{
+    display: flex;
+    align-items: center;
+    background-color: #d5f5f9;
+    border: 1px solid #a0d9e3;
+    border-radius: 15px;
+    padding: 0.625rem 0.9375rem;
+    font-family: Arial, sans-serif;
+    font-size: 0.875rem;
+    color: #333;
+  }

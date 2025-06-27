@@ -1,0 +1,355 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-container bg-white rounded" role="dialog" aria-labelledby="modal-title" aria-describedby="modal-body"
+    aria-modal="true">
+    <div class="modal-header">
+        <div class="modal-left" id="modal-left">
+            <img alt="" id="modal-icon" class="modal-icon" src="assets/images/calendar/calendar_icon.svg" />
+            <div class="modal-title" id="modal-title">
+                <h1 class="font-heading-small">{{getModalTitle()}}</h1>
+            </div>
+        </div>
+        <button id="modal-close-btn" (click)="close()" class="modal-close"
+            aria-label="Fermer la modale d'ajout de contact">
+            <img src="assets/images/modal_close.svg" alt="">
+        </button>
+    </div>
+</div>
+<div class="modal-body" id="modal-body">
+   <app-privacy-reminder></app-privacy-reminder>
+    <div id="contact-type-container" class="row contact-type-container">
+        <div id="contact-type-title-container">
+            <label for="contact-type">
+                <span class="font-body-small-bold">Type de contact</span>
+                <span class="font-body-small-italic">· obligatoire</span>
+            </label>
+        </div>
+        <div id="contact-type" class="contact-type-choices-container">
+            <div *ngFor="let contactType of ContactTypeEnum | keyvalue" [ngClass]="{'contact-type-choice-selected': contactTypeSelected === contactType.value,
+                        'contact-type-choice': contactTypeSelected !== contactType.value}">
+                <input type="radio" id="{{contactType.key}}" (click)="setContactTypeSelected(contactType.value)"
+                    [value]="contactType.key" class="d-none" aria-required="true" />
+                <label for="{{contactType.key}}" class="contact-type-label font-monoline-medium">
+                    {{ capitalizeFirstLetter(( 'contact.contactType.' + contactType.value ) | translate) }}
+                </label>
+            </div>
+        </div>
+    </div>
+    <form [formGroup]="contactForm" class="w-100" *ngIf="contactTypeSelected === ContactTypeEnum.PERSON ">
+        <div class="contact-informations">
+            <div id="contact-firstname-lastname-container" class="row mb-3 w-100">
+                <div id="contact-firstname-container" class="col-6 responsive-col">
+                    <label for="contact-firstname">
+                        <span class="font-body-small-bold"
+                            [ngStyle]="{color:contactForm.get('firstName')?.invalid? 'red': 'rgb(100, 100, 100)'}">Prénom</span>
+                        <span class="font-body-small-italic"
+                            [ngStyle]="{color:contactForm.get('firstName')?.invalid? 'red': 'rgb(100, 100, 100)'}">·
+                            obligatoire</span>
+                    </label>
+                    <input type="text" id="contact-firstname" formControlName="firstName" class="form-control"
+                        placeholder="Prénom" [class.is-invalid]="contactForm.get('firstName')?.invalid" required
+                        aria-required="true" />
+                    <div class="invalid-feedback d-block" *ngIf="contactForm.get('firstName').invalid"
+                        id="contact-firstName-invalid">
+                        <small *ngIf="contactForm.get('firstName').errors?.required"
+                            id="contact-firstName-invalid-required">
+                            {{ 'contact.error.popup.firstName.required' | translate}}
+                        </small>
+                    </div>
+                </div>
+                <div id="contact-lastname-container" class="col-6 responsive-col">
+                    <label for="contact-lastname">
+                        <span class="font-body-small-bold"
+                            [ngStyle]="{color:contactForm.get('lastName')?.invalid? 'red': 'rgb(100, 100, 100)'}">Nom</span>
+                        <span class="font-body-small-italic"
+                            [ngStyle]="{color:contactForm.get('lastName')?.invalid? 'red': 'rgb(100, 100, 100)'}">·
+                            obligatoire</span>
+                    </label>
+                    <input type="text" id="contact-lastname" formControlName="lastName" class="form-control"
+                        placeholder="Nom" [class.is-invalid]="contactForm.get('lastName')?.invalid" required
+                        aria-required="true" />
+                    <div class="invalid-feedback d-block" *ngIf="contactForm.get('lastName').invalid"
+                        id="contact-lastName-invalid">
+                        <small *ngIf="contactForm.get('lastName').errors?.required"
+                            id="contact-lastName-invalid-required">
+                            {{ 'contact.error.popup.lastName.required' | translate}}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div id="contact-ccategory-function-container" class="row mb-3 w-100">
+                <div id="contact-category-container" class="col-6 responsive-col">
+                    <label for="contact-category">
+                        <span class="font-body-small-bold"
+                            [ngStyle]="{color:contactForm.get('category')?.invalid? 'red': 'rgb(100, 100, 100)'}">Catégorie</span>
+                        <span class="font-body-small-italic"
+                            [ngStyle]="{color:contactForm.get('category')?.invalid? 'red': 'rgb(100, 100, 100)'}">·
+                            obligatoire</span>
+                    </label>
+                    <div class="select-container">
+                        <select class="form-control" id="contact-category" formControlName="category" name="category"
+                            [class.is-invalid]="contactForm.get('category')?.invalid" (focus)="isCategoryOpen = true"
+                            (focusout)="isCategoryOpen = false" (change)="computeContactFunction($event)" required
+                            aria-required="true">
+                            <option value="" selected hidden>Sélectionnez la catégorie</option>
+                            <option *ngFor="let category of ContactCategoryEnum | keyvalue" [value]="category.key">
+                                {{ 'contact.contactCategory.'+category.key | translate }}
+                            </option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down arrow-icon"
+                            [ngClass]="contactForm.get('category')?.invalid ? 'p-4' : ''"
+                            [class.open]="!isCategoryOpen"></i>
+                    </div>
+                    <div class="invalid-feedback d-block" *ngIf="contactForm.get('category').invalid"
+                        id="contact-category-invalid">
+                        <small *ngIf="contactForm.get('category').errors?.required"
+                            id="contact-category-invalid-required">
+                            {{ 'contact.error.popup.category.required' | translate}}
+                        </small>
+                    </div>
+                </div>
+                <div id="contact-function-container" class="col-6 responsive-col">
+                    <label for="contact-function">
+                        <span class="font-body-small-bold"
+                            [ngStyle]="{color:contactForm.get('function')?.invalid? 'red': 'rgb(100, 100, 100)'}">Fonction</span>
+                        <span class="font-body-small-italic"
+                            [ngStyle]="{color:contactForm.get('function')?.invalid? 'red': 'rgb(100, 100, 100)'}">·
+                            obligatoire</span>
+                    </label>
+                    <div class="select-container"
+                        [ngClass]="{'disabled': contactForm.get('category')?.value === null}">
+                        <select class="form-control" id="contact-function" formControlName="function" name="function"
+                            [class.is-invalid]="contactForm.get('function')?.invalid"
+                            [ngClass]="{'select-disabled': contactForm.get('category')?.value === null}"
+                            (focus)="isFunctionOpen = true" (focusout)="isFunctionOpen = false"
+                            (change)="checkSelection($event)" [disabled]="contactForm.get('category')?.value === null"
+                            required aria-required="true">
+                            <option value="" selected hidden>Sélectionnez la fonction</option>
+                            <option *ngFor="let function of functionsForCategory" [value]="function.value">
+                                {{ 'contact.contactFunction.'+function.value | translate }}
+                            </option>
+                        </select>
+
+                        <i
+                            *ngIf="contactForm.get('category')?.value !== null"
+                            class="fa-solid fa-chevron-down arrow-icon"
+                            [ngClass]="contactForm.get('function')?.invalid ? 'p-4' : ''"
+                            [class.open]="!isFunctionOpen"></i>
+                    </div>
+                    <div class="invalid-feedback d-block" *ngIf="contactForm.get('function').invalid"
+                        id="contact-function-invalid">
+                        <small *ngIf="contactForm.get('function').errors?.required && contactForm.get('category')?.value !== null"
+                            id="contact-function-invalid-required">
+                            {{ 'contact.error.popup.function.required' | translate}}
+                        </small>
+                        <small *ngIf="contactForm.get('category')?.value === null"
+                               id="contact-function-invalid-category-required">
+                            {{ 'contact.error.popup.function.categoryRequired' | translate}}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div id="contact-phone-email-container" class="row mb-3 w-100">
+                <div id="contact-phone-container" class="col-6 responsive-col">
+                    <label for="contact-phone">
+                        <span class="font-body-small-bold"
+                            [ngStyle]="{color:contactForm.get('phoneNumber')?.invalid? 'red': 'rgb(100, 100, 100)'}">Téléphone</span>
+                    </label>
+                    <input type="text" id="contact-phone" formControlName="phoneNumber" class="form-control"
+                        placeholder="Saisissez le téléphone"
+                        [class.is-invalid]="contactForm.get('phoneNumber')?.invalid" />
+                    <div class="invalid-feedback d-block" *ngIf="contactForm.get('phoneNumber').invalid"
+                        id="contact-phone-invalid">
+                        <small *ngIf="contactForm.get('phoneNumber').errors?.required"
+                            id="contact-phone-invalid-required">
+                            {{ 'contact.error.popup.phone.required' | translate}}
+                        </small>
+                        <small *ngIf="contactForm.get('phoneNumber').errors?.frenchPhone"
+                            id="contact-phone-invalid-invalid-number">
+                            {{ 'contact.error.popup.phone.invalid' | translate}}
+                        </small>
+                    </div>
+                </div>
+                <div id="contact-email-container" class="col-6 responsive-col">
+                    <label for="contact-email">
+                        <span class="font-body-small-bold"
+                            [ngStyle]="{color:contactForm.get('email')?.invalid? 'red': 'rgb(100, 100, 100)'}">Adresse
+                            e-mail</span>
+                    </label>
+                    <input type="email" id="contact-email" formControlName="email" class="form-control"
+                        placeholder="Saisissez l'adresse e-mail"
+                        [class.is-invalid]="contactForm.get('email')?.invalid && contactForm.get('email')?.value !== null && contactForm.get('email')?.value !== ''" />
+                    <div class="invalid-feedback d-block" *ngIf="contactForm.get('email').invalid && contactForm.get('email')?.value !== null
+                         && contactForm.get('email')?.value !== ''" id="contact-email-invalid">
+                        <small *ngIf="contactForm.get('email').errors?.required" id="contact-email-invalid-required">
+                            {{ 'contact.error.popup.email.required' | translate}}
+                        </small>
+                        <small *ngIf="contactForm.get('email').errors?.email" id="contact-email-invalid-invalid-email">
+                            {{ 'contact.error.popup.email.invalid' | translate}}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div id="contact-structure-needtype-container" class="row mb-3 w-100 align-items-center">
+                <div id="contact-structure-container" class="col-6 responsive-col">
+                    <label for="contact-structure">
+                        <span class="font-body-small-bold">Structure de rattachement</span>
+                    </label>
+                    <input type="text" id="contact-structure" formControlName="structure" class="form-control"
+                        placeholder="Saisissez la structure" />
+                </div>
+                <div id="contact-needtype-container" class="col-6 responsive-col">
+                    <label for="contact-needtype-select" class="d-flex flex-column">
+                        <span class="font-body-small-bold">A contacter si</span>
+                        <span class="font-body-small-regular">Il apparaîtra dans l'onglet “J'ai besoin de...”</span>
+                    </label>
+                    <div class="select-container">
+                        <div class="select-container">
+                            <ng-select #contactFormNeed id="contact-needtype-select" [items]="needTypeToSelectContact" bindLabel="value"
+                                placeholder="{{ this.contactForm.get('needType').value !== null ? null: 'Sélectionnez un label' }}"
+                                [multiple]="true" [closeOnSelect]="false" [clearable]="false" formControlName="needType"
+                                (change)="computeNeedType($event, ContactTypeEnum.PERSON)" class="form-control">
+                                <ng-template let-item="item">
+                                    J'ai besoin {{ item.value.toLowerCase() }}
+                                </ng-template>
+                            </ng-select>
+                        </div>
+
+                        <i (click)="toggleSelect(contactFormNeed)" [class.open]="!contactFormNeed.isOpen" class="fa-solid fa-chevron-down arrow-icon"></i>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </form>
+    <form [formGroup]="entityForm" class="w-100" *ngIf="contactTypeSelected === ContactTypeEnum.ENTITY ">
+        <div class="entity-informations">
+            <div id="entity-denomination-categorie-container" class="row mb-3 w-100">
+                <div id="entity-denomination-container" class="col-6 responsive-col">
+                    <label for="entity-denomination">
+                        <span class="font-body-small-bold"
+                            [ngStyle]="{color:entityForm.get('denomination')?.invalid? 'red': 'rgb(100, 100, 100)'}">Nom
+                            ou raison sociale</span>
+                        <span *ngIf="isFormMandatory('denomination')" class="font-body-small-italic"
+                            [ngStyle]="{color:entityForm.get('denomination')?.invalid? 'red': 'rgb(100, 100, 100)'}">·
+                            obligatoire</span>
+                    </label>
+                    <input type="text" id="entity-denomination" formControlName="denomination" class="form-control"
+                        placeholder="Prénom" [class.is-invalid]="entityForm.get('denomination')?.invalid" required
+                        aria-required="true" />
+                    <div class="invalid-feedback d-block" *ngIf="entityForm.get('denomination').invalid"
+                        id="entity-denomination-invalid">
+                        <small *ngIf="entityForm.get('denomination').errors?.required"
+                            id="entity-denomination-invalid-required">
+                            {{ 'contact.error.popup.denomination.required' | translate}}
+                        </small>
+                    </div>
+                </div>
+                <div id="entity-category-container" class="col-6 responsive-col">
+                    <label for="entity-category-select" id="entity-category-label">
+                        <span class="font-body-small-bold"
+                            [ngStyle]="{color:entityForm.get('category')?.invalid? 'red': 'rgb(100, 100, 100)'}">Catégorie</span>
+                        <span class="font-body-small-italic"
+                            [ngStyle]="{color:entityForm.get('category')?.invalid? 'red': 'rgb(100, 100, 100)'}">·
+                            obligatoire</span>
+                    </label>
+                    <div class="select-container">
+                        <select class="form-control" id="entity-category-select" formControlName="category"
+                            name="category" [class.is-invalid]="entityForm.get('category')?.invalid"
+                            (focus)="isCategoryOpen = true" (focusout)="isCategoryOpen = false"
+                            (change)="computeContactFunction($event)" required aria-required="true">
+                            <option value="" selected hidden>Sélectionnez la catégorie</option>
+                            <option *ngFor="let category of ContactCategoryEnum | keyvalue" [value]="category.key">
+                                {{ 'contact.contactCategory.'+category.key | translate }}
+                            </option>
+                        </select>
+                        <i class="fa-solid fa-chevron-down arrow-icon"
+                            [ngClass]="entityForm.get('category')?.invalid ? 'p-4' : ''"
+                            [class.open]="!isCategoryOpen"></i>
+                    </div>
+                    <div class="invalid-feedback d-block" *ngIf="entityForm.get('category').invalid"
+                        id="entity-category-invalid">
+                        <small *ngIf="entityForm.get('category').errors?.required"
+                            id="entity-category-invalid-required">
+                            {{ 'contact.error.popup.category.required' | translate}}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div id="entity-phone-url-container" class="row mb-3 w-100">
+                <div id="entity-phone-container" class="col-6 responsive-col">
+                    <label for="entity-phone-input" id="entity-phone-label">
+                        <span class="font-body-small-bold">Téléphone</span>
+                        <span *ngIf="isFormMandatory('phoneNumber')" class="font-body-small-italic">· obligatoire</span>
+                    </label>
+                    <input type="text" id="entity-phone-input" formControlName="phoneNumber" class="form-control"
+                        placeholder="Saisissez le téléphone"
+                        [class.is-invalid]="entityForm.get('phoneNumber')?.invalid" />
+                    <div class="invalid-feedback d-block" *ngIf="entityForm.get('phoneNumber').invalid"
+                        id="entity-phone-invalid">
+                        <small *ngIf="entityForm.get('phoneNumber').errors?.required"
+                            id="entity-phone-invalid-required">
+                            {{ 'contact.error.popup.phone.required' | translate}}
+                        </small>
+                        <small *ngIf="entityForm.get('phoneNumber').errors?.frenchPhone"
+                            id="entity-phone-invalid-invalid-number">
+                            {{ 'contact.error.popup.phone.invalid' | translate}}
+                        </small>
+                    </div>
+                </div>
+                <div id="entity-url-container" class="col-6 responsive-col">
+                    <label for="entity-url-input" id="entity-url-label">
+                        <span class="font-body-small-bold"
+                            [ngStyle]="{color:entityForm.get('url')?.invalid? 'red': 'rgb(100, 100, 100)'}">Lien
+                            URL</span>
+                    </label>
+                    <input type="url" id="entity-url-input" formControlName="url" class="form-control"
+                        placeholder="Saisissez l'url" [class.is-invalid]="entityForm.get('url')?.invalid" />
+                    <div class="invalid-feedback d-block" *ngIf="entityForm.get('url').invalid" id="entity-url-invalid">
+                        <small *ngIf="entityForm.get('url').errors?.required" id="entity-url-invalid-required">{{
+                            'contact.error.popup.url.required' | translate}}</small>
+                    </div>
+                </div>
+            </div>
+            <div id="entity-needtype-container" class="col-6 responsive-col">
+                <label for="entity-needtype-select" id="entity-needtype-label" class="d-flex flex-column">
+                    <span class="font-body-small-bold">A contacter si</span>
+                    <span class="font-body-small-regular">Il apparaîtra dans l'onglet “J'ai besoin de...”</span>
+                </label>
+                <div class="select-container">
+                    <div class="select-container">
+                        <ng-select #entityFormNeed [items]="needTypeToSelectEntity"
+                                   bindLabel="value"
+                                   placeholder="{{ this.entityForm.get('needType').value !== null ? null: 'Sélectionnez un label' }}"
+                                   [multiple]="true" [closeOnSelect]="false" [clearable]="false"
+                                   formControlName="needType"
+                                   (change)="computeNeedType($event, ContactTypeEnum.ENTITY)"
+                                   class="form-control"
+                                   id="entity-needtype-select">
+
+                            <ng-template let-item="item">
+                                J'ai besoin {{ item.value.toLowerCase() }}
+                            </ng-template>
+                        </ng-select>
+
+                    </div>
+                    <i (click)="toggleSelect(entityFormNeed)"
+                       class="fa-solid fa-chevron-down arrow-icon"
+                       [class.open]="!entityFormNeed.isOpen">
+                    </i>
+
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer border-0 align-items-end">
+    <button type="button" class="btn btn-secondary" (click)="close()">Annuler</button>
+    <button type="button" class="btn btn-primary" [disabled]="!canSaveContact()"
+        (click)="saveContact()">{{getButtonLabel()}}</button>
+</div>

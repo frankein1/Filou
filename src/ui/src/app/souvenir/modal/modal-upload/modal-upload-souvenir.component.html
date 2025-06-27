@@ -1,0 +1,99 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<app-spinner />
+<form>
+    <div class="modal-header border-0">
+        <span class="title-nunito-strong">
+            <img class="card-icon me-2" alt="title-icon" src="assets/images/document/icon-upload-title.svg" />
+            Ajouter un souvenir
+        </span>
+        <button id="btn-close" type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+    </div>
+
+    <div class="modal-body">
+        <form class="form-group">
+            <app-alert></app-alert>
+            <div *ngIf="isAllFilesUploaded" class="alert alert-success">
+                <i class="bi bi-check-circle me-2"></i>
+                <span>Tous les documents ont été importés.</span>
+            </div>
+            <app-multiple-files-upload [disabled]="uploadOngoing" (onError)="onFileError($event)"
+                [allowedExtensions]="allowedExtensions" (onFilesChange)="onFilesUploaded($event)">
+
+            </app-multiple-files-upload>
+            <div *ngIf="files.length > 0">
+                <app-privacy-reminder></app-privacy-reminder>
+                <div class="row g-3">
+                    <!-- Album select  -->
+                    <div *ngIf="!inputAlbum" class="col">
+                        <div>
+                            <span class="field-label ms-1 body-small-bold">Album</span>
+                        </div>
+                        <div>
+                            <span class="field-label ms-1 txt-body-small-regular-medium">Vous pouvez ajouter le souvenir
+                                dans un album existant</span>
+                        </div>
+                        <select class="form-select mt-1 custom-select" id="album" required [(ngModel)]="albumName"
+                            name="albumName">
+                            <option value="undefined" selected hidden class="placeholder-option">Sélectionnez un album
+                            </option>
+                            <option *ngFor="let album of albumsExceptAllAlbum" [ngValue]="album.name">{{album.name}}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row g-3 mt-2">
+                    <!-- Name -->
+                    <div class="col-md-6">
+                        <label for="nomSouvenir" class="form-label body-small-bold">Nom du souvenir</label>
+                        <input [(ngModel)]="souvenirName" name="souvenirName" type="text" class="form-control"
+                            id="nomSouvenir" placeholder="Saisissez le nom" [disabled]="uploadOngoing">
+                    </div>
+
+                    <!-- Date -->
+                    <div class="col-md-6">
+                        <label for="dateSouvenir" class="form-label body-small-bold">Date du souvenir</label>
+                        <div class="w-100">
+                            <app-date-picker placeholder="Sélectionnez la date" [dateSelected]="dateSelected"
+                                [disabled]="uploadOngoing" readonly="true" (dateSelection)="onDateSelection($event)">
+                            </app-date-picker>
+                        </div>
+                    </div>
+
+                    <!-- Place -->
+                    <div class="col-md-6">
+                        <label for="lieuSouvenir" class="form-label body-small-bold">Lieu du souvenir</label>
+                        <input [(ngModel)]="place" name="place" type="text" class="form-control" id="lieuSouvenir"
+                            placeholder="Saisissez un lieu" [disabled]="uploadOngoing">
+                    </div>
+
+                    <!-- Description -->
+                    <div class="col-md-6">
+                        <label for="description" class="form-label body-small-bold">Description</label>
+                        <textarea [(ngModel)]="description" name="description" class="form-control" id="description"
+                            rows="3" placeholder="Saisissez un commentaire" [disabled]="uploadOngoing">
+                    </textarea>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="modal-footer border-0">
+        <button id="btn-cancel" class="btn btn-secondary me-2" (click)="close()" [disabled]="uploadOngoing">
+            <span *ngIf="!isAllFilesUploaded">Annuler</span>
+            <span *ngIf="isAllFilesUploaded">Fermer</span>
+        </button>
+        <button id="btn-submit" *ngIf="!uploadOngoing" class="btn btn-primary" (click)="uploadFiles()"
+            [disabled]="filesToUploadSize === 0">Importer</button>
+        <button *ngIf="uploadOngoing" class="btn btn-secondary" type="button" disabled>
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Chargement...
+        </button>
+    </div>
+</form>

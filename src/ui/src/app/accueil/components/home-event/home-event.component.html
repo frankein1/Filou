@@ -1,0 +1,89 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="card commun-style-card" id="eventSection">
+    <div class="d-flex flex-row card-header-home">
+        <div class="title-card">
+            <div>
+                <img alt="Decorative image" class="responsive-img" src="assets/images/home/eventsTitle.svg"
+                    id="identityIcon" />
+            </div>
+            <div class="align-self-center">
+                <div class="d-flex flex-column">
+                    <div id="identityTitle">Mes événements</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body w-100">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="title-procedures">À venir</div>
+                <div *ngIf="!hasTimelineRight()"
+                    class="alert-box-right full-width d-flex flex-column flex-md-row align-items-center text-md-left">
+                    <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
+                    <span class="alert-message-right">{{noRightMessage}}</span>
+                </div>
+                <button *ngIf="hasTimelineRight()" class="btn btn-tertiary" id="showLifePath" (click)="showAllEvents()">
+                    <span class="me-1">Voir mon parcours de vie</span>
+                    <i class="bi bi-arrow-right fs-5"></i>
+                </button>
+            </div>
+            <div class="cards-wrapper">
+                <div *ngFor="let procedure of procedures" class="card custom-card">
+                    <div class="card-body card-content">
+                        <div class="text-left p-2">
+                            <div class="badge folder-ADMINISTRATIVE date">
+                                <span class="name-document day">{{ procedure.day }}</span>
+                                <span class="name-document month">{{ procedure.month }}</span>
+                            </div>
+                        </div>
+                        <div class="text-right p-2">
+                            <div class="event">
+                                <span class="name-document eventDate">{{ procedure.eventDate }}</span>
+                                <span class="name-document title">{{ procedure.title }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="title-procedures">Rendez-vous</div>
+                <div *ngIf="!hasCalendarRight()"
+                    class="alert-box-right full-width d-flex flex-column flex-md-row align-items-center text-md-left">
+                    <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
+                    <span class="alert-message-right">{{noRightMessage}}</span>
+                </div>
+                <button *ngIf="hasCalendarRight()" class="btn btn-tertiary" id="showLifePath" (click)="showCalendar()">
+                    <span class="me-1">Voir mon agenda</span>
+                    <i class="bi bi-arrow-right fs-5"></i>
+                </button>
+            </div>
+
+            <div class="cards-wrapper">
+                <div *ngFor="let appointment of appointments" class="card custom-card">
+                    <div class="card-body card-content">
+                        <div class="text-left p-2">
+                            <div class="badge folder-{{ appointment.category }} date">
+                                <span class="name-document day">{{ appointment.day }}</span>
+                                <span class="name-document month">{{ appointment.month }}</span>
+                            </div>
+                        </div>
+                        <div class="text-right p-2">
+                            <div class="event">
+                                <span class="name-document eventDate">{{ appointment.eventDate }}</span>
+                                <span class="name-document title">{{ appointment.title }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

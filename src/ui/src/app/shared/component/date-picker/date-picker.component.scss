@@ -1,0 +1,62 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "../../../../../node_modules/bootstrap/scss/functions";
+@import "variables";
+
+:host::ng-deep.ngb-dp-header,
+:host::ng-deep.ngb-dp-month-name,
+:host::ng-deep.ngb-dp-weekday,
+:host::ng-deep.ngb-dp-week.ngb-dp-weekdays {
+  background-color: $color-light-gray;
+}
+
+:host::ng-deep.ngb-dp-week {
+  background-color: white;
+}
+
+.custom-day.selected-day{
+  background-color: $color-blue-light;
+}
+
+.custom-day {
+  text-align: center;
+  padding: 0.185rem 0.25rem;
+  display: inline-block;
+  height: 2rem;
+  width: 2rem;
+}
+
+.custom-day.range,
+.custom-day:hover {
+  background-color: $color-primary;
+  color: white;
+}
+
+.custom-day.faded {
+  background-color: $color-primary;
+  opacity: 0.5;
+}
+
+#dateRangePicker {
+  input.form-control {
+    background-color: transparent;
+  }
+}
+
+:host::ng-deep.ngb-dp-day.disabled,
+.ngb-dp-day.hidden {
+  opacity: 0.5;
+}
+
+:host::ng-deep.ngb-dp-weekday {
+  color: $body-color;
+}
+
+:host::ng-deep.ngb-dp-arrow .btn-link {
+  color: $color-primary;
+}

@@ -1,0 +1,146 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image ></app-header-image>
+
+    <app-header-title title="Documents"></app-header-title>
+
+    <div *ngIf="!error && filteredCategories && filteredCategories.length > 0" class="container-fluid  ps-0 pe-0">
+        <div class="d-flex flex-column flex-md-row  justify-content-between gap-3">
+            <div class="d-flex align-items-center">
+                <div class="position-relative ">
+                    <span class="position-absolute top-50 start-10 translate-middle-y ps-3 fs-3">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input id="input_search" type="text" class="form-control me-2 ps-5" placeholder="Rechercher un document"
+                        [(ngModel)]="filterText" name="filter">
+                </div>
+            </div>
+            <div *ngIf="docCategoriesOrder.length > 0" class="d-flex gap-2 flex-wrap">
+                <button *ngFor="let category of docCategoriesOrder"
+                        [id]="'anchor_' + category" class="btn btn-anchor folder-{{getCategoryId(category)}}"
+                        (click)="scrollTo('container_' + category)"
+                        [ngClass]="{ 'active': selectedSection === category }"
+                >
+                    {{ category }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Display warning message -->
+    <div *ngIf="error" class="alert alert-warning" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <span>Vous n'avez pas les autorisations pour afficher les documents.</span>
+    </div>
+</div>
+
+<div *ngIf="!error && filteredCategories" class="main-content container-fluid">
+    <div id="container_{{folder.name}}" *ngFor="let folder of filteredCategories" class="card-document">
+        <div class="d-flex justify-content-between align-items-center">
+            <div id="title_{{folder.name}}">
+                <img class="card-icon" alt="title-icon" src="assets/images/document/{{iconCardName(folder.name)}}.svg"/>
+                <span  class="txt-heading-small-strong ms-3">{{folder.name}}</span>
+                <span class="txt-body-medium-regular-strong ms-2">- {{countDocs(folder)}} documents</span>
+            </div>
+            <button id="btn_import_{{folder.name}}"
+                    *ngIf="isWriteable(folder) && hasCategoryEditPermission(folder)" 
+                    class="btn btn-secondary d-flex align-items-center desktop-only" 
+                    href="#" (click)="openUploadPopupEmptyDoc(folder, false)">
+                <img  alt="add-document" src="assets/images/document/icon-plus.svg"/>
+                <span>Importer un document</span>
+            </button>
+        </div>
+        <div class="row mt-3">
+            <div class="col-md-3" *ngFor="let doc of listDisplayableDocuments(folder)">
+                <div class="card mb-4 custom-card" [ngClass]="isDocumentEmpty(doc) ? 'dotted-border': ''" >
+                    <div class="card-body" *ngIf="!isDocumentEmpty(doc)">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-overflow-break w-90 txt-body-medium-bold-strong">
+                                <span id="doc_title_{{ doc.name }}">{{ doc.name }} </span>
+                            </div>
+                            <div class="dropdown">
+                                <button id="doc_dropdown_{{ doc.name }}"  class="btn p-0 fs-3 border-0" type="button" id="dropdownMenuButton"
+                                    data-bs-toggle="dropdown" aria-expanded="false">
+                                    <img alt="rename" src="assets/images/document/icon-dots.svg" width="30px"/>
+                                </button>
+                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                                    <li *ngIf="isDocumentDisplayable(doc)">
+                                        <button id="btn_see_{{ doc.name }}" class="dropdown-item align-v" (click)="displayDocument(doc)">
+                                            <i class="bi bi-eye me-2"></i>
+                                            <span>Voir</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button id="btn_download_{{ doc.name }}" class="dropdown-item align-v" 
+                                            (click)="downloadDocument(doc)">
+                                            <img alt="download" src="assets/images/document/icon-download.svg"/>
+                                            <span class="ms-2">Télécharger</span>
+                                        </button>
+                                    </li>
+                                    <li *ngIf="!doc.expected && isUpdateable(doc) && hasCategoryDeletePermission(folder)">
+                                        <button id="btn_rename_{{ doc.name }}"  class="dropdown-item align-v"  (click)="openRenamePopup(doc, true)">
+                                            <img alt="rename" src="assets/images/document/icon-rename.svg"/>
+                                            <span class="ms-2">Renommer</span>
+                                        </button>
+                                    </li>
+                                    <li *ngIf="isUpdateable(doc) && hasCategoryDeletePermission(folder)">
+                                        <button id="btn_replace_{{ doc.name }}" class="dropdown-item align-v" 
+                                            (click)="openUploadPopup(doc, true)">
+                                            <img alt="replace" src="assets/images/document/icon-replace-grey.svg"/>
+                                            <span class="ms-2">Remplacer</span>
+                                        </button>
+                                    </li>
+                                    <li *ngIf="isDeletable(doc) && hasCategoryDeletePermission(folder)">
+                                        <button id="btn_delete_{{ doc.name }}"  class="dropdown-item align-v"  (click)="deleteFolder(doc)">
+                                            <img alt="replace" src="assets/images/document/icon-delete.svg"/>
+                                            <span class="ms-2">Supprimer</span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div id="doc_subtitle_{{ doc.name }}" >
+                            <span class="txt-monoline-small-medium" 
+                                *ngIf="doc.documents?.length > 0 && doc.is_directory">{{ doc.documents.length}} document</span>
+                            <span class="txt-monoline-small-medium " *ngIf="doc.documents?.length > 1 && doc.is_directory">s</span>
+                            <span class="txt-monoline-small-medium"> - Ajouté le {{formatDate(doc.modificationDate)}}</span>
+                        </div>
+                    </div>
+                    <div *ngIf="!isDocumentEmpty(doc)" class="position-relative bg-tiles"></div>
+
+                    <div *ngIf="isDocumentEmpty(doc)"
+                        class="card-body d-flex flex-column justify-content-center align-items-center">
+                        <h5 class="card-title">{{doc.name}}</h5>
+                        <button id="btn_import_{{doc.name}}" (click)="openUploadPopup(doc)" 
+                                *ngIf="isWriteable(folder) && hasCategoryEditPermission(folder)"
+                                class="btn btn-secondary justify-content-center align-items-center mt-2 ">
+                            <img class="fs-0" alt="upload-icon" src="assets/images/document/icon-upload.svg"/>
+                            <span class="ps-2">Importer</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col d-flex justify-content-center align-items-center">
+            <button id="see_all_{{folder.name}}" class="btn btn-link" href="javascript:void(0)" *ngIf="!folder.displayAll && listPermittedDocuments(folder)?.length > 4"
+                (click)="diplayAllDocuments(folder)">Voir tout</button>
+            <button id="see_less_{{folder.name}}" class="btn btn-link" href="javascript:void(0)" *ngIf="folder.displayAll"
+                (click)="diplayFewDocuments(folder)">Voir moins</button>
+        </div>
+        <div class="align-vh pt-4">
+            <button id="btn_import_{{folder.name}}_mobile"
+                    *ngIf="isWriteable(folder) && hasCategoryEditPermission(folder)" 
+                    class="btn btn-secondary w-100 mobile-only"
+                    href="#" (click)="openUploadPopupEmptyDoc(folder, false)">
+                <img  alt="add-document" src="assets/images/document/icon-plus.svg"/>
+                <span>Importer un document</span>
+            </button>
+        </div>
+    </div>
+</div>

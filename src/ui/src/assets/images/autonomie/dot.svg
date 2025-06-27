@@ -1,0 +1,60 @@
+<svg width="8" height="8" viewBox="0 0 8 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="8" height="8" fill="#535353"/>
+<g id="&#240;&#159;&#159;&#163; Vue Adulte depuis l&#39;accueil Adulte">
+<path d="M-1054 -406C-1054 -407.105 -1053.1 -408 -1052 -408H2224C2225.1 -408 2226 -407.105 2226 -406V3502C2226 3503.1 2225.1 3504 2224 3504H-1052C-1053.1 3504 -1054 3503.1 -1054 3502V-406Z" fill="#262626"/>
+<path d="M-1052 -407H2224V-409H-1052V-407ZM2225 -406V3502H2227V-406H2225ZM2224 3503H-1052V3505H2224V3503ZM-1053 3502V-406H-1055V3502H-1053ZM-1052 3503C-1052.55 3503 -1053 3502.55 -1053 3502H-1055C-1055 3503.66 -1053.66 3505 -1052 3505V3503ZM2225 3502C2225 3502.55 2224.55 3503 2224 3503V3505C2225.66 3505 2227 3503.66 2227 3502H2225ZM2224 -407C2224.55 -407 2225 -406.552 2225 -406H2227C2227 -407.657 2225.66 -409 2224 -409V-407ZM-1052 -409C-1053.66 -409 -1055 -407.657 -1055 -406H-1053C-1053 -406.552 -1052.55 -407 -1052 -407V-409Z" fill="white" fill-opacity="0.1"/>
+<g id="Consultation">
+<path d="M-974 -326C-974 -327.105 -973.105 -328 -972 -328H2144C2145.1 -328 2146 -327.105 2146 -326V854C2146 855.105 2145.1 856 2144 856H-972C-973.104 856 -974 855.105 -974 854V-326Z" fill="#333333"/>
+<path d="M-972 -327H2144V-329H-972V-327ZM2145 -326V854H2147V-326H2145ZM2144 855H-972V857H2144V855ZM-973 854V-326H-975V854H-973ZM-972 855C-972.552 855 -973 854.552 -973 854H-975C-975 855.657 -973.657 857 -972 857V855ZM2145 854C2145 854.552 2144.55 855 2144 855V857C2145.66 857 2147 855.657 2147 854H2145ZM2144 -327C2144.55 -327 2145 -326.552 2145 -326H2147C2147 -327.657 2145.66 -329 2144 -329V-327ZM-972 -329C-973.657 -329 -975 -327.657 -975 -326H-973C-973 -326.552 -972.552 -327 -972 -327V-329Z" fill="white" fill-opacity="0.1"/>
+<g id="01-A_Autonomie_Adulte-depuis-Adulte_Desktop_1440px">
+<g clip-path="url(#clip0_994_7204)">
+<rect x="-894" y="-248" width="1440" height="1024" rx="16" fill="#F7F5EE"/>
+<g id="Content">
+<g id="Container">
+<g id="Container_2">
+<g id="Table" filter="url(#filter0_d_994_7204)">
+<g clip-path="url(#clip1_994_7204)">
+<path d="M-574 -120C-574 -128.837 -566.837 -136 -558 -136H450C458.837 -136 466 -128.837 466 -120V544C466 552.837 458.837 560 450 560H-558C-566.837 560 -574 552.837 -574 544V-120Z" fill="white"/>
+<g id="Table / Format=Standard / Expandable=False / Row">
+<mask id="path-8-inside-1_994_7204" fill="white">
+<path d="M-574 -20H466V28H-574V-20Z"/>
+</mask>
+<path d="M-574 -20H466V28H-574V-20Z" fill="#F7F5EE"/>
+<path d="M466 27H-574V29H466V27Z" fill="#D6D2C4" mask="url(#path-8-inside-1_994_7204)"/>
+<g id=".Table / Row / Cell">
+<g id="Content_2">
+<g id="&#226;&#134;&#170;&#239;&#184;&#143; Slot">
+<path d="M-6 -4C-6 -6.20914 -4.20914 -8 -2 -8H72C74.2091 -8 76 -6.20914 76 -4V12C76 14.2091 74.2091 16 72 16H-2C-4.20914 16 -6 14.2091 -6 12V-4Z" fill="#BAF5FF"/>
+<circle id="Dot" cx="4" cy="4" r="4" fill="#00859C"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+<path d="M-573.5 -120C-573.5 -128.56 -566.56 -135.5 -558 -135.5H450C458.56 -135.5 465.5 -128.56 465.5 -120V544C465.5 552.56 458.56 559.5 450 559.5H-558C-566.56 559.5 -573.5 552.56 -573.5 544V-120Z" stroke="#2F2F34"/>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_d_994_7204" x="-574" y="-136" width="1046" height="702" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dx="6" dy="6"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.184314 0 0 0 0 0.184314 0 0 0 0 0.203922 0 0 0 1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_994_7204"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_994_7204" result="shape"/>
+</filter>
+<clipPath id="clip0_994_7204">
+<rect x="-894" y="-248" width="1440" height="1024" rx="16" fill="white"/>
+</clipPath>
+<clipPath id="clip1_994_7204">
+<path d="M-574 -120C-574 -128.837 -566.837 -136 -558 -136H450C458.837 -136 466 -128.837 466 -120V544C466 552.837 458.837 560 450 560H-558C-566.837 560 -574 552.837 -574 544V-120Z" fill="white"/>
+</clipPath>
+</defs>
+</svg>

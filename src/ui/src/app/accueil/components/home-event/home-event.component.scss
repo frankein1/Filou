@@ -1,0 +1,220 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.card {
+  margin-bottom: 0.625rem;
+}
+
+.commun-style-card {
+  border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
+  box-shadow: 6px 6px 0px 0px #2F2F34;
+  
+  border-radius: 1rem;
+
+  display: flex;
+  padding: var(--number-spacing-none, 0rem);
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.card-header-home {
+  display: flex;
+  padding: var(--number-spacing-medium, 1rem) var(--number-spacing-xlarge, 1.5rem);
+  align-items: center;
+  gap: var(--number-spacing-medium, 16px);
+  align-self: stretch;
+
+  border-radius: var(--number-radius-none, 0px);
+
+  color: var(--color-neutral-content-strong, #2F2F34);
+  
+  font-family: Nunito;
+  font-size: 1.25rem;
+  font-style: normal;
+  font-weight: 800;
+  line-height: 120%;
+  
+  letter-spacing: -0.4px;
+}
+
+.title-card {
+  display: flex;
+  align-items: center;
+  gap: var(--number-spacing-small, 12px);
+  flex: 1 0 0;
+}
+
+.container-fluid {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--number-radius-none, 0px);
+}
+
+
+$folder-colors: (
+  "ADMINISTRATIVE": #BAF5FF,
+  "HEALTH": #88EEBB,
+  "ASE": #C3C2F8,
+  "SCHOOLING": #FFC0E9,
+  "OTHER": #FFDEC0,
+  "VISIT" : #FFE577
+);
+
+
+@mixin generate-folder-classes($map) {
+  @each $folder, $color in $map {
+    .folder-#{$folder} {
+      background-color: $color;
+      color: black;
+      display: flex;
+      padding: var(--number-spacing-small, 0.75rem);
+      align-items: center;
+      gap: var(--number-spacing-small, 12);
+      flex: 1 0 0;
+      border-radius: var(--number-radius-small, 8px);
+    }
+  }
+}
+
+
+@include generate-folder-classes($folder-colors);
+
+@media (min-width: 768px) and (max-width: 1029px) {
+  .card.custom-card-style .d-flex.flex-row.align-item-documents {
+    flex-wrap: wrap;
+  }
+
+  .card.custom-card-style .download-document {
+    margin-top: 0.625rem;
+    width: 100%;
+    text-align: right;
+  }
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.day {
+  font-size: 2em;
+}
+
+.month {
+  font-size: 1em;
+}
+
+.event {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.eventDate {
+  font-size: 1.5em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  align-self: stretch;
+
+  overflow: hidden;
+  color: #646464;
+  text-overflow: ellipsis;
+  font-family: Roboto;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.title {
+  font-size: 1.2em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  align-self: stretch;
+
+  overflow: hidden;
+  color: #2F2F34;
+  text-overflow: ellipsis;
+  
+  font-family: Roboto;
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 143%;
+  
+  letter-spacing: -0.14px;
+}
+
+.title-procedures {
+  flex: 1 0 0;
+  color: #2F2F34;
+  font-family: Roboto;
+  font-size: 1.125rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 133%;
+  letter-spacing: -0.36px;
+}
+
+
+.cards-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.custom-card {
+  max-width: 50%;
+  flex: 1 1 calc(50% - 0.5rem);
+  min-width: 150px;
+  background-color: #F7F5EE;
+  border: none;
+  padding-right: 0.5rem;
+  justify-content: center;
+  border-radius: var(--number-radius-small, 8px);
+  &:hover {
+    background-color: #F0F5FF; 
+  }
+
+  &:focus {
+    background-color: #F0F5FF;
+    border: 2px solid #B229FF;
+  }
+}
+
+.card-content {
+  display: flex;
+  align-items: start;
+  flex-wrap: nowrap;
+  padding: 0.5rem;
+  overflow: hidden;
+   overflow-wrap: break-word;
+  word-break: break-word; 
+}
+
+.text-left {
+  flex: 0 0 auto;
+  padding: 0.5rem;
+  white-space: nowrap;
+}
+
+.text-right {
+  flex: 1 1 0;
+  color: white;
+  padding: 0.5rem;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 1200px) {
+  .custom-card {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+}

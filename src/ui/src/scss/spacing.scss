@@ -1,0 +1,21 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+
+.mt-large {
+    margin-top: $number-spacing-large;
+}
+
+.mt-2xlarge {
+    margin-top: $number-spacing-2xlarge;
+}
+
+.mb-2xlarge {
+    margin-top: $number-spacing-2xlarge;
+}

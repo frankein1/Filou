@@ -1,0 +1,40 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<app-toast-container/>
+<app-spinner />
+<div class="container-fluid main">
+    <div class="d-flex row flex-nowrap">
+        <!-- Wrapper pour le logo, titre et le bouton burger pour les écrans < 1440px -->
+        <div class="burger-wrapper custom-burger-wrapper align-items-center" id="burger-menu"
+             *ngIf="isHeaderActive && isValidateCgu()">
+            <!-- Bouton burger -->
+            <button #burgerButton id="burger-bouton-section" (click)="toggleMenu()" aria-label="Toggle navigation"
+                class="burger-menu text-white ms-auto" type="button">&#9776;</button>
+        </div>
+
+        <div class="title-platforme custom-title-platforme align-items-center" id="title-platforme"
+             *ngIf="isHeaderActive && isValidateCgu()">
+             <div id="logo-col" class="d-flex">
+                <img alt="" id="header-logo" class="w-12 h-12" height="100" src="assets/images/logo/lefil.svg" />
+            </div>
+        </div>
+
+        <!-- Menu gauche pour les écrans >= 1440px ou affiché sur petits écrans si isMenuCollapsed est false -->
+        <app-left-menu #menu id="Menu_gauche-section" class="left-menu custom-left-menu col-auto col-md-3 col-xl-2 px-sm-2 pr-0"
+                       [ngClass]="{'menu-open': !isMenuCollapsed}" (menuClosed)="closeMenu()" *ngIf="isShowMenu()" [isShowLogo] ="isMenuCollapsed" ></app-left-menu>
+        <!-- Contenu principal avec l'image décorative en arrière-plan -->
+        <div class="col" [ngClass]="{ 'position-relative content-wrapper': isNotManagerOrIsOtherRole()}" >
+            <div class="main-wrapper">
+                <router-outlet></router-outlet>
+            </div>
+        </div>
+    </div>
+    <app-footer *ngIf="isFooterVisible() && isValidateCgu()"></app-footer>
+</div>
+
+<div *ngIf="!isMenuCollapsed" class="background-overlay"></div>

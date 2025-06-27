@@ -1,0 +1,63 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+    <div class="modal-left">
+        <img alt="icon" id="modal-icon" class="modalIcon" src="assets/images/life-habits/sleep.svg" />
+        <div class="titre-model" id="modalTitle">{{ 'menuProfilEnfant.popupSleep.titre' | translate }}</div>
+    </div>
+    <button (click)="cancel()" class="modal-close" id="modalClose">&times;</button>
+</div>
+
+<div class="modal-body" id="modalBody">
+    <app-privacy-reminder></app-privacy-reminder>
+    <form [formGroup]="sleepForm">
+        <div class="row mb-3">
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="morningRitual"
+                        [ngStyle]="{'color': sleepForm.get('morningRitual')?.invalid && sleepForm.get('morningRitual')?.touched ? 'red' : 'rgb(100, 100, 100)'}">{{
+                        'menuProfilEnfant.popupSleep.labels.morningRitual' | translate }}
+                    </label>
+                    <input
+                        [class.is-invalid]="sleepForm.get('morningRitual')?.invalid && sleepForm.get('morningRitual')?.touched"
+                        class="form-control" formControlName="morningRitual" id="morningRitual" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupSleep.placeholders.morningRitual' | translate }}" />
+                    <div *ngIf="sleepForm.get('morningRitual')?.invalid && sleepForm.get('morningRitual')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="sleepForm.get('morningRitual')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupSleep.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="bedTimeRitual">{{ 'menuProfilEnfant.popupSleep.labels.bedTimeRitual' | translate
+                        }}</label>
+                    <input
+                        [class.is-invalid]="sleepForm.get('bedTimeRitual')?.invalid && sleepForm.get('bedTimeRitual')?.touched"
+                        class="form-control" formControlName="bedTimeRitual" id="bedTimeRitual" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupSleep.placeholders.bedTimeRitual' | translate }}" />
+                    <div *ngIf="sleepForm.get('bedTimeRitual')?.invalid && sleepForm.get('bedTimeRitual')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="sleepForm.get('bedTimeRitual')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupSleep.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer" id="modalFooter">
+    <button (click)="cancel()" class="btn btn-tertiary" type="button" id="btnCancel">{{'buttons.cancel' |
+        translate}}</button>
+    <button (click)="saveChanges()" class="btn btn-primary" type="button" id="btnSave">{{'buttons.save' |
+        translate}}</button>
+</div>

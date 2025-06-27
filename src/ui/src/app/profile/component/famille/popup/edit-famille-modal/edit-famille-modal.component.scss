@@ -1,0 +1,105 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.modal-footer {
+  border-top: none;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.btn-add-family{
+  padding-left: 0.6rem;
+  border-radius: 0.5rem;
+  background:  rgba(255, 255, 255, 1);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem;
+  border-bottom: none;
+}
+
+.modal-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-grow: 1;
+}
+
+.modal-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.titre-model {
+  font-size: 1.3rem;
+  font-weight: bold;
+  color: #333;
+}
+
+.modal-close {
+  font-size: 1.5rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.btn-custum-family-name {
+  margin: 0.125rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid  rgba(214, 210, 196, 1);
+  transition: background-color 0.3s ease, color 0.3s ease;
+  background-color: white;
+}
+
+.btn-custum-family-name.active {
+  background: rgba(231, 187, 255, 1);
+}
+
+.btn-custum-family-name.inactive {
+  color: black;
+  border: 1px solid rgba(231, 187, 255, 1);
+}
+
+
+.modal-footer{
+  display: flex;
+  flex-direction: column;
+}
+
+.no-active-error-message-container{
+  display: flex;
+  flex-direction: row;
+}
+
+.modal-footer-buttons{
+  display: flex;
+  flex-direction: row;
+}
+
+
+@media (max-width: 575px) {
+  ::ng-deep .modal-lg, .modal-xl {
+    width: 97%;
+  }
+}
+
+@media (max-width: 575px) {
+  .btn-custum-family-name {
+    margin-bottom: 0.625rem;
+  }
+
+  .btn-add-family {
+    margin-top: 0.625rem;
+  }
+}
+
+

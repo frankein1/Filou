@@ -1,0 +1,77 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid">
+    <app-header-title title="{{getHeaderTitle()}}"></app-header-title>
+
+    <div *ngIf="!error">
+        <app-contacts-header id="contact-header"></app-contacts-header>
+
+        <div class="header-btn-container desktop-only">
+            <!-- Search Input -->
+            <div class="position-relative d-flex align-items-center">
+                <span class="position-absolute top-50 start-0 translate-middle-y ps-3 fs-3">
+                    <i class="bi bi-search"></i>
+                </span>
+                <label for="input_search_desktop" class="visually-hidden">{{ 'contact.labels.search' | translate }}</label>
+                <input id="input_search_desktop" type="text" class="form-control ps-5"
+                    placeholder="{{ getSearchingLabel() }}"
+                    name="filter"
+                    (input)="computeContactsToShow($event.target.value)">
+            </div>
+            <div class="d-flex gap-2">
+                <button *ngIf="userHasPermission('CONTACTS_EDIT')" class="btn btn-primary" id="create-album-button-desktop" (click)="openAddContactModal()">
+                    <img alt="" src="assets/images/souvenirs/icon-plus-white.svg" width="20" class="me-1" />
+                    {{ 'contact.buttons.add' | translate }}
+                </button>
+            </div>
+        </div>
+        <div class="header-btn-container mobile-only">
+            <button *ngIf="userHasPermission('CONTACTS_EDIT')" class="btn btn-primary w-100" id="create-album-button-mobile" href="#">
+                <img alt="" src="assets/images/souvenirs/icon-plus-white.svg" width="20" class="me-1" />
+                <span>{{ 'contact.buttons.add' | translate }}</span>
+            </button>
+            <div class="d-flex gap-2 w-100 justify-content-between">
+                <div class="position-relative d-flex align-items-center">
+                <span class="position-absolute top-50 start-0 translate-middle-y ps-3 fs-3">
+                    <i class="bi bi-search"></i>
+                </span>
+                <label for="input_search_mobile" class="visually-hidden">{{ 'contacts.labels.search' | translate }}</label>
+                <input id="input_search_mobile" type="text" class="form-control ps-5 text-overflow"
+                       placeholder="Rechercher un contact" name="filter"
+                       (input)="computeContactsToShow($event.target.value)">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="error" class="alert alert-warning" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <p>{{ 'contact.error.BADAUTH_VIEW' | translate}}</p>
+    </div>
+</div>
+<div *ngIf="userHasPermission('CONTACTS_VIEW')" class="main-content">
+    <div class="p-8 rounded-lg h-full mt-4 relative z-10">
+        <div *ngIf="contactsToShow.length > 0">
+            <div class="content">
+                <div class="row-cols-1 g-4">
+                    <div class="contact-container">
+                        <app-contact-card
+                                *ngFor="let contact of contactsToShow" [contact]="contact"
+                                (deleteContactSignal)="deleteContact($event)"
+                                (editContactSignal)="editContact($event)"
+                        >
+                        </app-contact-card>
+                    </div>
+                    <div *ngIf="contactsToShow.length <= 0" class="col mb-4">
+                        <p>{{ 'contact.error.NO_CONTACT' |translate}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

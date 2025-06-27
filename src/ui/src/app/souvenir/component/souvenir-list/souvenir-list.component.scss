@@ -1,0 +1,54 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.card-document {
+  border-left: 4px solid transparent;
+  border-image: url('/assets/images/souvenirs/timeline.svg') 30 round;
+  margin-top: 1rem;
+  margin-bottom: 1.5rem;
+  padding-left: $number-spacing-xlarge;
+  border-radius: 1rem;
+  position: relative;
+}
+
+.dotted-border{
+  border: 2px dotted #6c757d !important;
+}
+
+.month-title{
+  margin-left: -2.5rem;
+  border-radius: 1rem;
+  background-color: $color-neutral-strong;
+  display: inline-block;
+  color: white;
+  padding: 0.3rem 0.7rem 0.3rem 0.7rem ;
+  text-transform: capitalize;
+}
+
+.card-button{
+  background-color: white;
+  margin: 1rem 1rem 0 0;
+  padding: 0.3rem 0.7rem 0.3rem 0.7rem;
+  border-radius: 0.5rem;
+  display: inline-block;
+  border: 1px solid $color-primary;
+}
+
+
+@media screen and (max-width: 578px) {
+  .card-document {
+    border-left: none !important;
+    border-image: none !important;
+    padding-left: 0rem;
+  }
+
+  .month-title{
+    margin-left: 0rem;
+  }
+}

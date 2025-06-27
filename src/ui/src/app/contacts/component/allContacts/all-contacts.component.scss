@@ -1,0 +1,48 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import 'variables';
+
+::ng-deep p{
+    margin: 0;
+}
+
+.dropdown > button img{
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+.header-btn-container{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+}
+.contact-container{
+    display: grid;
+    grid-gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr));
+    grid-auto-rows: 1fr;
+}
+
+@media screen and (max-width: 760px) {
+    ::ng-deep .main-content{
+        padding: 0 !important;
+    }
+    .contact-container {
+        grid-template-columns: repeat(1, 1fr);
+    }
+
+    .header-btn-container{
+        display: flex;
+        flex-direction: column;
+    }
+
+    .add-contact-btn{
+        width: 100%;
+    }
+}

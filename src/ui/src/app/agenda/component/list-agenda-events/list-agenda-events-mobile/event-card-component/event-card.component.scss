@@ -1,0 +1,127 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.info-spacing{
+  margin-bottom: 0.75rem !important;
+}
+.event-container{
+  display: flex;
+  flex-direction: column;
+  gap: $number-spacing-4xsmall;
+  width: 100%;
+  gap: $number-spacing-xlarge;
+}
+
+.agenda-events-mobile-item{
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  padding: $number-spacing-medium $number-spacing-xlarge;
+  align-self: center;
+  align-items: center;
+  gap: $number-spacing-medium;
+  flex: 1 0 0;
+  justify-content: space-between;
+
+  border-radius: $number-radius-xlarge;
+  border: 1px solid $color-neutral-border-strong;
+  background: $color-neutral-bg-strong;
+  
+  box-shadow: 4px 4px 0px 0px #2F2F34;
+
+  margin-bottom: 1rem;
+}
+
+.agenda-events-dekstop-item{
+  display: flex;
+  flex-direction: row;
+  padding: $number-spacing-large;
+  align-items: flex-start;
+  gap: $spacing-small;
+  align-self: stretch;
+  border-radius: $number-radius-xlarge;
+  border: 1px solid $color-neutral-border-strong;
+  background: $color-neutral-bg-strong;
+  justify-content: space-between;
+
+  
+  box-shadow: 6px 6px 0px 0px #2F2F34;
+}
+
+.event-mobile-header{
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: $number-spacing-2xsmall;
+  flex: 1 0 0;
+}
+
+.event-desktop-header{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 1 0 0;
+}
+
+.event-information{
+  display: flex;
+  flex-direction: row;
+  gap: $spacing-2x-small $spacing-medium;
+  align-items: center;
+  align-content: center;
+}
+
+.event-information p{
+  margin: 0 !important;
+}
+
+.right-container{
+  align-self: center;
+}
+
+.agenda-events-dekstop-item {
+  transition: all 0.3s ease;
+
+  .event-extra {
+    margin-top: 1rem;
+    animation: fadeIn 0.3s ease-in;
+    font-size: 0.95rem;
+
+    .event-doc {
+      color: #3366ff;
+      text-decoration: underline;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+
+    .event-notes {
+      margin: 0.5rem 0;
+    }
+
+    .event-notification {
+      background: $color-bg-primary-interacting;
+      color: $color-primary;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      display: inline-block;
+    }
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,375 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <!-- Common header -->
+    <app-profile-header></app-profile-header>
+
+    <div class="d-flex justify-content-end pt-2 flex-wrap responsive-container" id="familleContainer">
+        <div class="align-self-end me-5 menu-container" id="familleMenuContainer">
+            <ul class="nav nav-pills nav-secondary" id="familleMenu">
+                <li class="nav-item" *ngIf="hasPermission('FAMILY_PARENT_VIEW')" id="familyNavItem">
+                    <a (click)="scrollToSection('familySection')"
+                        [ngClass]="{ 'active': selectedSection === 'familySection' }" class="nav-link"
+                        id="familyLink">{{'menuProfilEnfant.menu3.family' | translate}}</a>
+                </li>
+                <li class="nav-item" *ngIf="hasPermission('FAMILY_SIBLING_VIEW')" id="fraticeNavItem">
+                    <a (click)="scrollToSection('fraticeSection')"
+                        [ngClass]="{ 'active': selectedSection === 'fraticeSection' }" class="nav-link"
+                        id="fraticeLink">{{'menuProfilEnfant.menu3.fratice' | translate}}</a>
+                </li>
+                <li class="nav-item" *ngIf="hasPermission('FAMILY_OTHER_VIEW')" id="autreNavItem">
+                    <a (click)="scrollToSection('autreSection')"
+                        [ngClass]="{ 'active': selectedSection === 'autreSection' }" class="nav-link"
+                        id="autreLink">{{'menuProfilEnfant.menu3.autre' | translate}}</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="main-content container-fluid">
+    <div *ngIf="hasPermission('FAMILY_PARENT_VIEW')" class="card commun-style-card" id="familySection">
+        <div class="d-flex flex-row">
+            <div class="p-2">
+                <img alt="Decorative image" class="responsive-img" src="assets/images/famille/iconeFratice.svg"
+                    id="fraticeIcon" />
+            </div>
+            <div class="align-self-center">
+                <div class="d-flex flex-column title-style-card">
+                    <div class="p-2" id="fraticeTitle">{{ 'menuProfilEnfant.menu3.family' | translate }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid mb-3" id="familySection">
+            <div class="row g-2">
+                <div *ngFor="let family of profileData?.identity?.families" class="col-xl-6 col-md-6 col-12"
+                    id="familyCard">
+                    <div class="card custom-card-style" id="familyCardContainer">
+                        <div class="d-flex flex-row">
+                            <div class="p-2">
+                                <img alt="Decorative image" class="responsive-img"
+                                    src="assets/images/profilEnfant/avatarParent.svg" id="familyAvatar" />
+                            </div>
+                            <div class="align-self-center">
+                                <div class="d-flex flex-column">
+                                    <div class="title-style-card" id="familyName">{{ family.person.firstAndLastName }}</div>
+                                    <div class="card-item-style" id="familyRelationLabel">
+                                        {{'menuProfilEnfant.menu1.bloc1.parents' | translate}}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-body" id="familyCardBody">
+                            <div class="row">
+                                <div class="col-xl-6 col-md-12" id="familyPhoneSection">
+                                    <strong class="card-item-style" id="familyPhoneLabel">
+                                        {{'menuProfilEnfant.menu1.blocParents.telephone' | translate}}</strong>
+                                    <div class="card-value-style" id="familyPrincipalPhone">
+                                        {{'menuProfilEnfant.menu1.blocParents.principal' | translate}}: {{
+                                        family.person.phone || '-' }}</div>
+                                    <div class="card-value-style" id="familyMobilePhone">
+                                        {{'menuProfilEnfant.menu1.blocParents.mobile' | translate}}: {{
+                                        family.person.mobilePhone || '-' }}</div>
+                                    <div class="card-value-style" id="familyWorkPhone">
+                                        {{'menuProfilEnfant.menu1.blocParents.travail' | translate}}: {{
+                                        family.person.workPhone || '-' }}</div>
+                                </div>
+                                <div class="col-xl-6 col-md-12" id="familyEmailSection">
+                                    <strong class="card-item-style"
+                                        id="familyEmailLabel">{{'menuProfilEnfant.menu1.blocParents.email' |
+                                        translate}}</strong>
+                                    <div class="card-value-style" id="familyEmailValue">{{ family.person.email || '-' }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-2">
+                                <div class="col-xl-6 col-md-12" id="familyBirthDateSection">
+                                    <strong class="card-item-style"
+                                        id="familyBirthDateLabel">{{'menuProfilEnfant.menu1.blocParents.dateNaissance'
+                                        | translate}}</strong>
+                                    <div class="card-value-style" id="familyBirthDateValue">{{ family.person.dateOfBirthString ||
+                                        '-' }}</div>
+                                </div>
+                                <div class="col-xl-6 col-md-12" id="familyAddressSection">
+                                    <div *ngIf="!checkIfEmpty(family); else noAdress ">
+                                        <strong class="card-item-style"
+                                            id="familyAddressLabel">{{'menuProfilEnfant.menu1.blocParents.adresseDeResidence'
+                                            | translate}}</strong>
+                                        <div class="card-value-style" id="familyAddressValue">{{
+                                            cleanAddress(family.person.address) }}</div>
+                                        <div class="card-value-style" id="familyAddressValue">{{
+                                            cleanAddress(family.person.additionalRecipientDetails) }}</div>
+                                        <div class="card-value-style" id="familyAddressValue">{{
+                                            cleanAddress(family.person.addressAdditionalDetails) }}</div>
+                                        <div class="card-value-style" id="familyAddressValue">{{
+                                            cleanAddress(family.person.addressAdditionalDetails2) }}</div>
+                                        <div class="card-value-style" id="familyAddressValue">{{
+                                            cleanAddress(family.person.postalCode) }}</div>
+                                        <div class="card-value-style" id="familyAddressValue">{{
+                                            cleanAddress(family.person.city) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <ng-template #noAdress>
+                                <p class="card-value-style" id="noAdressInfo">-</p>
+                            </ng-template>
+
+                            <div class="row mt-2">
+                                <div class="col-xl-6 col-md-12" id="familyParentalAuthoritySection">
+                                    <strong class="card-item-style" id="familyParentalAuthorityLabel">
+                                        {{'menuProfilEnfant.menu1.blocParents.exerciceDeAutorite' |
+                                        translate}}</strong>
+                                    <div class="card-value-style" id="familyParentalAuthorityValue">{{
+                                        family.parentalAuthority || '-' }}</div>
+                                </div>
+                                <div class="col-xl-6 col-md-12" id="familyVisitationRightsSection">
+                                    <strong class="card-item-style" id="familyVisitationRightsLabel">
+                                        {{'menuProfilEnfant.menu1.blocParents.droitDeVisite' | translate}}</strong>
+                                    <div class="card-value-style" id="familyVisitationRightValue">
+                                        {{'menuProfilEnfant.menu1.blocParents.visite' | translate}}: {{
+                                        family.visitationRight || '-' }}</div>
+                                    <div class="card-value-style" id="familyOutingRightsValue">
+                                        {{'menuProfilEnfant.menu1.blocParents.sortie' | translate}}: {{
+                                        family.outingRight || '-' }}</div>
+                                    <div class="card-value-style" id="familyHousingRightsValue">
+                                        {{'menuProfilEnfant.menu1.blocParents.hebergement' | translate}}: {{
+                                        family.housingRight || '-' }}</div>
+                                </div>
+                            </div>
+                            <div class="row mt-2" *ngIf="family.deceasedDateString">
+                                <div class="col-xl-6 col-md-12">
+                                    <strong class="card-item-style">
+                                        Date de décès</strong>
+                                    <div class="card-value-style">
+                                        {{ family.deceasedDateString }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fratice -->
+    <div *ngIf="hasPermission('FAMILY_SIBLING_VIEW')" class="card commun-style-card" id="fraticeSection">
+        <div class="d-flex flex-row">
+            <div class="p-2">
+                <img alt="Decorative image" class="responsive-img" src="assets/images/famille/iconeFratice.svg"
+                    id="fraticeIcon" />
+            </div>
+            <div class="align-self-center">
+                <div class="d-flex flex-column title-style-card">
+                    <div class="p-2" id="fraticeTitle">{{ 'menuProfilEnfant.menu3.fratice' | translate }}</div>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="fratices" class="card-body">
+            <div class="container-fluid mb-3">
+                <div class="row g-2">
+                    <div *ngFor="let family of fratices; let i = index" class="col-xl-6 col-md-6 col-12">
+                        <div class="card custom-card-style" [id]="'fraticeCard-' + i">
+                            <div class="d-flex flex-row">
+                                <div class="p-2">
+                                    <img alt="Decorative image" class="responsive-img border-radius"
+                                        [src]="getRelationIcon(family.relationShip)" [id]="'relationIcon-' + i" />
+                                </div>
+                                <div class="align-self-center">
+                                    <div class="d-flex flex-column">
+                                        <div class="title-style-card" [id]="'familyName-' + i">{{ family.person.firstAndLastName }}</div>
+                                        <div class="card-item-style" [id]="'relationLabel-' + i">{{
+                                            getRelationLabel(family.relationShip) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">{{ 'menuProfilEnfant.menu3.dateNaissance' |
+                                            translate }}</strong>
+                                        <div class="card-value-style" [id]="'birthDate-' + i">{{ family.person.dateOfBirthString || '-'
+                                            }}</div>
+                                    </div>
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">{{ 'menuProfilEnfant.menu3.priseEnCharge' |
+                                            translate }}</strong>
+                                        <div class="card-value-style" [id]="'priseEnCharge-' + i">{{
+                                            family.priseEnCharge || '-' }}</div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2">
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">{{ 'menuProfilEnfant.menu3.visiteFratrie' |
+                                            translate }}</strong>
+                                        <div class="card-value-style" [id]="'visiteFratrie-' + i">{{
+                                            family.visitationRight || '-' }}</div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2" *ngIf="family.deceasedDateString">
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">
+                                            Date de décès</strong>
+                                        <div class="card-value-style">
+                                            {{ family.deceasedDateString }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Autre Membre -->
+    <div *ngIf="hasPermission('FAMILY_OTHER_VIEW')" class="card commun-style-card" id="autreSection">
+        <div class="d-flex flex-row">
+            <div class="p-2">
+                <img alt="Decorative image" class="responsive-img" src="assets/images/famille/iconeAutreMembre.svg" />
+            </div>
+            <div class="align-self-center flex-grow-1">
+                <div class="d-flex flex-column title-style-card">
+                    <div class="p-2">{{ 'menuProfilEnfant.menu3.autre' | translate }}</div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('FAMILY_OTHER_EDIT')" class="align-self-center pe-3 pt-2">
+                <button (click)="openEditFamilleModal()" class="btn btn-secondary"
+                    id="btn-update-otherfamily">
+                    <img alt="edit icon"  src="assets/images/profilEnfant/iconModifier.svg" class="me-2">
+                    {{ 'buttons.update' | translate }}
+                </button>
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="lastEditOthersMembers" *ngIf="othersMembers?.length > 0">
+                    <div *ngIf="mostRecentDate != null">
+                        <span class="pe-3">Dernière modification le {{ mostRecentDate }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="othersMembers" class="card-body">
+            <div class="container-fluid mb-3">
+                <div class="row g-2">
+                    <div *ngFor="let family of othersMembers; index as i" class="col-xl-6 col-md-6 col-12"
+                        [id]="'otherMember-' + i">
+                        <div class="card custom-card-style">
+                            <div class="d-flex flex-row">
+                                <div class="p-2">
+                                    <img alt="Decorative image" class="responsive-img"
+                                        src="assets/images/profilEnfant/iconeSante.svg" />
+                                </div>
+                                <div class="align-self-center">
+                                    <div class="d-flex flex-column">
+                                        <div class="title-style-card" [id]="'familyName-' + i">{{ family.person.firstAndLastName }}</div>
+                                        <div class="card-item-style" [id]="'relationLabel-' + i">{{
+                                            getRelationLabel(family.relationShip) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">{{
+                                            'menuProfilEnfant.menu1.blocParents.telephone' | translate }}</strong>
+                                        <div class="card-value-style" [id]="'principalPhone-' + i">
+                                            {{ family.person.phone || '-' }}</div>
+                                    </div>
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">{{ 'menuProfilEnfant.menu1.blocParents.email' |
+                                            translate }}</strong>
+                                        <div class="card-value-style" [id]="'email-' + i">{{ family.person.email || '-' }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-2">
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">{{
+                                            'menuProfilEnfant.menu1.blocParents.dateNaissance' | translate }}</strong>
+                                        <div class="card-value-style" [id]="'birthDate-' + i">{{ family.person.dateOfBirthString || '-'
+                                            }}</div>
+                                    </div>
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">{{
+                                            'menuProfilEnfant.menu1.blocParents.adresseDeResidence' | translate
+                                            }}</strong>
+                                        <div *ngIf="!checkIfEmpty(family); else noAdress ">
+                                            <div class="card-value-style" [id]="'principalAddress-' + i">{{
+                                                cleanAddress(family.person.address) }}</div>
+                                            <div class="card-value-style" [id]="'additionalRecipientDetails-' + i">{{
+                                                cleanAddress(family.person.additionalRecipientDetails) }}</div>
+                                            <div class="card-value-style" [id]="'addressAdditionalDetails-' + i">{{
+                                                cleanAddress(family.person.addressAdditionalDetails) }}</div>
+                                            <div class="card-value-style" [id]="'addressAdditionalDetails2-' + i">{{
+                                                cleanAddress(family.person.addressAdditionalDetails2) }}</div>
+                                            <div class="card-value-style" [id]="'postalCode-' + i">{{
+                                                cleanAddress(family.person.postalCode) }}</div>
+                                            <div class="card-value-style" [id]="'city-' + i">{{
+                                                cleanAddress(family.person.city) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <ng-template #noAdress>
+                                    <p class="card-value-style" id="noAdressInfo">-</p>
+                                </ng-template>
+
+                                <div class="row mt-2">
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">{{
+                                            'menuProfilEnfant.menu1.blocParents.exerciceDeAutorite' | translate
+                                            }}</strong>
+                                        <div class="card-value-style" [id]="'parentalAuthority-' + i">{{
+                                            family.parentalAuthority || '-' }}</div>
+                                    </div>
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">{{
+                                            'menuProfilEnfant.menu1.blocParents.droitDeVisite' | translate }}</strong>
+                                        <div class="card-value-style" [id]="'visitationRight-' + i">
+                                            {{ 'menuProfilEnfant.menu1.blocParents.visite' | translate }}: {{
+                                            family.visitationRight || '-' }}</div>
+                                        <div class="card-value-style" [id]="'outingRight-' + i">
+                                            {{ 'menuProfilEnfant.menu1.blocParents.sortie' | translate }}: {{
+                                            family.outingRight || '-' }}</div>
+                                        <div class="card-value-style" [id]="'housingRight-' + i">
+                                            {{ 'menuProfilEnfant.menu1.blocParents.hebergement' | translate }}: {{
+                                            family.housingRight || '-' }}</div>
+                                    </div>
+                                </div>
+                                <div class="row mt-2" *ngIf="family.deceasedDateString">
+                                    <div class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">
+                                            Date de décès</strong>
+                                        <div class="card-value-style">
+                                            {{ family.deceasedDateString }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <button (click)="scrollToTop()" class="back-to-top" id="backToTopBtn">
+        {{'buttons.haut' | translate}}
+        <svg fill="none" height="25" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L5 10H9V22H15V10H19L12 2Z" fill="currentColor" />
+        </svg>
+    </button>
+
+</div>

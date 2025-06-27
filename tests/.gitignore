@@ -1,0 +1,26 @@
+# Ignore Visual Studio Code settings
+.vscode/
+# Ignore browser
+browser/
+# Ignore text files
+*.txt
+# Ignore HTML files
+*.html
+# Ignore XML files
+*.xml
+#Ignore png files
+*.png
+#Ignore pabots
+pabot_results/
+.pabotsuitenames
+#Ignore pycache
+__pycache__/
+#csv
+*.csv
+
+!ase_web/SUITES/01_REST/Csv_File/**/*.csv
+!ase_web/SUITES/01_REST/matrice_droit/**/*.csv
+!ase_web/SUITES/01_REST/Csv_Autonomie/**/*.csv
+
+# Ignore My folder of test
+TEST_LAB_ROBOT/

@@ -1,0 +1,81 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: rgba(100, 100, 100, 1);
+  margin-bottom: 0.25rem;
+}
+
+.form-group label span {
+  font-weight: 400;
+  font-style: italic;
+
+}
+
+.btn-remove-suivi{
+  padding: 0.6rem;
+  border-radius: 0.5rem;
+  background:  rgba(255, 255, 255, 1);
+  border-color:  rgba(224, 0, 0, 1) !important;
+  color: rgba(224, 0, 0, 1);
+  transition: background-color 0.3s, color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.btn-remove-member:hover {
+  background-color: red;
+  color: white;
+}
+
+.btn-remove-member img.icon-plus {
+  height: auto;
+  transition: filter 0.3s, transform 0.3s;
+}
+
+
+.btn-remove-member:hover img.icon-plus {
+  filter: invert(100%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(120%) contrast(100%) ;
+  transform: scale(1.1);
+}
+.form-control{
+  color: #2F2F34 !important;
+}
+
+
+.select-container {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+}
+
+.select-container select {
+  width: 100%;
+  padding-right: 1.875rem;
+  appearance: none;
+}
+
+.arrow-icon {
+  position: absolute;
+  right: 0.625rem;
+  top: 50%;
+  transform: translateY(-50%) rotate(180deg);
+  transition: transform 0.3s ease;
+  pointer-events: none;
+}
+
+.arrow-icon.open {
+  transform: translateY(-50%) rotate(0deg);
+}

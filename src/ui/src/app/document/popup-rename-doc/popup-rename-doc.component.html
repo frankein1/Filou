@@ -1,0 +1,39 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<app-spinner />
+<form>
+    <div class="modal-header border-0">
+        <span class="title-nunito-strong mb-3">
+            <img class="card-icon me-2" alt="title-icon" src="assets/images/document/icon-pencil.svg"/>
+            Renommer le document : {{document.name}}
+        </span>
+    </div>
+
+    <div class="modal-body">
+        <app-alert></app-alert>
+         <app-privacy-reminder></app-privacy-reminder>
+        <div class="row">
+            <div class="col">
+                <span>Nom du document</span>
+                <input id="documentName" type="text" class="form-control  form-control-sm w-50 mt-2"
+                    [disabled]="renameOnGoing" #name="ngModel" required minlength="3" [(ngModel)]="newName"
+                    name="documentName" />
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer border-0">
+        <button class="btn btn-tertiary me-2" (click)="close()"
+            [disabled]="renameOnGoing">Annuler</button>
+        <button *ngIf="!renameOnGoing" class="btn btn-primary" (click)="renameDocument()" [disabled]="submitDisabled">Enregistrer</button>
+        <button *ngIf="renameOnGoing" class="btn btn-primary" type="button" disabled>
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Enregistrement...
+        </button>
+    </div>
+</form>

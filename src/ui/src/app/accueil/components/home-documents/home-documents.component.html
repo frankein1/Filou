@@ -1,0 +1,59 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="card commun-style-card" id="caratereChildSection">
+    <div class="d-flex flex-row card-header-home">
+        <div class="title-card">
+            <div>
+                <img alt="Decorative image" class="responsive-img" src="assets/images/home/docsTitle.svg"
+                    id="identityIcon" />
+            </div>
+            <div class="align-self-center">
+                <div class="d-flex flex-column">
+                    <div id="identityTitle">Mes documents</div>
+                </div>
+                <div *ngIf="!hasDocumentsRight()" class="alert-box-right full-width d-flex flex-column flex-md-row align-items-center text-md-left">
+                    <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
+                    <span class="alert-message-right">{{noRightMessage}}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="container-fluid">
+            <div *ngFor="let document of documents" class="w-100">
+                <div class="card custom-card-style" tabindex="0">
+                    <div class="d-flex flex-row align-item-documents flex-nowrap">
+                        <div class="icon-document">
+                            <img alt="Decorative image" class="responsive-img" [src]="getIcon(document.name)"
+                                id="identityIcon" />
+                        </div>
+                        <div class="text-document">
+                            <div class="d-flex flex-column align-items-start">
+                                <span class="badge folder-{{ document.category }}">{{ document.category }}</span>
+                                <span class="name-document">{{ document.name }}</span>
+                            </div>
+                        </div>
+                        <div class="download-document">
+                            <a href="#" (click)="downloadDocument(document)">
+                                <img alt="Decorative image" class="responsive-img"
+                                    src="assets/images/home/square_arrow_down.svg" id="identityIcon" />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer-home" *ngIf="hasDocumentsRight()">
+                <button class="btn btn-tertiary" (click)="showAllDocuments()" id="userEditIdentite">
+                    <span class="me-1">Voir tous mes documents</span>
+                    <i class="bi bi-arrow-right fs-5"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,147 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+
+    <div class="title-container">
+        <img src="assets/images/commun/Shape.svg" height="25" width="25" alt="Description de l'image" class="title-image">
+        <h1 id="headerTitle" class="main-title">Gestion des droits</h1>
+    </div>
+
+    <div  class="container-fluid my-3 ps-0 pe-5 ">
+      <app-info-message *ngIf="isShowInfo" class="w-100">
+        <div position="center">
+          Les droits sont définis individuellement pour chaque section et chaque personne, en fonction de leur rôle et/ou des décisions prises. 
+          Toute modification sera effective directement après son enregistrement.
+        </div>
+        <div position="right">
+          <span class="btn btn-tertiary no-wrap ps-2" (click)="hideInfoMessage()">J'ai compris</span>
+        </div>
+      </app-info-message>
+      <div class="d-flex align-items-center justify-content-between me-3">
+          <div class="d-flex align-items-center w-50">
+              <div class="position-relative w-50">
+                  <span class="position-absolute top-50 start-10 translate-middle-y ps-3 fs-3">
+                      <i class="bi bi-search"></i>
+                  </span>
+                  <input id="input_search" type="text" class="form-control me-2 ps-5" placeholder="Rechercher un enfant"
+                      [(ngModel)]="filterText" name="filter">
+              </div>
+          </div>
+          <div class="block-legend-container">
+              <div class="d-flex gap-2 block-legend align-items-center">
+                  <img alt="edit" src="assets/images/permission/icon-edit-delete.svg" />
+                  <span class="typo-monoline-small">Édition + Suppression</span>
+
+                  <img alt="edit" src="assets/images/permission/icon-edit.svg" />
+                  <span class="typo-monoline-small">Édition</span>
+
+                  <img alt="edit" src="assets/images/permission/icon-view.svg" />
+                  <span class="typo-monoline-small">Consultation</span>
+
+                  <img alt="edit" src="assets/images/permission/icon-locked.svg" />
+                  <span class="typo-monoline-small">Accès désactivé</span>
+              </div>
+          </div>
+      </div>
+  </div>
+</div>
+
+<div class="main-content container-fluid">
+  <form>
+    <div id="container" *ngFor="let childPermission of filteredChildren" class="card-document me-5">
+        <div class="d-flex justify-content-between align-items-center">
+            <div id="title" (click)="toggleVisibility(childPermission)" class="cursor-pointer">
+              <span class="txt-heading-small-strong fs-3">{{ childPermission.child.person.firstName }}</span>
+              <span class="txt-heading-small-strong fs-3 text-uppercase"> {{ childPermission.child.person.lastName }}</span>
+              <p *ngIf="childPermission?.profile" class="txt-body-small-regular-strong">{{ childPermission?.profile?.label }}</p>
+              <p *ngIf="!childPermission?.profile" class="txt-body-small-regular-strong">Compte non créé</p>
+            </div>
+            <div class="d-flex align-items-center">
+                <button *ngIf="childPermission.visible && !childPermission.isModificationMode"
+                      (click)="enterModifyMode(childPermission)"
+                      id="btn_modification"  class="btn btn-primary align-vh" 
+                      href="#" >
+                  <img class="me-2" src="assets/images/permission/icon-white-pen.svg" alt="edit" />
+                  <span>Modifier</span>
+                </button>
+                <button *ngIf="childPermission.visible && childPermission.isModificationMode"
+                      (click)="savePermissions(childPermission)"
+                      [disabled]="!childPermission.isDirty"
+                      [class.btn-disabled]="!childPermission.isDirty"
+                      id="btn_save"  class="btn btn-primary align-vh" 
+                      href="#" >
+                  <img class="me-2" *ngIf="childPermission.isDirty" src="assets/images/permission/icon-save-white.svg" alt="save" />
+                  <img class="me-2" *ngIf="!childPermission.isDirty" src="assets/images/permission/icon-save-grey.svg" alt="save" />
+                  <span>Enregistrer</span>
+                </button>
+                <div class="ms-3">
+                  <img *ngIf="!childPermission.visible"
+                        class="cursor-pointer"
+                        (click)="toggleVisibility(childPermission)"
+                        src="assets/images/permission/icon-arrow-down.svg" alt="open" />
+                  <img *ngIf="childPermission.visible" 
+                        class="cursor-pointer"
+                        (click)="toggleVisibility(childPermission)"
+                        src="assets/images/permission/icon-arrow-up.svg" alt="close" />
+                </div>
+            </div>
+        </div>
+        <div *ngIf="childPermission.visible" class="mt-3 p-3">
+          <div class="table-container table-responsive">
+          <table class="main-table">
+            <thead class="thead-light">
+              <tr>
+                <th class="typo-monoline-small">Profil</th>
+                <th  *ngFor="let permGroup of permissionGroups" class="text-center">
+                  <p class="mb-0">{{ permGroup.label }} </p> 
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let user of childPermission.userPermissions; let i = index" class="body-small-regular">
+                <td [ngClass]="{'even-row': i % 2 === 0, 'odd-row': i % 2 !== 0}">
+                  <p class="mb-0">{{ user.firstName }} {{ user.lastName }}</p> 
+                  <p class="mb-0">{{ user.profile.label }}</p>
+                </td>
+                <td  *ngFor="let permGroup of user.permissionGroups;"  class="text-center">
+                  <div class="d-flex justify-content-center">
+                    <button *ngIf="childPermission.isModificationMode && user.editable" 
+                        class="dropdown-button" id="dropdownMenuButton" data-bs-toggle="dropdown"
+                        aria-expanded="false">
+                          <img class="me-2" src="assets/images/permission/{{permGroup.icon}}.svg" alt="edit" />
+                          <img class="me-2" src="assets/images/permission/arrow-down.svg" alt="edit" />
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                      <li *ngFor="let item of selectOptions">
+                        <div  (click)="selectPermission(permGroup, item.level, childPermission)"
+                          [class.disabled]="isPermOptionDisabled(permGroup, item.level)"
+                          class="d-flex flex-row dropdown-option px-3 py-1" >
+                          <div class="dropdown-option-text  d-flex flex-column text-start " >
+                            <span class="text-option typo-monoline-large text-wrap">{{ item.title }}</span> 
+                            <span class="text-option txt-body-xsmall-regular-black text-wrap">{{ item.text }}</span>
+                          </div>
+                          <div class="d-flex align-items-center ps-2">
+                            <img class="me-2" src="assets/images/permission/{{item.icon}}.svg" alt="edit" />
+                          </div>
+                        </div>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <img *ngIf="!childPermission.isModificationMode || !user.editable" 
+                        src="assets/images/permission/{{permGroup.icon}}-grey.svg" alt="close" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        </div>
+    </div>
+  </form>
+</div>

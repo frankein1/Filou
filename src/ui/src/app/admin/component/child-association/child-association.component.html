@@ -1,0 +1,69 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<form>
+    <div class="d-flex  align-items-center mt-2 mb-2 table-header">
+        <div class="position-relative input-container">
+            <input id="searchEvent"
+                    name="searchQuery"
+                   class="form-control icon-search input-search-bar text-search-bar mt-2"
+                   placeholder="Rechercher un enfant" type="text" maxlength="255"
+                   [(ngModel)]="searchQuery"
+                   (input)="onSearchChanged()" />
+            <button *ngIf="searchQuery" class="clear-btn" (click)="clearSearch()">
+                &times;
+            </button>
+        </div>
+        <div class="ms-4">
+            <input id="child-association-check" class="form-check-input cursor-pointer" type="checkbox" 
+                        (change)="onAssociationChanged()" [(ngModel)]="childAssociationOnly"
+                        [checked]="childAssociationOnly" name="childAssociationOnly">
+            <label class="form-check-label title-bold cursor-pointer ms-1" for="child-association-check" id="child-association-label">
+                Seulement les enfants liés
+            </label>
+        </div>
+    </div>
+
+
+    <div class="main-content container-fluid">
+        <div  class="container-shadow ps-0 pe-0">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th class="ps-5" scope="col" sortable="firstName" (sort)="onSort($event)">Prénom</th>
+                        <th scope="col" sortable="lastName" (sort)="onSort($event)">Nom</th>
+                        <th scope="col" sortable="birthDate" (sort)="onSort($event)">Date de naissance</th>
+                        <th ></th>
+                    </tr>
+                </thead>
+                <tbody>
+                        <tr *ngFor="let child of children">
+                            <td class="ps-5">{{ child.firstName }}</td>
+                            <td>{{ child.lastName }}</td>
+                            <td>{{ child.birthDate }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-secondary d-flex" 
+                                        (click)="createLinkChildAdmin(child)"
+                                        *ngIf="!child.childAssociation && userHasPermission('LINK_WITH_CHILD')"
+                                        id="associate-child">
+                                        <i class="bi bi-plus-circle-dotted fs-3 me-2"></i>
+                                        <span>Associer</span>
+                                </button>
+                                <button class="btn btn-sm btn-secondary d-flex" 
+                                        (click)="removeLinkChildAdmin(child)"
+                                        *ngIf="child.childAssociation && userHasPermission('LINK_WITH_CHILD')"
+                                        id="associate-child">
+                                        <i class="bi bi-dash-circle-dotted fs-3 me-2"></i>
+                                        <span>Retirer l'association</span>
+                                </button>
+                            </td>
+                        </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</form>

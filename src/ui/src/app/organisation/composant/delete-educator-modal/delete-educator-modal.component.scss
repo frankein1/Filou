@@ -1,0 +1,59 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.image-trash {
+    height: 200px;
+    width: 200px;
+}
+
+.warning {
+
+    background-color: #FFDEC0;
+    border: 1px solid #2F2F34;
+    border-radius: 8px;
+    display: flex;
+    padding: 0.5rem;
+    padding: 0.5rem;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.child-label {
+    display: flex;
+    width: 127px;
+    height: 20px;
+    padding: 0.125rem 0.375rem;
+    justify-content: center;
+    align-items: center;
+    gap: 2px;
+    border-radius: 9999px;
+    background: #2F2F34;
+    color: var(--Neutral-Content-Soft, #FFF);
+    font-family: Roboto;
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: -0.07px;
+}
+
+.modal-body {
+    display: flex;
+    min-height: 480px;
+    flex-direction: column;
+    gap: 16px;
+    align-self: stretch;
+}
+
+.children {
+    display: flex;
+    align-items: flex-start;
+    align-content: flex-start;
+    gap: 8px;
+    flex: 1 0 0;
+    flex-wrap: wrap;
+}

@@ -1,0 +1,234 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div *ngIf="isInProceduresToCome" class="card commun-style-card">
+    <div class="d-flex flex-row-reverse align-items-start pe-4">
+        <span class="tag icon-align">
+            <i>
+                <img alt="Decorative image" class="responsive-img me-2 icons"
+                     src="assets/images/timeline/file.svg"/>
+            </i>
+            {{ eventType }}
+        </span>
+    </div>
+    <div class="pb-3 ps-3 pe-3">
+        <div class="d-flex">
+            <div *ngIf="eventDetails.required; else noRequired">
+                <span class="badge obligatoire">Obligatoire</span>
+            </div>
+            <ng-template #noRequired>
+                <span class="badge facultative">Facultatif</span>
+            </ng-template>
+            <span class="badge administratif">{{ eventDetails.category }}</span>
+        </div>
+        <div class="pt-4 pb-4 d-flex">
+            <h3 class="event-name">{{ eventDetails.eventName }}</h3>
+            <span [ngClass]="!isCollapsed() ? 'up' : 'down'"
+                  (click)="toggleCollapse()">
+            </span>
+        </div>
+        <div class="collapsed">
+            <div class="d-flex">
+                <span class="date">{{ eventDetails.dateMessage }}</span>
+            </div>
+            <div *ngIf="!isCollapsed()">
+                <span class="comment">{{ eventDetails.comment }}</span>
+            </div>
+            <div *ngIf="eventDetails.link && !isCollapsed()">
+                <a href="{{ eventDetails.link }}" class="link">{{ eventDetails.link }}</a>
+            </div>
+            <div *ngIf="!isCollapsed() && eventDetails.deletable"
+                 class="action-buttons">
+                                            <span class="delete" [id]="'deleteProcedure_' + index"
+                                                  (click)="onDelete()">Supprimer</span>
+                <button class="btn btn-secondary"
+                        (click)="onEdit()">
+                    <img alt="edit icon" class="me-1"
+                         src="assets/images/profilEnfant/iconModifier.svg" >
+                    Modifier
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="!isInProceduresToCome" class="card commun-style-card">
+    <div *ngIf="eventDetails.typeEvent === 'Démarche'">
+        <div class="d-flex flex-row-reverse align-items-start pe-4">
+            <span class="tag icon-align">
+                <i>
+                    <img alt="Decorative image" class="responsive-img me-2 icons"
+                         src="assets/images/timeline/file.svg"/>
+                </i>
+                {{ eventDetails.typeEvent }}
+            </span>
+        </div>
+        <div class="pb-3 ps-3 pe-3">
+            <div class="d-flex">
+                <div *ngIf="eventDetails.required; else noRequired">
+                    <span class="badge obligatoire">Obligatoire</span>
+                </div>
+                <ng-template #noRequired>
+                    <span class="badge facultative">Facultatif</span>
+                </ng-template>
+                <span class="badge administratif">{{ eventDetails.category }}</span>
+            </div>
+            <div class="pt-4 pb-4 d-flex">
+                <h3 class="event-name">{{ eventDetails.eventName }}</h3>
+                <span
+                      *ngIf="canCollapsed() === true"
+                      [ngClass]="!collapsed ? 'up' : 'down'"
+                      (click)="toggleCollapse()">
+                </span>
+            </div>
+
+            <div class="collapsed">
+                <div class="d-flex">
+                    <span class="date">{{ eventDetails.dateMessage }}</span>
+                </div>
+                <div *ngIf="!collapsed">
+                    <span class="comment">{{ eventDetails.comment }}</span>
+                </div>
+                <div *ngIf=" eventDetails.link && !collapsed">
+                    <a href="{{ eventDetails.link }}" class="link">{{ eventDetails.link }}</a>
+                </div>
+                <div *ngIf="!collapsed && eventDetails.deletable"
+                     class="action-buttons">
+                                            <span class="delete" [id]="'deleteProcedure_' + (index+10)"
+                                                  (click)="onDelete()">Supprimer</span>
+                    <button class="btn btn-secondary"
+                            (click)="onEdit()">
+                        <img alt="edit icon" class="me-1"
+                             src="assets/images/profilEnfant/iconModifier.svg">
+                        Modifier
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="eventDetails.typeEvent === 'Événement'">
+        <div class="d-flex flex-row-reverse align-items-start pe-4">
+            <span class="tag icon-align">
+                <i>
+                    <img alt="Decorative image" class="responsive-img me-2 icons"
+                         src="assets/images/timeline/calendar.svg"/>
+                </i>
+                {{ eventDetails.typeEvent }}
+            </span>
+        </div>
+        <div class="pb-3 ps-3 pe-3">
+            <div class="d-flex">
+                <span class="badge administratif">{{ eventDetails.category }}</span>
+            </div>
+            <div class="pt-4 pb-4 d-flex">
+                <h3 class="event-name">{{ eventDetails.eventName }}</h3>
+                <span
+                      *ngIf="canCollapsed() === true"
+                      [ngClass]="!collapsed ? 'up' : 'down'"
+                      (click)="toggleCollapse()"></span>
+            </div>
+            <div class="collapsed">
+                <div class="d-flex">
+                    <span class="date me-1">{{ eventDetails.dateMessage }}</span>
+                    <ng-container *ngIf="eventDetails.place !== null && eventDetails.place !== ''">
+                        <span class="location">{{ eventDetails.place }}</span>
+                    </ng-container>
+                </div>
+                <div *ngIf="!collapsed">
+                    <span class="comment">{{ eventDetails.comment }}</span>
+                </div>
+                <div *ngIf="eventDetails.link && !collapsed">
+                    <a href="{{ eventDetails.link }}" class="link">{{ eventDetails.link }}</a>
+                </div>
+                <div *ngIf="!collapsed && eventDetails.deletable"
+                     class="action-buttons">
+                                            <span class="delete" [id]="'deleteEvent_' + index"
+                                                  (click)="onDelete()">Supprimer</span>
+                    <button class="btn btn-secondary"
+                            (click)="onEdit()">
+                        <img alt="edit icon" class="me-1"
+                             src="assets/images/profilEnfant/iconModifier.svg">
+                        Modifier
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="eventDetails.typeEvent === 'Lieu de vie'">
+        <div class="d-flex flex-row-reverse align-items-start pe-4">
+            <span class="tag icon-align">
+                <i>
+                    <img alt="Decorative image" class="responsive-img me-2 icons"
+                         src="assets/images/timeline/bed.svg"/>
+                </i>
+                {{ eventDetails.typeEvent }}
+            </span>
+        </div>
+        <div class="pb-3 ps-3 pe-3">
+            <div class="d-flex">
+                <span class="badge administratif">{{ eventDetails.category }}</span>
+            </div>
+            <div class="pt-4 pb-4 d-flex">
+                <h3 class="event-name">{{ eventDetails.eventName }}</h3>
+                <span [ngClass]="!collapsed ? 'up' : 'down'"
+                      (click)="toggleCollapse"></span>
+            </div>
+            <div class="collapsed">
+                <div class="d-flex">
+                    <div class="row">
+                        <span class="date me-1">{{ eventDetails.dateMessage }}</span>
+                        <span>Détail : {{ eventDetails.detailEvent }}</span>
+                        <span *ngIf="eventDetails.descriptionEvent !== null">Description : {{ eventDetails.descriptionEvent }}</span>
+                        <span class="placement">{{ eventDetails.typeOfSupport }}</span>
+                    </div>
+                </div>
+                <div *ngIf="!collapsed">
+                    <span class="comment">{{ eventDetails.comment }}</span>
+                </div>
+                <div *ngIf="eventDetails.link && !collapsed">
+                    <a href="{{ eventDetails.link }}" class="link">{{ eventDetails.link }}</a>
+                </div>
+                <div *ngIf="!collapsed && eventDetails.deletable"
+                     class="action-buttons">
+                                            <span class="delete" [id]="'delete_' + index"
+                                                  (click)="onDelete()">Supprimer
+                                            </span>
+                    <button class="btn btn-secondary">
+                        <img alt="edit icon" class="me-1"
+                             src="assets/images/profilEnfant/iconModifier.svg">
+                        Modifier
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="eventDetails.typeEvent === 'Scolarité'">
+        <div class="d-flex flex-row-reverse align-items-start pe-4">
+            <span class="tag icon-align">
+                <i>
+                    <img alt="Decorative image" class="responsive-img me-2 icons"
+                         src="assets/images/timeline/file.svg"/>
+                </i>
+                {{ eventDetails.typeEvent }}
+            </span>
+        </div>
+        <div class="pb-3 ps-3 pe-3">
+            <div class="d-flex">
+                <span class="badge administratif">{{ eventDetails.category }}</span>
+            </div>
+            <div class="pt-4 pb-4">
+                <h3 class="event-name">{{ eventDetails.establishment }} - {{ eventDetails.course }}</h3>
+                <div class="d-flex">
+                    <span class="date">{{ eventDetails.schoolYear }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

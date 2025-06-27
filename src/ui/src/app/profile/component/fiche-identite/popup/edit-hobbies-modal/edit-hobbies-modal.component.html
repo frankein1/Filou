@@ -1,0 +1,60 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+    <div class="modal-left">
+        <img alt="icon" class="modal-icon" id="modal-icon" src="assets/images/profilEnfant/iconTitleLoisirs.svg"/>
+        <div class="titre-model" id="modal-title">{{'menuProfilEnfant.popupHobbies.titre' | translate}}</div>
+    </div>
+    <button (click)="cancel()" id="modal-close-btn" class="modal-close">&times;</button>
+</div>
+
+<div class="modal-body">
+       <app-privacy-reminder></app-privacy-reminder>
+    <form [formGroup]="hobbiesForm">
+    <div class="row">
+        <div class="col-12 col-md-10" style="width: 81.333333%;" *ngIf="selectedHobbyIndex >= 0">
+            <button class="btn-custum-Hobby-name" id="hobby-btn-{{ i }}"  *ngFor="let item of hobbiesForm.get('listOfHobbies').value; let i = index"
+                    [ngClass]="{ 'active': selectedHobbyIndex === i }" (click)="selectHobby(i)">
+                {{ item.hobby || 'Nouveau loisir' | truncateText:20 }}
+            </button>
+        </div>
+        <div class="col-md-2">
+            <button class="btn-add-hobby align-items-center border" (click)="addHobby()"id="add-hobby-btn"
+                    [ngClass]="{ 'btn-add-hobby-disabled': !isHobbyValid() }" [disabled]="!isHobbyValid()">
+                <img *ngIf="isHobbyValid()"  alt="icon" class="icon-plus" src="assets/images/commun/plus.svg" id="add-hobby-icon-valid" />
+                <img *ngIf="!isHobbyValid()"  alt="icon" class="icon-plus" src="assets/images/commun/plus-disabled.svg" id="add-hobby-icon-disabled" />
+                {{'buttons.add' | translate}}
+            </button>
+        </div>
+    </div>
+    <div>
+        <app-loisir-modal
+                *ngIf="selectedHobbyIndex >= 0"
+                [hobby]="hobbiesForm.get('listOfHobbies').value[selectedHobbyIndex]"
+                (hobbyUpdated)="onHobbyUpdated($event,selectedHobbyIndex)"
+                (hobbyRemoved)="removeHobby(selectedHobbyIndex)">
+        </app-loisir-modal>
+    </div>
+    </form>
+</div>
+<div class="modal-footer align-items-end" id="modal-footer">
+    <div class="modal-footer-buttons">
+        <button (click)="cancel()"  id="cancel-btn" class="btn btn-tertiary" type="button">{{'buttons.cancel' | translate}}</button>
+        <button (click)="saveChanges()" id="save-btn" class="btn btn-primary"
+                [disabled]="!this.isHobbyValid()"
+                type="button">{{'buttons.save' | translate}}
+        </button>
+    </div>
+    <div *ngIf="!isHobbyValid()" class="no-active-error-message-container">
+        <div class="invalid-feedback d-block">
+            <small>Enregistrement indisponible - Veuillez remplir tous les champs</small>
+        </div>
+    </div>
+</div>
+
+

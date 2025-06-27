@@ -1,0 +1,218 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.badge {
+  border-radius: 12px;
+  font-size: 0.8em;
+  padding: 0.25rem 0.5rem;
+  color: rgba(47, 47, 52, 1);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 16px;
+  
+}
+
+.facultative {
+  background-color: #C4FEC3;
+
+}
+
+.obligatoire {
+  background-color: #FFE0E0;
+  
+}
+
+.categorie,
+.administratif {
+  background-color: rgba(186, 245, 255, 1);
+  margin-left: 0.625rem;
+}
+
+.event-name {
+  color: #2F2F34 !important;
+  
+  font-family: Roboto;
+  font-size: 1.125rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 133%;
+  
+  letter-spacing: -0.36px;
+}
+
+.down {
+  content: url("/assets/images/timeline/down.svg");
+  margin-left: auto;
+}
+
+.up {
+  content: url("/assets/images/timeline/up.svg");
+  margin-left: auto;
+}
+
+.up:hover,
+.down:hover,
+.delete:hover{
+  cursor: pointer;
+}
+
+.collapsed {
+  gap: 8px;
+  display: grid;
+}
+
+.date,
+.referent,
+.location,
+.placement {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.location::before {
+  content: url("/assets/images/timeline/placeCard.svg");
+  padding-top: 0.3125rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.placement::before {
+  content: url("/assets/images/timeline/placement.svg");
+  padding-top: 0.3125rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.referent::before {
+  content: '👤';
+}
+
+.date::before {
+  content: url("/assets/images/timeline/calendarCard.svg");
+  
+  padding-top: 0.3125rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+.icon-align {
+  display: inline-flex;
+  align-items: center;
+}
+
+.comment {
+  color: #2F2F34;
+  
+  font-family: Roboto;
+  font-size: 1.0rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 150%;
+  
+  letter-spacing: -0.16px;
+}
+
+.link {
+  color: #0057FF;
+  
+  font-family: Roboto;
+  font-size: 1.0rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 150%;
+  
+  letter-spacing: -0.24px;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-skip-ink: none;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+  text-underline-position: from-font;
+}
+
+.link::before {
+  content: url("/assets/images/timeline/link.svg");
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  
+  margin-right: 0.625rem;
+  
+}
+
+.action-buttons .delete,
+.action-buttons .btn {
+  display: inline-flex;
+  align-items: center;
+}
+
+.delete {
+  position: relative;
+  color: #E00000;
+  text-align: center;
+  
+  font-family: Roboto;
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 16px;
+  
+  letter-spacing: -0.14px;
+
+  &::before {
+    content: url("/assets/images/timeline/trash.svg");
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 0.3125rem;
+    
+  }
+}
+
+
+img.icons {
+  vertical-align: sub !important;
+}
+
+.commun-style-card {
+  border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
+  box-shadow: 6px 6px 0px 0px #2F2F34;
+  margin-bottom: 1.5rem;
+  border-radius: 1rem;
+}
+
+.tag {
+  background-color: rgb(0, 0, 0);
+  color: white;
+  font-size: 0.8em;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0 0 8px 8px;
+  font-family: Roboto;
+  font-weight: 600;
+}
+
+.tag-lieu {
+  background-color: rgba(255, 192, 233, 1);
+  font-size: 0.8em;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-family: Roboto;
+  font-weight: 600;
+}
+
+.tag-event {
+  background-color: rgba(69, 242, 157, 1);
+  font-size: 0.8em;
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+  font-family: Roboto;
+  font-weight: 600;
+}

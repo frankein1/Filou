@@ -1,0 +1,161 @@
+# Attention, pas de tabulation
+
+server:
+  servlet.servlet-path: /api/v1
+  port: 8080
+
+hibernate:
+  packagesToScan: com.docaposte.ase
+
+####  Mail
+mail:
+  from: ${SMTP_FROM:Le Fil<from>}
+  sendMail: ${SMTP_ENABLED:true}
+  debug: ${SMTP_DEBUG:false}
+  server:
+    host: ${SMTP_HOST:}
+    port: ${SMTP_PORT:465}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+
+####  SPRING
+spring:
+  cache.jcache.config: classpath:ehcache.xml
+  datasource:
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/db_backend}
+    username: ${DB_USER:db_user}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 20
+      schema: 'db_user'
+  jpa:
+    hibernate.ddl-auto: validate
+    open-in-view: true
+    database-plaform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        default_schema: '"db_user"'
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${JWT_ISSUER_URI:http://localhost:8080/realms/ASE}
+          jwk-set-uri: ${JWT_JWK_ISSUER_URI:http://localhost:8080/realms/ASE/protocol/openid-connect/certs}
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  dateformat: dd/MM/yyyy
+  jmx:
+    enabled: false
+  main.allow-circular-references: true
+  mvc:
+    throw-exception-if-no-handler-found: true
+  pathmatch:
+    matching-strategy: ant-path-matcher
+  flyway:
+    url: ${JDBC_URL:jdbc:postgresql://localhost:5432/ase}
+    user: ${DB_USER:ase}
+    password: ${DB_PASSWORD:ase}
+    baseline-on-migrate: true
+    locations: classpath:sql/flyway
+    schemas:
+      - 'db_user'
+    default-schema: 'db_user'
+
+cors:
+  allowed:
+    origins: ${CORS_ALLOWED_ORIGINS}
+
+springdoc:
+  packagesToScan: com.docaposte.ase
+  pathsToMatch: /**
+  api-docs.path: /api-docs
+
+management:
+  endpoint:
+    loggers:
+      enabled: true
+    flyway:
+      enabled: true
+    metrics:
+      enabled: true
+    health:
+      probes:
+        enabled: true
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+      cors:
+        allowed-methods: GET,POST
+        allowed-origins: '*'
+
+app:
+  home-page-url: ${HOME_PAGE_URL}
+  email-support: ${EMAIL_SUPPORT:}
+  debug-request.ignored-uri-list: actuator
+  import-csv.thread-pool-size: 4
+  user.default-password: ${USER_DEFAULT_PASSWORD:}
+  scheduler.nextcloud.cron: '0 0/5 * * * *'
+  scheduler.nextcloud.cron.folders: '0 0 4 * * *'
+  scheduler.nextcloud.enabled: true
+  scheduler.notification.enabled: true
+  admin.client-id: ${ADMIN_CLIENT_ID:}
+  test-api.enabled: ${TEST_API_ENABLED:false}
+  default-permissions:
+    department-code: '00'
+  scheduler.notification:
+    cron: '0 0 0 * * *'
+    autonomy.cron: '0 0 5 * * *'
+  proxy:
+    enabled: false
+  nextcloud:
+    user: ${NEXTCLOUD_USER}
+    extra-users: ${NEXTCLOUD_EXTRA_USERS:}
+    password: ${NEXTCLOUD_PASSWORD}
+    url: ${NEXTCLOUD_URL}
+  keycloak:
+    server-url: ${KEYCLOAK_SERVER_URL}
+    client-id: ${KEYCLOAK_CLIENT_ID}
+    client-secret: ${KEYCLOAK_CLIENT_SECRET}
+    required-actions: ${KEYCLOAK_REQUIRED_ACTIONS:[]}
+    realm: ASE
+    grant-type: client_credentials
+    default-role: default-roles-ase
+    temporary-password: ${KEYCLOAK_TEMPORARY_PASSWORD:true}
+    allow-admin-group: ${KEYCLOAK_ALLOW_ADMIN_GROUP:false}
+    max-request-per-sec: ${KEYCLOAK_MAX_REQUEST_PER_SEC:45}
+  sms:
+    enabled: ${SMS_ENABLED:false}
+    url: ${SMS_API_URL:}
+    sender: ${SMS_SENDER:Le Fil}
+    api-key: ${SMS_API_KEY:}
+    white-list: ${SMS_WHITE_LIST:}
+
+logging:
+  level:
+    com:
+      docaposte: info
+    org.apache.http.client.protocol: error
+
+logbook:
+  strategy: without-body
+  predicate:
+    include:
+      - path: /api/**
+    exclude:
+      - path: /actuator/health
+  filter.enabled: true
+  secure-filter.enabled: true
+  format.style: json
+  obfuscate:
+    headers:
+      - Authorization
+      - X-Secret
+    parameters:
+      - access_token
+      - password
+  write:
+    max_body_size: 1000

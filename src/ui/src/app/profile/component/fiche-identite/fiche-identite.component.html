@@ -1,0 +1,610 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <!-- Common header -->
+    <app-profile-header></app-profile-header>
+
+    <div class="d-flex justify-content-end pt-2 flex-wrap responsive-container" id="ficheIdentiteContainer">
+        <div class="align-self-end me-5 menu-container" id="ficheIdentiteMenuContainer">
+            <ul class="nav nav-pills nav-secondary uniform-nav" id="ficheIdentiteMenu">
+                <li class="nav-item uniform-item" *ngIf="hasPermission('IDENTITY_VIEW')" id="identityViewNavItem">
+                    <a (click)="scrollToSection('identitySection')"
+                        [ngClass]="{ 'active': selectedSection === 'identitySection' }" class="nav-link nav-link-identity"
+                        id="identityLink">{{'menuProfilEnfant.menu2.informtionIdentite' | translate}}</a>
+                </li>
+                <li class="nav-item uniform-item" *ngIf="hasPermission('HEALTH_VIEW')" id="healthViewNavItem">
+                    <a (click)="scrollToSection('healthSection')"
+                        [ngClass]="{ 'active': selectedSection === 'healthSection' }" class="nav-link nav-link-health"
+                        id="healthLink">{{'menuProfilEnfant.menu2.sante' | translate}}</a>
+                </li>
+                <li class="nav-item uniform-item" *ngIf="hasPermission('EDUCATION_VIEW')" id="educationViewNavItem">
+                    <a (click)="scrollToSection('educationSection')"
+                        [ngClass]="{ 'active': selectedSection === 'educationSection' }" class="nav-link nav-link-education"
+                        id="educationLink">{{'menuProfilEnfant.menu2.scolarite' | translate}}</a>
+                </li>
+                <li class="nav-item uniform-item" *ngIf="hasPermission('HOBBIES_VIEW')" id="hobbiesViewNavItem">
+                    <a (click)="scrollToSection('hobbiesSection')"
+                        [ngClass]="{ 'active': selectedSection === 'hobbiesSection' }" class="nav-link nav-link-hobbies"
+                        id="hobbiesLink">{{'menuProfilEnfant.menu2.loisirs' | translate}}</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Main content  -->
+<div class="main-content container-fluid">
+    <div *ngIf="hasPermission('IDENTITY_VIEW')" class="card commun-style-card" id="identitySection">
+        <div class="d-flex flex-row">
+            <div class="p-2">
+                <img alt="Decorative image" class="responsive-img" src="assets/images/profilEnfant/iconTitleInfo.svg"
+                    id="identityIcon" />
+            </div>
+            <div class="align-self-center">
+                <div class="d-flex flex-column title-style-card">
+                    <div class="p-2" id="identityTitle">{{'menuProfilEnfant.menu2.informtionIdentite' | translate}}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="profileData?.identity" class="card-body" id="identityCardBody">
+            <div class="container-fluid mb-3">
+                <div class="row">
+                    <div class="col-xl-6 col-md-12" id="dateOfBirthSection">
+                        <strong class="txt-body-small-regular-medium"
+                            id="dateOfBirthLabel">{{'menuProfilEnfant.menu1.bloc1.dateNaissance' | translate}}</strong>
+                        <p class="card-value-style" id="dateOfBirthValue">{{age}}</p>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="placeOfBirthSection">
+                        <strong class="txt-body-small-regular-medium"
+                            id="placeOfBirthLabel">{{'menuProfilEnfant.menu1.bloc1.lieuNaissance' | translate}}</strong>
+                        <p class="card-value-style" id="placeOfBirthValue">{{ profileData.identity.placeOfBirth || '-'
+                            }}</p>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12" id="phoneSection">
+                        <strong class="txt-body-small-regular-medium" id="phoneLabel">{{'menuProfilEnfant.menu1.bloc1.telephone' |
+                            translate}}</strong>
+                        <p class="card-value-style" id="phoneValue">{{ profileData.identity.phone || '-'}}</p>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="emailSection">
+                        <strong class="txt-body-small-regular-medium" id="emailLabel">{{'menuProfilEnfant.menu1.bloc1.email' |
+                            translate}}</strong>
+                        <p class="card-value-style" id="emailValue">{{ profileData.identity.email || '-' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Santé -->
+    <div *ngIf="hasPermission('HEALTH_VIEW')" class="card commun-style-card" id="healthSection">
+        <div class="d-flex flex-row" id="healthHeader">
+            <div class="p-2">
+                <img alt="Decorative image" class="responsive-img" src="assets/images/profilEnfant/icontitleSante.svg"
+                    id="healthIcon" />
+            </div>
+            <div class="align-self-center flex-grow-1">
+                <div class="d-flex flex-column title-style-card">
+                    <div class="p-2" id="healthTitle">{{'menuProfilEnfant.menu2.sante' | translate}}</div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('HEALTH_EDIT')" class="align-self-center pe-3 pt-2">
+                <button (click)="openEditSanteModal()" class="btn btn-secondary" id="editHealthButton">
+                    <img alt="edit icon" src="assets/images/profilEnfant/iconModifier.svg" class="me-1"
+                        id="editHealthIcon">
+                    {{'buttons.update' | translate}}
+                </button>
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="healthLastEdit" *ngIf="profileData?.health?.lastEdit">
+                    <span class="pe-3">Dernière modification le {{ profileData?.health?.lastEdit }}</span>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="profileData?.health" class="card-body" id="healthDetails">
+            <h3 class="d-inline-flex sub-title-bloc2" id="healthSectionTitle">{{'menuProfilEnfant.menu1.blocSante.titre'
+                | translate}}</h3>
+            <div class="container-fluid mb-3" id="healthInfoContainer">
+                <ng-template #noInfo>
+                    <p class="card-value-style" id="noHealthInfo">-</p>
+                </ng-template>
+
+                <ng-template #noPrimaryDoctor>
+                    <p id="noPrimaryDoctorMessage">{{'menuProfilEnfant.menu1.blocSante.noPrimaryDoctor' | translate}}
+                    </p>
+                </ng-template>
+
+                <div class="row" id="healthRow1">
+                    <div class="col-xl-6 col-md-12" id="mdphNotificationContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="mdphNotificationLabel">{{'menuProfilEnfant.menu1.blocSante.mdphNotification' |
+                            translate}}</strong>
+                        <div class="card-value-style" id="mdphNotificationValue">{{ profileData.health.mdphNotification
+                            || '-' }}</div>
+                        <div class="card-value-style" id="referentValue">Référent : {{ profileData.health.referent ||
+                            '-' }}</div>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="allergiesContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="allergiesLabel">{{'menuProfilEnfant.menu1.blocSante.allergies' | translate}}</strong>
+                        <div *ngIf="profileData.health.allergies !== null && profileData.health.allergies.length > 0; else noInfo"
+                            id="allergiesList">
+                            <span *ngFor="let allergy of profileData.health.allergies" class="card-value-style"
+                                id="allergyItem">
+                                {{ allergy }}<br>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" id="healthRow2">
+                    <div class="col-xl-6 col-md-12" id="operationsContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="operationsLabel">{{'menuProfilEnfant.menu1.blocSante.operations' | translate}}</strong>
+                        <div *ngIf="profileData.health.operations !== null && profileData.health.operations.length > 0; else noInfo"
+                            id="operationsList">
+                            <span *ngFor="let operation of profileData.health.operations" class="card-value-style"
+                                id="operationItem">
+                                {{ operation }}<br>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="appareillagesContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="appareillagesLabel">{{'menuProfilEnfant.menu1.blocSante.appareillage' |
+                            translate}}</strong>
+                        <div *ngIf="profileData.health.appareillages !== null && profileData.health.appareillages.length > 0; else noInfo"
+                            id="appareillagesList">
+                            <span *ngFor="let appareil of profileData.health.appareillages" class="card-value-style"
+                                id="appareilItem">
+                                {{ appareil }}<br>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="d-inline-flex sub-title-bloc2" id="doctorTitle">{{'menuProfilEnfant.menu1.blocSante.medecinTrai'
+                | translate}}</h3>
+            <div class="container-fluid mb3" id="doctorContainer">
+                <div class="row g-2" id="doctorRow">
+                    <div *ngIf="profileData.health.primaryDoctor; else noPrimaryDoctor" class="col-md-6 col-12"
+                        id="primaryDoctorCard">
+                        <div class="card custom-card-style" id="doctorCard">
+                            <div class="d-flex flex-row" id="doctorHeader">
+                                <div class="p-2" id="doctorImageContainer">
+                                    <img alt="Decorative image" class="responsive-img"
+                                        src="assets/images/profilEnfant/iconeSante.svg" id="doctorIcon" />
+                                </div>
+                                <div class="align-self-center" id="doctorInfoContainer">
+                                    <div class="d-flex flex-column" id="doctorDetails">
+                                        <div class="title-style-card" id="doctorName">{{
+                                            profileData.health.primaryDoctor.name }}</div>
+                                        <div class="txt-body-small-regular-medium" id="doctorSpeciality">
+                                            {{'menuProfilEnfant.menu1.blocSante.generaliste' | translate}}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body" id="doctorBody">
+                                <div class="row" id="doctorRow1">
+                                    <div class="col-md-12" id="doctorPhoneContainer">
+                                        <strong class="txt-body-small-regular-medium"
+                                            id="doctorPhoneLabel">{{'menuProfilEnfant.menu1.blocSante.telephone' |
+                                            translate}}</strong>
+                                        <div class="card-value-style" id="doctorPhoneValue">{{
+                                            profileData.health.primaryDoctor.mobile || '-' }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="d-inline-flex sub-title-bloc2" id="followUpTitle">{{'menuProfilEnfant.menu1.blocSante.suiviMedi'
+                | translate}}</h3>
+            <div class="container-fluid mb-3" id="followUpContainer">
+                <div class="row g-2" id="followUpRow">
+                    <ng-container
+                        *ngIf="profileData.health.medicalFollowUps && profileData.health.medicalFollowUps.length > 0; else noMedicalFollowUps">
+                        <div *ngFor="let follow of profileData.health.medicalFollowUps" class="col-xl-6 col-md-6 col-12"
+                            id="followUpCard">
+                            <div class="card custom-card-style" id="followUpDetailsCard">
+                                <div class="d-flex flex-row" id="followUpHeader">
+                                    <div class="p-2" id="followUpImageContainer">
+                                        <img alt="Decorative image" class="responsive-img"
+                                            src="assets/images/profilEnfant/iconeSante.svg" id="followUpIcon" />
+                                    </div>
+                                    <div class="align-self-center" id="followUpInfoContainer">
+                                        <div class="d-flex flex-column" id="followUpInfo">
+                                            <div class="title-style-card" id="followUpName">{{ follow.name }}</div>
+                                            <div class="txt-body-small-regular-medium" id="followUpSpeciality">{{ follow.specialite }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body" id="followUpBody">
+                                    <div class="row mt-2" id="followUpRow1">
+                                        <div *ngIf="follow.mobile" class="col-xl-6 col-md-12"
+                                            id="followUpPhoneContainer">
+                                            <strong class="txt-body-small-regular-medium" id="followUpPhoneLabel">{{
+                                                'menuProfilEnfant.menu1.blocSante.telephone' | translate }}</strong>
+                                            <div class="card-value-style" id="followUpPhoneValue">{{ follow.mobile ||
+                                                '-' }}</div>
+                                        </div>
+                                        <div class="col-xl-6 col-md-12" id="followUpDetailContainer">
+                                            <strong class="txt-body-small-regular-medium" id="followUpDetailLabel">{{
+                                                'menuProfilEnfant.menu1.blocSante.suivi' | translate }}</strong>
+                                            <div class="card-value-style" id="followUpDetailValue">{{ follow.suivi ||
+                                                '-' }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                    <ng-template #noMedicalFollowUps>
+                        <div class="col-12" id="noMedicalFollowUpsMessage">
+                            <p id="noMedicalFollowUps">{{ 'menuProfilEnfant.menu1.blocSante.noMedicalFollowUps' |
+                                translate }}</p>
+                        </div>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scolarité -->
+    <div *ngIf="hasPermission('EDUCATION_VIEW')" class="card commun-style-card" id="educationSection">
+        <div class="d-flex flex-row" id="educationHeader">
+            <div class="p-2" id="educationIconContainer">
+                <img alt="Decorative image" class="responsive-img"
+                    src="assets/images/profilEnfant/icontitleScolarite.svg" id="educationIcon" />
+            </div>
+            <div class="align-self-center flex-grow-1" id="educationTitleContainer">
+                <div class="d-flex flex-column title-style-card">
+                    <div class="p-2" id="educationTitle">{{'menuProfilEnfant.menu2.scolarite' | translate}}
+                        <span *ngIf="latestEducation" id="schoolYear">({{latestEducation.anneeScolaire || '-'}})</span>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('EDUCATION_EDIT')" class="align-self-center pe-3 pt-2"
+                id="educationEditButtonContainer">
+                <button (click)="openEditEducationModal()" class="btn btn-secondary"
+                    id="editEducationButton">
+                    <img alt="edit icon" src="assets/images/profilEnfant/iconModifier.svg" class="me-1"
+                        id="editIcon">
+                    {{'buttons.update' | translate}}
+                </button>
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="lastEditEducations" *ngIf="profileData?.lastEditEducations">
+                    <span class="pe-3">Dernière modification le {{ profileData?.lastEditEducations }}</span>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="latestEducation" class="card-body" id="educationBody">
+            <h3 class="d-inline-flex sub-title-bloc3" id="educationSectionTitle">
+                {{'menuProfilEnfant.menu1.blocScolaire.titre' | translate}}</h3>
+            <div class="container-fluid mb-3" id="educationInfoContainer">
+                <div class="row" id="educationRow1">
+                    <div class="col-xl-6 col-md-12" id="schoolInfoContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="schoolNameLabel">{{'menuProfilEnfant.menu1.blocScolaire.etablissement' |
+                            translate}}</strong>
+                        <div class="card-value-style" id="schoolName">{{ latestEducation.etablissement || '-' }}</div>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="schoolAddressContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="schoolAddressLabel">{{'menuProfilEnfant.menu1.blocScolaire.address' |
+                            translate}}</strong>
+                        <div class="card-value-style" id="schoolAddress">{{ latestEducation.address || '-' }}</div>
+                    </div>
+                </div>
+
+                <div class="row" id="educationRow2">
+                    <div class="col-xl-6 col-md-12" id="schoolPhoneContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="schoolPhoneLabel">{{'menuProfilEnfant.menu1.blocScolaire.phone' | translate}}</strong>
+                        <div class="card-value-style" id="schoolPhone">{{ latestEducation.phone || '-' }}</div>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="schoolLinkPronoteContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="schoolLinkPronoteLabel">{{'menuProfilEnfant.menu1.blocScolaire.linkPronote' |
+                            translate}}</strong>
+                        <div *ngIf="latestEducation.linkPronote; else noLink" class="card-value-style"
+                            id="schoolLinkPronote">
+                            <a class="linkPronote" href="{{latestEducation.linkPronote}}" target="_blank"
+                                id="schoolLinkPronote">
+                                {{ latestEducation.linkPronote }}
+                            </a>
+                        </div>
+                        <ng-template #noLink>
+                            <p class="card-value-style" id="noLinkMessage">-</p>
+                        </ng-template>
+                    </div>
+                </div>
+
+                <div class="row" id="educationRow3">
+                    <div class="col-xl-6 col-md-12" id="schoolCourseContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="schoolCourseLabel">{{'menuProfilEnfant.menu1.blocScolaire.course' | translate}}</strong>
+                        <div class="card-value-style" id="schoolCourse">{{ latestEducation.course || '-' }}</div>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="schoolOptionContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="schoolOptionLabel">{{'menuProfilEnfant.menu1.blocScolaire.option' | translate}}</strong>
+                        <div *ngIf="latestEducation.options && latestEducation.options.length > 0; else noDays"
+                            id="schoolOptionsList">
+                            <span *ngFor="let opti of latestEducation.options; let i = index" class="card-value-style"
+                                id="optionItem">
+                                {{ opti }}
+                                <span *ngIf="i < latestEducation.options.length - 1" id="separator"> - </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h3 class="d-inline-flex sub-title-bloc3" id="preschoolTitle">
+                {{'menuProfilEnfant.menu1.blocScolaire.prescola' | translate}}</h3>
+            <div class="container-fluid mb-3" id="preschoolContainer">
+                <ng-template #noDays>
+                    <p id="noDaysMessage">-</p>
+                </ng-template>
+
+                <div class="row mt-2" id="preschoolRow">
+                    <div class="col-xl-6 col-md-12" id="cafeteriaDaysContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="cafeteriaDaysLabel">{{'menuProfilEnfant.menu1.blocScolaire.cafeteriaDays' |
+                            translate}}</strong>
+                        <div *ngIf="latestEducation.cafeteriaDays && latestEducation.cafeteriaDays.length > 0; else noDays"
+                            id="cafeteriaDaysList">
+                            <span *ngFor="let day of latestEducation.cafeteriaDays; let i = index"
+                                class="card-value-style" id="cafeteriaDayItem">
+                                {{ day }}
+                                <span *ngIf="i < latestEducation.cafeteriaDays.length - 1" id="separatorcafeteria"> -
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="attendanceDaysContainer">
+                        <strong class="txt-body-small-regular-medium"
+                            id="attendanceDaysLabel">{{'menuProfilEnfant.menu1.blocScolaire.attendanceDays' |
+                            translate}}</strong>
+                        <div *ngIf="latestEducation.attendanceDays && latestEducation.attendanceDays.length > 0; else noDays"
+                            id="attendanceDaysList">
+                            <span *ngFor="let day of latestEducation.attendanceDays; let i = index"
+                                class="card-value-style" id="attendanceDayItem">
+                                {{ day }}
+                                <span *ngIf="i < latestEducation.attendanceDays.length - 1" id="separatorattendance"> -
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h3 class="d-inline-flex sub-title-bloc3" id="educationMemberTitle">
+                {{'menuProfilEnfant.menu1.blocScolaire.membreEtab' | translate}}</h3>
+            <div class="container-fluid mb-3" id="educationMemberContainer">
+                <div class="row g-2" id="educationMemberRow">
+                    <ng-container
+                        *ngIf="latestEducation.members && latestEducation.members.length > 0; else noEducationMember">
+                        <div *ngFor="let member of latestEducation.members" class="col-xl-6 col-md-6 col-12"
+                            id="educationMemberCard">
+                            <div class="card custom-card-style" id="educationMemberDetailsCard">
+                                <div class="d-flex flex-row" id="educationMemberHeader">
+                                    <div class="p-2" id="educationMemberIconContainer">
+                                        <img alt="Decorative image" class="responsive-img"
+                                            src="assets/images/profilEnfant/iconeScolarite.svg"
+                                            id="educationMemberIcon" />
+                                    </div>
+                                    <div class="align-self-center" id="educationMemberInfoContainer">
+                                        <div class="d-flex flex-column" id="educationMemberInfo">
+                                            <div class="title-style-card" id="educationMemberName">{{ member.name }}
+                                            </div>
+                                            <div class="txt-body-small-regular-medium" id="educationMemberFonction">{{ member.fonction
+                                                }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="card-body" id="educationMemberBody">
+                                    <div class="row g-2" id="educationMemberContactRow">
+                                        <div class="col-xl-6 col-md-12" id="educationMemberEmailContainer">
+                                            <strong class="txt-body-small-regular-medium"
+                                                id="educationMemberEmailLabel">{{'menuProfilEnfant.menu1.blocScolaire.email'
+                                                | translate}}</strong>
+                                            <div *ngIf="member.email" class="card-value-style"
+                                                id="educationMemberEmail">{{ member.email }}</div>
+                                            <div *ngIf="!member.email || member.email.trim() === ''"
+                                                class="card-value-style" id="educationMemberNoEmail">-</div>
+                                        </div>
+                                        <div class="col-xl-6 col-md-12" id="educationMemberPhoneContainer">
+                                            <strong class="txt-body-small-regular-medium"
+                                                id="educationMemberPhoneLabel">{{'menuProfilEnfant.menu1.blocScolaire.fixe'
+                                                | translate}}</strong>
+                                            <div *ngIf="member.phone" class="card-value-style"
+                                                id="educationMemberPhone">{{ member.phone }}</div>
+                                            <div *ngIf="!member.phone || member.phone.trim() === ''"
+                                                class="card-value-style" id="educationMemberNoPhone">-</div>
+                                        </div>
+                                        <div class="col-xl-6 col-md-12" id="educationMemberMobileContainer">
+                                            <strong class="txt-body-small-regular-medium"
+                                                id="educationMemberMobileLabel">{{'menuProfilEnfant.menu1.blocScolaire.mobile'
+                                                | translate}}</strong>
+                                            <div *ngIf="member.mobile" class="card-value-style"
+                                                id="educationMemberMobile">{{ member.mobile }}</div>
+                                            <div *ngIf="!member.mobile || member.mobile.trim() === ''"
+                                                class="card-value-style" id="educationMemberNoMobile">-</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </ng-container>
+                    <ng-template #noEducationMember>
+                        <div class="col-12" id="noEducationMemberMessage">
+                            <p id="noEducationMemberText">{{ 'menuProfilEnfant.menu1.blocScolaire.noEducationMember' |
+                                translate }}</p>
+                        </div>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Loisirs -->
+    <div *ngIf="hasPermission('HOBBIES_VIEW')" class="card commun-style-card" id="hobbiesSection">
+        <div class="d-flex flex-row" id="hobbiesHeader">
+            <div class="p-2" id="hobbiesIconContainer">
+                <img alt="Decorative image" class="responsive-img" src="assets/images/profilEnfant/iconTitleLoisirs.svg"
+                    id="hobbiesIcon" />
+            </div>
+            <div class="align-self-center flex-grow-1" id="hobbiesTitleContainer">
+                <div class="d-flex flex-column title-style-card" id="hobbiesTitleCard">
+                    <div class="p-2" id="hobbiesTitle">{{'menuProfilEnfant.menu2.loisirs' | translate}}</div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('HOBBIES_EDIT')" class="align-self-center pe-3 pt-2"
+                id="editHobbiesButtonContainer">
+                <button (click)="openEditLoisirsModal()" class="btn btn-secondary align-v"
+                    id="editHobbiesButton">
+                    <img alt="edit icon" src="assets/images/profilEnfant/iconModifier.svg" id="editIconloisir" class="me-1">
+                    {{'buttons.update' | translate}}
+                </button>
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="lastEditHobbies" *ngIf="profileData?.lastEditHobbies">
+                    <span class="pe-3">Dernière modification le {{ profileData?.lastEditHobbies }}</span>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="profileData?.hobbies?.length > 0; else defaultBlock" class="card-body" id="hobbiesBody">
+            <div *ngFor="let hobbie of profileData.hobbies" class="col-12" id="hobbyContainerMain">
+                <h3 class="d-inline-flex sub-title-bloc4" id="hobbyTitle" style="word-break: break-word">{{ hobbie.hobby
+                    || 'Loisir' }}</h3>
+                <div class="container-fluid mb-3" id="hobbyInfoContainer">
+                    <div class="row" id="hobbyRow1">
+                        <div class="col-xl-6 col-md-12" id="hobbyContainer">
+                            <strong class="txt-body-small-regular-medium" id="hobbyLabel">{{'menuProfilEnfant.menu1.blocLoisirs.hobby'
+                                | translate}}</strong>
+                            <div class="card-value-style" id="hobbyValue">{{ hobbie.hobby || '-' }}</div>
+                        </div>
+                        <div class="col-xl-6 col-md-12" id="hobbyFrequencyContainer">
+                            <strong class="txt-body-small-regular-medium"
+                                id="frequencyLabel">{{'menuProfilEnfant.menu1.blocLoisirs.frequency' |
+                                translate}}</strong>
+                            <div *ngIf="hobbie.frequency && hobbie.frequency.length > 0; else noFrequency"
+                                id="hobbyFrequency">
+                                <div *ngFor="let day of hobbie.frequency" class="card-value-style"
+                                    id="hobbyFrequencyItem">
+                                    {{ day }}
+                                </div>
+                            </div>
+                            <ng-template #noFrequency>
+                                <div class="card-value-style" id="noFrequency">-</div>
+                            </ng-template>
+                        </div>
+                    </div>
+                    <div class="mt-3" id="managerSection">
+                        <ng-container *ngIf="hobbie.manager; else noManager" id="managerContainer">
+                            <div class="row g-2" id="managerRow">
+                                <div class="col-xl-6 col-md-6 col-12" id="managerCard">
+                                    <div class="card custom-card-style" id="managerCardContainer">
+                                        <div class="d-flex flex-row" id="managerHeader">
+                                            <div class="p-2" id="managerIconContainer">
+                                                <img alt="Decorative image" class="responsive-img"
+                                                    src="assets/images/profilEnfant/iconeSante.svg" id="managerIcon" />
+                                            </div>
+                                            <div class="align-self-center" id="managerInfoContainer">
+                                                <div class="d-flex flex-column" id="managerInfo">
+                                                    <div class="p-2" id="managerName">{{ hobbie.manager.name }}</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div *ngIf="hobbie.manager.email && hobbie.manager.email" class="card-body row"
+                                            id="managerContactInfo">
+                                            <div *ngIf="hobbie.manager.email" class="col-xl-6 col-md-12"
+                                                id="managerEmailContainer">
+                                                <strong class="txt-body-small-regular-medium"
+                                                    id="managerEmailLabel">{{'menuProfilEnfant.menu1.blocLoisirs.email'
+                                                    | translate}}</strong>
+                                                <div class="card-value-style" id="managerEmail">{{ hobbie.manager.email
+                                                    }}</div>
+                                            </div>
+                                            <div *ngIf="hobbie.manager.phone" class="col-xl-6 col-md-12"
+                                                id="managerPhoneContainer">
+                                                <strong class="txt-body-small-regular-medium"
+                                                    id="managerPhoneLabel">{{'menuProfilEnfant.menu1.blocLoisirs.telephone'
+                                                    | translate}}</strong>
+                                                <div class="card-value-style" id="managerPhone">{{ hobbie.manager.phone
+                                                    }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </ng-container>
+                        <ng-template #noManager>
+                            <p id="noManagerText">{{'menuProfilEnfant.menu1.blocLoisirs.noManager' | translate}}</p>
+                        </ng-template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ng-template #defaultBlock>
+            <div class="card-body" id="defaultHobbiesBlock">
+                <div class="col-12" id="defaultHobbyContainerMain">
+                    <h3 class="d-inline-flex sub-title-bloc4" id="defaultHobbyTitle">Loisir</h3>
+                    <div class="container-fluid mb-3" id="defaultHobbyInfoContainer">
+                        <div class="row" id="defaultHobbyRow">
+                            <div class="col-xl-6 col-md-12" id="defaultHobbyContainer">
+                                <strong class="txt-body-small-regular-medium"
+                                    id="defaultHobbyLabel">{{'menuProfilEnfant.menu1.blocLoisirs.hobby' |
+                                    translate}}</strong>
+                                <div class="card-value-style" id="defaultHobbyValue">-</div>
+                            </div>
+                            <div class="col-xl-6 col-md-12" id="defaultFrequencyContainer">
+                                <strong class="txt-body-small-regular-medium"
+                                    id="defaultFrequencyLabel">{{'menuProfilEnfant.menu1.blocLoisirs.frequency' |
+                                    translate}}</strong>
+                                <ng-template id="defaultFrequency">
+                                    <div class="card-value-style" id="defaultFrequencyValue">-</div>
+                                </ng-template>
+                            </div>
+                        </div>
+                        <div class="mt-3" id="defaultManagerSection">
+                            <ng-template id="defaultManager">
+                                <p id="defaultManagerText">{{'menuProfilEnfant.menu1.blocLoisirs.noManager' |
+                                    translate}}</p>
+                            </ng-template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </ng-template>
+    </div>
+
+    <button (click)="scrollToTop()" class="back-to-top" id="backToTopBtn">
+        {{'buttons.haut' | translate}}
+        <svg fill="none" height="25" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L5 10H9V22H15V10H19L12 2Z" fill="currentColor" />
+        </svg>
+    </button>
+</div>

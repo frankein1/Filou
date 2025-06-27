@@ -1,0 +1,36 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="question-informations">
+    <div class="question-title" id="question-title">
+        {{questionIndex+1}}. {{allInfoAnswer.question.question}}
+    </div>
+    <div class="indication" id="question-comment">
+        {{getInstruction(allInfoAnswer.question.questionType)}}
+    </div>
+</div>
+<div class="choice-answer" *ngIf="allInfoAnswer.question.questionType === 'MULTIPLE_CHOICE'">
+    <div class="multiple-answer-option" *ngFor="let answer of allInfoAnswer.question.answers; let i = index">
+        <input type="checkbox" id="option{{i}}-{{radioGroupName}}" name="option{{i}}-{{radioGroupName}}" value="{{answer.id}}"
+               [checked]="isAnswerChecked(answer)"
+               (change)="onMultipleChoicesChange($event, answer)">
+        <label class="answer-label" for="option{{i}}-{{radioGroupName}}">{{answer.answerText}}</label>
+    </div>
+</div>
+<div class="choice-answer" *ngIf="allInfoAnswer.question.questionType === 'SINGLE_CHOICE'">
+    <div class="unique-answer-option" *ngFor="let answer of allInfoAnswer.question.answers; let i = index">
+        <input type="radio" id="option{{i}}-{{radioGroupName}}"
+               [name]="radioGroupName"
+               value="{{answer.id}}"
+               (change)="onUniqueChoiceChange($event, answer)"
+               [checked]="isAnswerChecked(answer)">
+        <label id="label-{{i}}-{{radioGroupName}}" class="answer-label" for="option{{i}}-{{radioGroupName}}">{{answer.answerText}}</label>
+    </div>
+</div>
+<div class="free-text-answer" *ngIf="allInfoAnswer.question.questionType === 'TEXT'" >
+    <textarea id="free-text" [(ngModel)]="freeTextAnswer" (ngModelChange)="onFreeTextChange()" placeholder="Saisis ta réponse ici"></textarea>
+</div>

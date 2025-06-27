@@ -1,0 +1,143 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="form-view-root">
+    <div class="header-container">
+        <div>
+            <app-answer-form-back-btn></app-answer-form-back-btn>
+            <div class="title-container">
+                <h1 id="headerTitle" class="main-title">Questionnaire d'auto-évaluation {{formToShow?.title}}</h1>
+            </div>
+        </div>
+        <button *ngIf="userHasPermission('AUTONOMY_ANSWER_COMMENT_EDIT')" class="button-desktop button-style-fill" (click)="saveCommentsAndLeave()">Enregistrer et quitter</button>
+    </div>
+    <div class="main-container">
+        <div class="thematic-container">
+            <div class="user-header">
+                <img class="user-avatar" src="assets/images/commun/logo.svg" alt="user avatar"/>
+                <h2>{{childFullName}}</h2>
+            </div>
+            <div class="thematic-list-desktop">
+                <div
+                        [ngClass]="{ 'thematic-active thematic-active-text': currentThematicSheet === thematic }"
+                        (click)="selectThematic(thematic)"
+                        class="thematic-element"
+                        *ngFor="let thematic of formToShow?.thematicSheets"
+                        [attr.id]="'thematic-' + thematic.id"
+                >
+                    <div class="d-flex flex-row gap-2 align-items-center">
+                        <span>{{ thematic?.title }}</span>
+                        <span *ngIf="thematic?.scoreRatio !== undefined && thematic?.scoreRatio !== null" class="thematic-ratio">
+                            {{ thematic?.scoreRatio + '%' }}
+                        </span>
+                    </div>
+                </div>
+                <div *ngIf="userHasPermission('AUTONOMY_ANSWER_COMMENT_EDIT')"
+                     (click)="onSyntheseClicked()"
+                     class="thematic-element"
+                     [ngClass]="{ 'thematic-active thematic-active-text': syntheseClicked }">
+                        <span>Synthèse</span>
+                        <span class="thematic-ratio"
+                              *ngIf="formToShow?.avgUserScore !== null && formToShow?.avgUserScore !== undefined"> {{ formToShow?.avgUserScore + "%" }}
+                        </span>
+                </div>
+            </div>
+            <div class="thematic-list-mobile">
+                <div class="dropdown-container" [ngClass]="{ 'open': isDropdownOpen }">
+                    <button class="dropdown-button" (click)="toggleDropdown()">
+                        {{ selectString }}
+                        <img class="arrow" src="assets/images/forms/chevron_down.svg">
+                    </button>
+
+                    <div class="dropdown-list" *ngIf="isDropdownOpen">
+                        <div class="dropdown-item"
+                             [ngClass]="{ 'thematic-selected': currentThematicSheet === thematic }"
+                             *ngFor="let thematic of formToShow?.thematicSheets"
+                             (click)="selectThematic(thematic)">
+                             <span class="dropdown-item-text">
+                            {{ thematic?.title}}
+                            </span>
+                            <span *ngIf="thematic?.scoreRatio !== undefined && thematic?.scoreRatio !== null" class="thematic-ratio">
+                            {{ thematic?.scoreRatio + '%' }}
+                            </span>
+                        </div>
+                        <div class="dropdown-item"
+                             *ngIf="isDropdownOpen && userHasPermission('AUTONOMY_ANSWER_COMMENT_EDIT')"
+                             (click)="onSyntheseClicked()"
+                             [ngClass]="{ 'thematic-selected': syntheseClicked }"
+                        >
+                            <span>Synthèse</span>
+                            <span class="thematic-ratio"
+                                  *ngIf="formToShow?.avgUserScore !== null && formToShow?.avgUserScore !== undefined"
+                            > {{ formToShow?.avgUserScore + "%" }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="edition-container" *ngIf="!syntheseClicked">
+            <div *ngIf="!syntheseClicked"
+                 [ngClass]="{ 'left-column-main-container': syntheseClicked === false }"
+                 id="thematic-answers-container"
+            >
+                <h2 id="thematic-title" class="thematic-title">{{currentThematicSheet?.title}}</h2>
+                <div class="question-container" *ngFor="let questionAnswered of currentQuestionList; let i = index" [ngClass]="{'subQuestion': questionAnswered?.isSubQuestion}">
+                    <h3>{{i+1}}. {{currentQuestionList[i]?.question}}</h3>
+                    <div class="answer-container">
+                        <!--<p *ngIf="getAnswersFromQuestionId(questionAnswered.id).length === 0">Pas de réponse</p>-->
+                        <p *ngFor="let answer of getAnswersFromQuestionId(questionAnswered.id)">{{answer.answerText}}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="right-column-main-container commentary-container"
+                 *ngIf="router.url.includes('/autonomie/voir') && userHasPermission('AUTONOMY_ANSWER_COMMENT_EDIT')">
+                <h2>Commentaires</h2>
+                <div class="commentary-block">
+                    <h3>Commentaires de la thématique</h3>
+                    <textarea placeholder="Saisissez le commentaire" [(ngModel)]="currentThematicCommentary" (ngModelChange)="editThematicCommentary(CommentaryType.THEMATIC_SHEET)"></textarea>
+                </div>
+                <div class="commentary-block">
+                    <h3>Actions à mettre en place pour la thématique</h3>
+                    <textarea placeholder="Saisissez les actions à mettre en place" [(ngModel)]="currentActionCommentary" (ngModelChange)="editThematicCommentary(CommentaryType.ACTION_PLAN)"></textarea>
+                </div>
+                <div class="button-container" [ngClass]="router.url.includes('/autonomie/voir') ? 'button-container-pro' : ''">
+                    <button class="btn btn-secondary" id="button-previous" (click)="onPreviousThematic()" [disabled]="currentThematicSheet === formToShow?.thematicSheets[0]">Précédent</button>
+                    <button class="btn btn-secondary" id="button-next" (click)="onNextThematic()">Suivant</button>
+                </div>
+            </div>
+            <div *ngIf="!router.url.includes('/autonomie/voir')" class="button-container-child">
+                <button class="btn btn-secondary" id="button-previous-thematic" 
+                        (click)="onPreviousThematic()" [disabled]="currentThematicSheet === formToShow?.thematicSheets[0]">Précédent</button>
+                <button class="btn btn-secondary"  id="button-next-thematic"
+                        (click)="onNextThematic()" [disabled]="currentThematicSheet === formToShow?.thematicSheets[formToShow.thematicSheets.length-1]">Suivant</button>
+            </div>
+        </div>
+        <div class="edition-container" *ngIf="syntheseClicked">
+            <div class="left-column-main-container commentary-container" *ngIf="router.url.includes('/autonomie/voir') && userHasPermission('AUTONOMY_ANSWER_COMMENT_EDIT')">
+                <h2>Synthèse du questionnaire</h2>
+                <p>Saisissez vos commentaires et actions générales à mettre en place suite aux réponses du questionnaire.</p>
+                <div class="commentary-block">
+                    <h3>Commentaires généraux</h3>
+                    <textarea placeholder="Saisissez le commentaire" [(ngModel)]="answerGeneralCommentary" (ngModelChange)="editThematicCommentary(CommentaryType.ANSWER_GENERAL)"></textarea>
+                </div>
+                <div class="commentary-block">
+                    <h3>Actions générales à mettre en place</h3>
+                    <textarea placeholder="Saisissez les actions à mettre en place" [(ngModel)]="answerActionCommentary" (ngModelChange)="editThematicCommentary(CommentaryType.ANSWER_ACTION)"></textarea>
+                </div>
+                <div class="button-container button-container-pro">
+                    <button class="btn btn-secondary" id="button-previous-thematic-pro"
+                            (click)="onPreviousThematic()" [disabled]="currentThematicSheet !== null">Précédent</button>
+                    <button class="btn btn-secondary" id="button-next-thematic-pro"
+                           (click)="onNextThematic()" [disabled]="true">Suivant</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-container" *ngIf="router.url.includes('/autonomie/voir')">
+        <button id="button-save" class="btn btn-primary" (click)="saveCommentsAndLeave()">Enregistrer et quitter</button>
+    </div>
+</div>

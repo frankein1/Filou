@@ -1,0 +1,103 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+
+.card-icon{
+    width: 3rem;
+}
+
+.card-document {
+    border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
+    box-shadow: 6px 6px 0 0 #2F2F34;
+    margin-bottom: 1.5rem;
+    border-radius: 1rem;
+    background-color: white;
+    padding: 1rem;
+    position: relative;
+}
+
+.dotted-border{
+    border: 2px dotted #6c757d !important; 
+}
+
+.custom-card {
+    background-color: $values-bg-neutral-medium;
+    aspect-ratio: 6/4;
+    border: none;
+}
+
+.custom-card:hover {
+    background-color: $color-bg-primary-interacting;
+}
+
+.bg-tiles{
+    background-image: url('/assets/images/document/bg-tiles.png');
+    background-repeat: repeat;
+    background-position: bottom; 
+    width: 100%;
+    height: 50%;
+}
+
+
+.input-group input {
+    border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.input-group .btn {
+    border-radius: 0 0.5rem 0.5rem 0;
+}
+
+
+section .dropdown {
+    text-align: left;
+}
+
+
+$folder-colors: (
+  "Administratif": #ffdec0,
+  "Santé": #ffc0e9,
+  "ASE": #88eebb,
+  "Scolarité": #c3c2f8,
+  "Documents-juridiques": #baf5ff,
+  "Autres": #baf5ff
+);
+
+
+@mixin generate-folder-classes($map) {
+  @each $folder, $color in $map {
+    .folder-#{$folder}:hover, .folder-#{$folder}.active {
+      color: $color-neutral-content-strong;
+      background-color: $color;
+      border: 1px solid #2F2F34
+    }
+  }
+}
+
+
+@include generate-folder-classes($folder-colors);
+
+@media (min-width: 768px) and (max-width: 1029px) {
+    .card.custom-card-style .d-flex.flex-row.align-item-documents {
+        flex-wrap: wrap;
+    }
+
+    .card.custom-card-style .download-document {
+        margin-top: 0.625rem;
+        width: 100%;
+        text-align: right;
+    }
+}
+
+
+
+@media screen and (max-width: 760px) {
+    .custom-card {
+        aspect-ratio: 2;
+    }
+  }

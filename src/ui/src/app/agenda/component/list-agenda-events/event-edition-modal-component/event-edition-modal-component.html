@@ -1,0 +1,283 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-container shadow-lg p-3 mb-5 bg-white rounded">
+    <div class="modal-header">
+        <div class="modal-left" id="modal-left">
+            <img alt="icon" id="modal-icon" class="modal-icon" src="assets/images/calendar/calendar_icon.svg" />
+            <div class="titre-model" id="modal-title">
+                {{ this.editionType === POPUP_EDITION_TYPE.EDIT ?
+                    ('agenda.popupeditevenement.edittype.title' | translate) :
+                    ('agenda.popupeditevenement.createtype.title' | translate)}}
+            </div>
+        </div>
+        <button id="modal-close-btn" (click)="close()" class="modal-close">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+    <app-privacy-reminder></app-privacy-reminder>
+
+    <br>
+        <form [formGroup]="form" id="new-event-form">
+            <div class="row">
+                 <div class="invalid-feedback d-block" *ngIf="errorMessage">
+                    <small>{{errorMessage}}</small>
+                </div>
+            </div>
+            <!-- Event name & category -->
+            <div id="event-category-title-container" class="row mb-3">
+                <div id="event-title-container" class="col-6 responsive-col">
+                    <div class="form-group form-label">
+                        <label for="event-name"
+                               [ngStyle]="{color:form.get('eventName')?.invalid && form.get('eventName')?.touched ? 'red': 'rgb(100, 100, 100)'}"
+                               id="event-name-label"
+                        >
+                            Nom de l'événement
+                            <span class="align-text-bottom">.</span>
+                            <span> obligatoire</span>
+                        </label>
+                    </div>
+                        <input
+                                class="form-control"
+                                formControlName="eventName"
+                                id="event-name"
+                                maxlength="50"
+                                placeholder="Saisissez le nom de l'évènement"
+                                type="text"
+                        >
+                        <div class="invalid-feedback d-block" *ngIf="!formSubmitted && form.get('eventName').invalid" id="event-name-invalid">
+                            <small *ngIf="form.get('eventName').errors?.required" id="event-name-invalid-required">L'intitulé est obligatoire.</small>
+                            <small *ngIf="form.get('eventName').errors?.maxlength" id="event-name-invalid-maxlength">L'intitulé est trop long (max 50).</small>
+                        </div>
+                </div>
+                <div id="event-category-container" class="col-6 responsive-col">
+                    <div class="form-group form-label">
+                        <label
+                                for="event-categorie"
+                                [ngStyle]="{color:form.get('eventCategorie')?.invalid && form.get('eventCategorie')?.touched ? 'red': 'rgb(100, 100, 100)'}"
+                                id="event-categorie-label"
+                        >
+                            {{ 'menuProfilEnfant.popupKeyDate.category.title' | translate }}
+                            <span class="align-text-bottom">.</span>
+                            <span>{{ 'menuProfilEnfant.popupFamily.required' | translate }}</span>
+                        </label>
+                    </div>
+                        <div class="select-container">
+                            <select
+                                    class="form-control"
+                                    id="event-categorie"
+                                    formControlName="eventCategorie"
+                                    name="categorie"
+                                    [class.is-invalid]="!formSubmitted && form.get('eventCategorie')?.invalid"
+                                    (focus)="isCategorieOpen = true"
+                                    (focusout)="isCategorieOpen = false"
+                                    (change)="checkSelection($event, $event.target)"
+                                    required>
+                                <option value="" selected hidden>Sélectionnez la catégorie</option>
+                                <option
+                                        *ngFor="let categorie of categories"
+                                        [value]="categorie.key"
+                                >
+                                    {{ categorie.label }}
+                                </option>
+                            </select>
+
+                            <i class="fa-solid fa-chevron-down arrow-icon"
+                               [ngClass]="form.get('eventCategorie')?.invalid && form.get('eventCategorie')?.touched ? 'p-4' : ''"
+                               [class.open]="!isCategorieOpen"
+                            ></i>
+                        </div>
+                        <div
+                                class="invalid-feedback d-block"
+                                *ngIf="!formSubmitted && form.get('eventCategorie')?.invalid"
+                                id="event-category-invalid-required"
+                        >
+                            <small>La catégorie est obligatoire</small>
+                        </div>
+                </div>
+            </div>
+            <!-- Event start & end date -->
+            <div [hidden]="isAllDayEvent()" class="mb-3">
+                <div class="row" id="event-date-start-container">
+                    <div class="form-group form-label">
+                        <label for="event-start-date-date-picker"
+                               [ngStyle]="{color:form.get('eventStartDate')?.invalid && form.get('eventStartDate')?.touched ? 'red': 'rgb(100, 100, 100)'}"
+                               id="event-start-date-label"
+                        >
+                            Date de début
+                            <span class="align-text-bottom">.</span>
+                            <span> obligatoire</span>
+                        </label>
+                    </div>
+                        <div class="col-6 responsive-col">
+                            <app-date-picker
+                                 #datePickerStartDate
+                                 readonly="true"
+                                (dateSelection)="startDateChanged($event)"
+                                 id="event-start-date-date-picker"
+                            ></app-date-picker>
+                        </div>
+                        <div class="col-3 responsive-col">
+                            <app-timepicker id="start-time"
+                            [time]="defaultTimeStart"
+                            (onTimeChange)="startTimeChanged($event)"
+                            id="event-start-time-picker"
+                            ></app-timepicker>
+                        </div>
+                </div>
+                <div class="row" *ngIf="!formSubmitted && form.get('eventStartDate').invalid">
+                    <div class="invalid-feedback d-block" id="event-start-date-invalid-required">
+                        <small>La date de début est obligatoire</small>
+                    </div>
+                </div>
+                <div class="row" id="event-date-end-container">
+                    <div class="form-group form-label">
+                        <label for="event-end-date-date-picker"
+                               [ngStyle]="{color:form.get('eventEndDate')?.invalid && form.get('eventEndDate')?.touched ? 'red': 'rgb(100, 100, 100)'}"
+                               id="event-end-date-label"
+                        >
+                            Date de fin
+                            <span class="align-text-bottom">.</span>
+                            <span> obligatoire</span>
+                        </label>
+                    </div>
+                    <div class="col-6 responsive-col">
+                        <app-date-picker #datePickerEndDate (dateSelection)="endDateChanged($event)" id="event-end-date-date-picker"></app-date-picker>
+                    </div>
+                    <div class="col-3 responsive-col">
+                        <app-timepicker id="end-time" 
+                        [time]="defaultTimeEnd"
+                        (onTimeChange)="endTimeChanged($event)" id="event-end-date-time-picker"></app-timepicker>
+                    </div>
+                </div>
+                <div class="row" *ngIf="!formSubmitted && form.get('eventEndDate').invalid">
+                    <div class="invalid-feedback d-block" id="event-end-date-invalid-required">
+                        <small>La date de fin est obligatoire</small>
+                    </div>
+                </div>
+            </div>
+            <div [hidden]="!isAllDayEvent()" class="row mb-3">
+                <div class="col-12 responsive-col">
+                    <div class="form-group form-label">
+                        <label for="dateLimite"
+                               [ngStyle]="{color:form.get('eventStartDate')?.invalid && form.get('eventStartDate')?.touched ? 'red': 'rgb(100, 100, 100)'}"
+                               id="event-date-label"
+                        >
+                           Date ou période
+                            <span class="align-text-bottom">.</span>
+                            <span> obligatoire</span>
+                        </label>
+                    </div>
+                    <app-date-picker-range placeholder="Sélectionnez une date ou une période"
+                                            #datePickerRangeDate
+                                           (dateRangeSelection)="onDateRangeSelection($event)"
+                                           id="dateLimite"
+                    >
+                    </app-date-picker-range>
+                    <div class="invalid-feedback d-block" *ngIf="form.get('eventStartDate').invalid && form.get('eventStartDate').touched" id="event-date-invalid-required">
+                        <small >La date est obligatoire</small>
+                    </div>
+                </div>
+            </div>
+            <!-- All day event  -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-group form-label">
+                        <label for="alldayNon" for="alldayOui" class="form-label field-label ms-2 " id="event-all-day-label">Journée entière ?</label>
+                    </div>
+                    <div class="ps-2">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" formControlName="eventAllDay" name="eventAllDay" id="alldayOui"
+                                   [value]="true" required (ngModelChange)="allDayChanged($event)">
+                            <label class="form-check-label" for="alldayOui">Oui</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" formControlName="eventAllDay" name="eventAllDay" id="alldayNon"
+                                   [value]="false" required checked (ngModelChange)="allDayChanged($event)">
+                            <label class="form-check-label" for="alldayNon">Non</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location and Url -->
+            <div id="event-location-url-container" class="row mb-3">
+                <div id="event-location-container" class="col-6 responsive-col">
+                    <div class="form-group form-label">
+                        <label for="event-location" id="event-location-label">Lieu</label>
+                    </div>
+                    <input
+                            class="form-control"
+                            formControlName="eventLocation"
+                            id="event-location"
+                            maxlength="50"
+                            placeholder="Saisissez le lieu de l'évènement"
+                            type="text"
+                    >
+                </div>
+                <div id="event-url-container" class="col-6 responsive-col">
+                    <div class="form-group form-label">
+                        <label for="event-url" id="event-url-label">Lien URL</label>
+                    </div>
+                    <input
+                            class="form-control"
+                            formControlName="eventUrl"
+                            id="event-url"
+                            maxlength="50"
+                            placeholder="Copier/coller le lien URL"
+                            type="url"
+                    >
+                </div>
+            </div>
+            <!-- Participants -->
+            <div class="row mb-3 ">
+                <div class="form-group form-label">
+                    <label for="attendee-selection" id="event-attendee-label">
+                        Participants
+                    </label>
+                    <ng-select
+                            id="attendee-selection"
+                            class="form-control"
+                            [items]="this.attendeeList"
+                            bindLabel="showableName"
+                            bindValue="email"
+                            [multiple]="true"
+                            [ngClass]="attendeeListClass"
+                            virtualScroll = true
+                            (change)="computeAttendee($event)"
+                            id="event-attendee"
+                    ></ng-select>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="row mb-3">
+                <div class="form-group form-label">
+                    <label for="event-description" id="event-description-label">Description</label>
+                    <input
+                            class="form-control"
+                            formControlName="eventDescription"
+                            id="event-description"
+                            placeholder="Ajoutez des précisions sur l'évènement"
+                            type="text">
+                </div>
+            </div>
+          </form>
+    </div>
+    <div class="modal-footer border-0 align-items-end">
+        <div class="modal-footer-buttons">
+            <button class="btn btn-tertiary" id="btn-close" (click)="close()">Annuler</button>
+            <button class="btn btn-primary" id="btn-save-error" (click)="saveEvent()" [disabled]="form.invalid">
+                {{  ('agenda.popupeditevenement.edittype.savebtn' | translate)}}
+            </button>
+        </div>
+        <div *ngIf="!form.valid" class="no-active-error-message-container">
+            <div class="invalid-feedback d-block" id="form-error-not-complete">
+                <small>Enregistrement indisponible - Veuillez remplir tous les champs</small>
+            </div>
+        </div>
+    </div>
+</div>

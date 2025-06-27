@@ -1,0 +1,21 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <title>Silent refresh</title>
+</head>
+
+<body>
+  <script>
+    (window.opener || window.parent).postMessage(location.hash || ('#' + location.search), location.origin);
+  </script>
+</body>
+
+</html>

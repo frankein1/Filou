@@ -1,0 +1,30 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+    <app-header-title title="Agenda"></app-header-title>
+</div>
+<div class=" main-content container-fluid">
+    <div class="p-8 rounded-lg h-full relative z-10">
+            <div *ngIf="currentAgenda!==undefined" id="calendar-container">
+                <div id="cal-buttons">
+                    <div id="cal-date-nav-buttons">
+                        <full-calendar id="calendar" [options]='calendarOptions'>
+                            <ng-template let-arg>
+                                <b>{{ arg.timeText }}</b>
+                                <i>{{ arg.event.title }}</i>
+                            </ng-template>
+                        </full-calendar>
+                    </div>
+                    <div *ngIf="mobileListCanBeShow()" class="mobile-event-list">
+                        <app-list-agenda-events-mobile (deleteEventSignal)="deleteEvent($event)"></app-list-agenda-events-mobile>
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>

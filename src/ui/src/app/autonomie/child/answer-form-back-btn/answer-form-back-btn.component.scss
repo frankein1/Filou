@@ -1,0 +1,32 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.main-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px; 
+}
+
+svg {
+  width: 20px;
+  height: 20px;
+}
+
+.return-btn {
+  background: none;
+  border: none;
+  color: #300047;
+  font-size: 1.125rem;
+  font-weight: bold;
+  cursor: pointer;
+  font-family: Arial, sans-serif;
+}
+
+.return-btn span {
+  display: inline-block;
+}

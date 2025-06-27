@@ -1,0 +1,134 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+    <div class="modal-left">
+        <img alt="icon" class="modal-icon" id="modalIcon" src="assets/images/life-habits/meal.svg" />
+        <div class="titre-model" id="titleModal">{{ 'menuProfilEnfant.popupMeal.titre' | translate }}</div>
+    </div>
+    <button (click)="cancel()" class="modal-close" id="modalClose">&times;</button>
+</div>
+
+<div class="modal-body" id="modalBody">
+    <app-privacy-reminder></app-privacy-reminder>
+    <form [formGroup]="mealForm">
+        <div class="row mb-3">
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="diet" [ngStyle]="{color: !selectedDiet ? 'red' : 'rgb(100, 100, 100)'}">
+                        {{ 'menuProfilEnfant.popupMeal.labels.diet' | translate }}
+                        <span class="align-text-bottom">.</span>
+                        <span>{{ 'menuProfilEnfant.popupFamily.required' | translate }}</span>
+                    </label>
+
+                    <div class="select-container">
+                        <select id="diet" class="form-control" formControlName="diet" name="diet"
+                            [class.is-invalid]="!selectedDiet" (change)="onDietChange($event.target.value)"
+                            (focus)="isDietOpen = true" (focusout)="isDietOpen = false" required>
+                            <option value="" disabled selected>Sélectionner le régime alimentaire</option>
+                            <option *ngFor="let diet of dietOptions" [value]="diet">
+                                {{ diet }}
+                            </option>
+                        </select>
+
+                        <i class="fa-solid fa-chevron-down arrow-icon" [ngClass]="!selectedDiet ? 'p-4' : ''"
+                            [class.open]="!isDietOpen"></i>
+                    </div>
+
+                    <div *ngIf="!selectedDiet" class="invalid-feedback d-block">
+                        <small>Le régime alimentaire est obligatoire</small>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="row mb-3">
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="breakfast">{{ 'menuProfilEnfant.popupMeal.labels.breakfast' | translate }}</label>
+                    <input [class.is-invalid]="mealForm.get('breakfast')?.invalid && mealForm.get('breakfast')?.touched"
+                        class="form-control" formControlName="breakfast" id="breakfast" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupMeal.placeholders.breakfast' | translate }}" />
+                    <div *ngIf="mealForm.get('breakfast')?.invalid && mealForm.get('breakfast')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="mealForm.get('breakfast')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupMeal.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="lunch">{{ 'menuProfilEnfant.popupMeal.labels.lunch' | translate }}</label>
+                    <input [class.is-invalid]="mealForm.get('lunch')?.invalid && mealForm.get('lunch')?.touched"
+                        class="form-control" formControlName="lunch" id="lunch" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupMeal.placeholders.lunch' | translate }}" />
+                    <div *ngIf="mealForm.get('lunch')?.invalid && mealForm.get('lunch')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="mealForm.get('lunch')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupMeal.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="snack"
+                        [ngStyle]="{'color': mealForm.get('snack')?.invalid && mealForm.get('snack')?.touched ? 'red' : 'rgb(100, 100, 100)'}">{{
+                        'menuProfilEnfant.popupMeal.labels.snack' | translate }}
+                    </label>
+                    <input [class.is-invalid]="mealForm.get('snack')?.invalid && mealForm.get('snack')?.touched"
+                        class="form-control" formControlName="snack" id="snack" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupMeal.placeholders.snack' | translate }}" />
+                    <div *ngIf="mealForm.get('snack')?.invalid && mealForm.get('snack')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="mealForm.get('snack')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupMeal.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="form-group">
+                    <label for="dinner">{{ 'menuProfilEnfant.popupMeal.labels.dinner' | translate }}</label>
+                    <input [class.is-invalid]="mealForm.get('dinner')?.invalid && mealForm.get('dinner')?.touched"
+                        class="form-control" formControlName="dinner" id="dinner" maxlength="100"
+                        placeholder="{{ 'menuProfilEnfant.popupMeal.placeholders.dinner' | translate }}" />
+                    <div *ngIf="mealForm.get('dinner')?.invalid && mealForm.get('dinner')?.touched"
+                        class="invalid-feedback">
+                        <small *ngIf="mealForm.get('dinner')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupMeal.errors.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- <div class="modal-footer" id="modalFooter">
+    <button (click)="cancel()" class="btn btn-tertiary" type="button" id="btnCancel">{{'buttons.cancel' | translate}}</button>
+    <button (click)="saveChanges()" class="btn btn-primary" type="button" [disabled]="!canSave()" id="btnSave" >{{'buttons.save' | translate}}</button>
+</div> -->
+
+<div class="modal-footer align-items-end">
+    <div class="modal-footer-buttons">
+        <button (click)="cancel()" class="btn btn-tertiary" type="button" id="btnCancel">{{'buttons.cancel' |
+            translate}}</button>
+        <button (click)="saveChanges()" class="btn btn-primary" type="button" [disabled]="!canSave()"
+            id="btnSave">{{'buttons.save' | translate}}</button>
+
+    </div>
+    <div *ngIf="!canSave()" class="no-active-error-message-container">
+        <div class="invalid-feedback d-block">
+            <small>Enregistrement indisponible - Veuillez remplir tous les champs</small>
+        </div>
+    </div>
+</div>

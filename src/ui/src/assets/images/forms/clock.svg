@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+    <g clip-path="url(#clip0_3471_61427)">
+        <!-- Cercle extérieur parfait -->
+        <circle cx="12" cy="12" r="10" stroke="#2F2F34" stroke-width="2" fill="none"/>
+        <!-- Aiguilles partant exactement du centre -->
+        <path d="M12 12L12 7" stroke="#2F2F34" stroke-width="2" stroke-linecap="round"/>
+        <path d="M12 12L16 12" stroke="#2F2F34" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <defs>
+        <clipPath id="clip0_3471_61427">
+            <rect width="24" height="24" fill="white"/>
+        </clipPath>
+    </defs>
+</svg>

@@ -1,0 +1,48 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal" id="organisationModal" tabindex="-1" aria-labelledby="modal-title" >
+    <div class="modal-dialog modal-dialog-centered modal-lg"> <!-- modal-lg pour plus de largeur -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-left">
+                    <img alt="icon" class="modal-icon" src="../../../assets/images/structure/Iconpopuporganisation.svg" />
+                    <div class="titre-model">{{'popupStructure.titre' | translate}}</div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <form id="organisation-form" [formGroup]="organisationForm">
+                    <p class="card-text">{{'popupStructure.text1' | translate}}</p>
+                    <div class="option-container">
+                        <label class="option-box" [ngClass]="{'selected': organisationType() === 'structure'}">
+                            <input type="radio" name="organisationType" value="structure" formControlName="organisationType">
+                            <div class="option-content">
+                                <strong>Structure collective</strong>
+                            </div>
+                        </label>
+
+                        <label class="option-box" [ngClass]="{'selected': organisationType() === 'service'}">
+                            <input type="radio" name="organisationType" value="service" formControlName="organisationType">
+                            <div class="option-content">
+                                <strong>Service d'accueil familial</strong>
+                            </div>
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button (click)="logout()" id="cancel-btn" class="btn btn-tertiary align-v" type="button">
+                    <img alt="add icon" src="assets/images/commun/logout.svg" id="ajoutIcon">
+                    <span class="ms-1">{{'buttons.logout' | translate}}</span>
+                </button>
+                <button class="btn btn-primary" id="save-btn" (click)="save()" [disabled]="!this.organisationType()" type="button">
+                    <span>{{'buttons.save' | translate}}</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

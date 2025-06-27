@@ -1,0 +1,30 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<ng-template #popTemplate>
+	<ngb-timepicker  [(ngModel)]="time" [showMeridian]="false" [size]="'small'" (ngModelChange)="onTimeSelection($event)"></ngb-timepicker>
+</ng-template>
+<div class="input-group w-100" id="{{id}}">
+	<div class="position-relative w-100"
+		 placement="bottom"
+		 [autoClose]="'outside'"
+		 (change)="onTimeSelection($event)"
+		 (timeSelect)="onTimeSelection($event)"
+		  placement="bottom"
+		 [ngbPopover]="popTemplate">
+		<span class="position-absolute top-50 start-20 translate-middle-y ps-3 fs-3">
+			<i class="bi bi-clock"></i>
+		</span>
+		<input 
+			class="form-control w-100 ps-5"
+			id="inputTimePicker-{{id}}"
+			autocomplete="off"
+			readonly
+			[value]="formattedTime()"
+			 />
+	</div>
+</div>

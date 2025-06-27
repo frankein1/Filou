@@ -1,0 +1,220 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+@import "color";
+@import "typography";
+
+
+.txt-body-small-regular-medium {
+    @extend .typo-body-small-regular;
+    @extend .color-neutral-content-medium;
+}
+
+.txt-body-small-regular-strong {
+    @extend .typo-body-small-regular;
+    @extend .color-neutral-content-strong;
+}
+
+.txt-body-xsmall-regular-black {
+    @extend .typo-body-xsmall-regular;
+    @extend .color-black;
+}
+
+.txt-heading-small-strong {
+    @extend .typo-heading-small;
+    @extend .color-neutral-content-strong;
+}
+
+.txt-heading-xsmall-medium {
+    @extend .typo-heading-xsmall;
+    @extend .color-neutral-content-medium;
+}
+
+.txt-body-medium-regular-medium {
+    @extend .typo-body-medium-regular;
+    @extend .color-neutral-content-medium;
+}
+
+.txt-body-medium-regular-strong {
+    @extend .typo-body-medium-regular;
+    @extend .color-neutral-content-strong;
+}
+
+.txt-body-medium-bold-strong {
+    @extend .typo-body-medium-bold;
+    @extend .color-neutral-content-strong;
+}
+
+.txt-monoline-small-medium {
+    @extend .typo-monoline-small;
+    @extend .color-neutral-content-medium;
+}
+
+.txt-body-small-bold-neutral {
+    @extend .typo-body-small-bold ;
+    @extend .color-neutral; 
+}
+
+.txt-body-small-bold-primary {
+    @extend .typo-body-small-bold ;
+    @extend .color-primary; 
+}
+
+.txt-monoline-xsmall-bg-5 {
+    @extend .typo-monoline-xsmall;
+    @extend .color-bg-5;
+}
+
+.txt-heading-medium-strong {
+    @extend .typo-heading-medium;
+    @extend .color-neutral-content-strong;
+}
+
+.body-medium-bold {
+    font-weight: 600;
+    color: $color-neutral-strong;
+}
+
+.body-large-bold{
+    color: $color-neutral-content-strong;
+    
+    font-family: Roboto;
+    font-size: 1rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 133%; 
+    letter-spacing: -0.36px;
+}
+
+.body-small-bold {
+    font-weight: 600;
+    color: $color-neutral-medium;
+    font-size: smaller;
+}
+
+.body-small-regular{
+    
+    font-family: Roboto;
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 143%; 
+    letter-spacing: -0.07px;
+}
+
+.typo-monoline-large {
+    font-weight: 600 !important;
+    color: $color-neutral-strong !important;
+}
+
+.fs-smaller {
+    font-size: 0.875rem !important;
+}
+
+.monoline-medium {
+    color: $color-primary !important;
+    font-weight: 600;
+}
+
+.text-nowrap {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.text-overflow-break {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-all;
+}
+
+.title-nunito-strong {
+    font-family: Nunito;
+    font-size: large;
+    font-weight: 800;
+    color: $color-neutral-strong;
+}
+
+.title-nunito-medium {
+    font-family: Nunito;
+    font-size: large;
+    font-weight: 800;
+    color: $color-neutral-medium;
+}
+
+.monoline-xsmall {
+    font-size: small;
+    font-weight: 500;
+    color: $color-neutral-medium;
+}
+
+.text-overflow {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.no-wrap {
+    white-space: nowrap;
+}
+.font-heading-small{
+    color: $color-neutral-content-strong;
+    
+    font-family: Nunito;
+    font-size: 1.3rem;
+    font-style: normal;
+    font-weight: 800;
+    line-height: 120%; 
+    letter-spacing: -0.4px;
+}
+.font-body-small-bold{
+    color: $color-edition-content-default;
+    
+    font-family: Roboto;
+    font-size: 0.9rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 143%; 
+    letter-spacing: -0.14px;
+}
+
+.font-body-small-italic{
+    color: $color-edition-content-default;
+    
+    font-family: Roboto;
+    font-size: 0.9rem;
+    font-style: italic;
+    font-weight: 400;
+    line-height: 143%; 
+    letter-spacing: -0.07px;
+}
+
+.font-body-small-regular{
+    color: $color-neutral-medium;
+
+    
+    font-family: Roboto;
+    font-size: 0.9rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 143%; 
+    letter-spacing: -0.07px;
+}
+
+.font-monoline-medium{
+    color: $color-bg-primary-interacting;
+    text-align: center;
+
+    
+    font-family: Roboto;
+    font-size: 0.9rem;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 1rem; 
+    letter-spacing: -0.14px;
+}

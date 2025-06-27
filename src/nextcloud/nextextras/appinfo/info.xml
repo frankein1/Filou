@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>nextextras</id>
+	<name>Next Extras</name>
+	<summary>Add extras API routes to generate a nextcloud token from an oauth2 token</summary>
+	<version>1.0.0</version>
+	<licence>agpl</licence>
+	<author mail="support@lamanufacture-dcdc.fr">La Manufacture</author>
+	<namespace>NextExtras</namespace>
+	<category>tools</category>
+	<dependencies>
+		<nextcloud min-version="29" max-version="40"/>
+	</dependencies>
+</info>

@@ -1,0 +1,41 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<app-header-image></app-header-image>
+
+<div class="title-container">
+    <img src="assets/images/commun/Shape.svg" height="25" width="25" alt="Description de l'image" class="title-image">
+    <h1 id="headerTitleGestion" class="main-title" *ngIf="isTypeStructure('STRUCTURE')">{{'leftMenu.foyer'
+        | translate}} {{data}}</h1>
+    <h1 id="headerTitleService" class="main-title" *ngIf="isTypeStructure('SERVICE')">{{data}}</h1>
+</div>
+
+<div>
+    <div class="my-3 ps-0 pe-5">
+        <div class="d-inline-block align-items-center nav-tabs-container">
+            <button *ngIf="isTypeStructure('STRUCTURE')" class="btn btn-nav-tabs"
+                [routerLink]=NavigationEnum.ORGANISATION_STRUCTURE_ENCADRENTS routerLinkActive="btn-nav-tabs-selected"
+                id="encadrentsNavItem">
+                {{'popupStructure.encadrents' | translate}}
+            </button>
+            <button *ngIf="isTypeStructure('SERVICE')" class="btn btn-nav-tabs"
+                [routerLink]=NavigationEnum.ORGANISATION_ASSIST_FAMILY routerLinkActive="btn-nav-tabs-selected"
+                id="assistNavItem">
+                {{'popupStructure.assistFamil' | translate}}
+            </button>
+            <!-- <button *ngIf="isRoleManagerAndTypeStructure('STRUCTURE')" class="nav-item" id="enfantsStrucutreNavItem"
+                class="nav-link" [routerLink]="['/ma-structure/list-enfants']" routerLinkActive="active"
+                id="enfantsStructureLink">{{'popupStructure.enfants' | translate}}
+            </button>
+            <button *ngIf="isRoleManagerAndTypeStructure('SERVICE')" class="btn btn-nav-tabs"
+                [routerLink]="['/mon-service/list-enfants']" routerLinkActive="btn-nav-tabs-selected"
+                id="enfantsServiceLink">
+                {{'popupStructure.enfants' | translate}}
+            </button> -->
+        </div>
+    </div>
+</div>

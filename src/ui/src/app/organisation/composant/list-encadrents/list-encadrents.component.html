@@ -1,0 +1,118 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<!-- table -->
+<div class="card card commun-style-card d-flex flex-column h-100">
+    <div class="card-body">
+        <table class="custom-table">
+            <thead>
+            <tr>
+                <div class="col-xs-3 col-sm-auto p-2">
+                    <input class="form-control" id="table-filtering-search" type="text" [placeholder]="getSearchPlaceholder()"  (input)="applyFilter($event)" />
+                </div>
+            </tr>
+            <tr>
+                <th>
+                    <span class="inline-header">{{getColumnName('firstColonne')}}
+                        <a style="cursor: pointer" (click)="sortBy('p.person.firstName')">
+                            <ng-container *ngTemplateOutlet="iconTemplate"></ng-container>
+                        </a>
+                    </span>
+                </th>
+                <th>
+                    <span class="inline-header">E-mail
+                        <a style="cursor: pointer" (click)="sortBy('p.person.email')">
+                            <ng-container *ngTemplateOutlet="iconTemplate"></ng-container>
+                        </a>
+                    </span>
+                </th>
+                <th>
+                    <span class="inline-header">{{getColumnName('thirdColonne')}}
+                        <a style="cursor: pointer" (click)="sortBy(getSortKey())">
+                            <ng-container *ngTemplateOutlet="iconTemplate"></ng-container>
+                        </a>
+                    </span>
+                </th>
+                <th>
+                    <span class="inline-header">Enfants affiliés
+                    </span>
+                </th>
+                <th>
+                    <span class="inline-header"></span>
+                </th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let item of structures; let i = index"
+                [ngClass]="{'even-row': i % 2 === 0, 'odd-row': i % 2 !== 0}">
+                <td>{{ getProfessionalName(item) }}</td>
+                <td>{{ item.professionalEmail }}</td>
+                <td>{{ getDisplayedValue(item) }}</td>
+                <td>{{ getChildrenNames(item) }}</td>
+                <td>
+                    <button class="card-button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img alt="icon" id="remove-hobby-icon" class="icon-dots" src="assets/images/commun/icon-dots.svg" />
+                    </button>
+                    <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                        <li>
+                            <button id="btn_modifier" class="dropdown-item" (click)="modifierEncadrent(item)">
+                                <i class="bi bi-pen-fill me-2"></i>
+                                <span>Modifier</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button [disabled]="isConnectedUser(item.userId)" id="btn_delete" class="dropdown-item" (click)="deleteEncadrant(item)">
+                                <i class="bi bi-trash-fill me-2"></i>
+                                <span>Supprimer</span>
+                            </button>
+                        </li>
+                    </ul>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav class="pagination-container">
+        <div class="pagination-info">
+         <span class="elements">Éléments {{firstElement}} à {{secondElement}} sur {{totalElements}}</span>
+        </div>
+        <div class="pagination-controls">
+            <ul class="pagination-inline">
+                <li class="page-item" [ngClass]="{ 'disabled': currentPage === 0 }">
+                    <a class="page-link" href="#" (click)="prevPage($event)"  id="previousPage">
+                        <img src="assets/images/commun/arrow-left.svg" alt="Previous Page">
+                    </a>
+                </li>
+
+                <ng-container *ngFor="let page of getPaginationRange()">
+                    <li *ngIf="page === -1" class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                    <li *ngIf="page !== -1" class="page-item"
+                        [ngClass]="{ 'active': currentPage === page-1 }">
+                        <a class="page-link" href="#" [id]="'page_' + page"
+                           (click)="navigateToPage(page, $event)">{{ page }}</a>
+                    </li>
+                </ng-container>
+
+                <li class="page-item" [ngClass]="{ 'disabled': currentPage === totalPages-1 }">
+                    <a class="page-link" href="#"  (click)="nextPage($event)"  id="nextPage">
+                        <img src="assets/images/commun/arrow-right.svg" alt="Next Page">
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="vague-right">
+            <img alt="Decorative image"
+                 src="assets/images/listChildren/line2.svg" />
+        </div>
+    </nav>
+</div>
+
+<ng-template #iconTemplate>
+    <img src="assets/images/commun/sort-icon.svg" alt="icon" width="17" height="16">
+</ng-template>

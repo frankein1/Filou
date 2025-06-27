@@ -1,0 +1,455 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.add-date-button {
+
+  display: flex;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  justify-content: center;
+  align-items: center;
+  gap: 48px;
+  margin-left: 1.0rem;
+
+  border-radius: 10px;
+  border: 1px solid #300047;
+  background: #300047;
+  flex-shrink: 0;
+}
+
+.text-date-button {
+  text-align: center;
+  
+  font-family: Roboto;
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 16px;
+  
+  letter-spacing: -0.14px;
+  color: #FFFFFF;
+}
+
+.input-search-bar {
+  flex: 1;
+}
+
+.icon-search {
+  padding-left: 1.562rem !important;
+  background: url("/assets/images/profilEnfant/search.svg") no-repeat left;
+  
+  background-position: 4px center;
+
+  
+  
+  display: flex;
+  align-items: center;
+  flex: 1 0 0;
+  border-radius: 10px;
+  border: 1px solid #646464;
+  
+  width: 348px;
+  height: 40px;
+  max-width: 200px;
+  margin-left: 0.875rem;
+}
+
+
+
+
+.wait {
+  border: none; 
+  padding: 0.625rem; 
+  
+  font-family: Roboto;
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 143%;
+  
+  letter-spacing: -0.07px;
+  color: var(--color-neutral-content-medium, #646464);
+
+}
+
+.commun-style-card {
+  border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
+  box-shadow: 6px 6px 0 0 #2F2F34;
+  margin-bottom: 1.5rem;
+  border-radius: 1rem;
+}
+
+.custom-table {
+  
+  border-collapse: collapse;
+  width: 100%;
+
+  th,
+  td {
+    border: none; 
+    padding: 0.625rem; 
+    
+    font-family: Roboto;
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 143%;
+    
+    letter-spacing: -0.07px;
+    color: var(--color-neutral-content-medium, #646464);
+    text-align: center; 
+    max-width: max-content; 
+    width: auto; 
+    white-space: nowrap; 
+  }
+
+  
+  .even-row {
+    background-color: #f7f5ee !important; 
+    border-bottom: 1px solid #D6D2C4;
+    
+    border-top: 1px solid #D6D2C4;
+    
+
+  }
+
+  
+  .odd-row {
+    background-color: #ffffff !important; 
+    border-bottom: 1px solid #D6D2C4;
+    
+  }
+
+  .arrow {
+    z-index: 10;
+    position: relative;
+  }
+}
+
+nav.pagination-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  overflow: hidden;
+
+  .pagination-inline {
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    
+    list-style: none;
+    gap: 8px; 
+
+    .page-item {
+      display: inline;
+
+      &.active .page-link {
+        display: flex;
+        min-width: 32px;
+        padding: 0.375rem 0.625rem;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        
+        font-family: Roboto;
+        font-size: 0.875rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 143%;
+        
+        letter-spacing: -0.14px;
+        color: var(--color-selection-secondary-content-selected, #2F2F34);
+        border-radius: var(--number-radius-small, 0.5rem);
+        background: var(--color-selection-secondary-background-selected, #D2E0FF);
+      }
+
+      &.disabled .page-link {
+        opacity: 0.5;
+        pointer-events: none;
+        color: var(--color-selection-secondary-content-default, #646464);
+
+        
+        font-family: Roboto;
+        font-size: 0.875rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 143%;
+        
+        letter-spacing: -0.07px;
+      }
+    }
+
+    .page-link {
+      color: #555;
+      text-decoration: none;
+      padding: 0 0.5rem;
+      font-size: 1rem;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+.float-right {
+  float: right;
+}
+
+.mr-2 {
+  margin-right: 0.5rem;
+}
+
+.mt-16 {
+  margin-top: 1.0rem;
+}
+
+.mb-16 {
+  margin-bottom: 1.0rem;
+}
+
+nav.pagination-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  overflow: hidden;
+
+  .pagination-inline {
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    
+    list-style: none;
+    gap: 8px; 
+
+    .page-item {
+      display: inline;
+
+      &.active .page-link {
+        display: flex;
+        min-width: 32px;
+        padding: 0.375rem 0.625rem;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        
+        font-family: Roboto;
+        font-size: 0.875rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 143%;
+        
+        letter-spacing: -0.14px;
+        color: var(--color-selection-secondary-content-selected, #2F2F34);
+        border-radius: var(--number-radius-small, 0.5rem);
+        background: var(--color-selection-secondary-background-selected, #D2E0FF);
+      }
+
+      &.disabled .page-link {
+        opacity: 0.5;
+        pointer-events: none;
+        color: var(--color-selection-secondary-content-default, #646464);
+
+        
+        font-family: Roboto;
+        font-size: 0.875rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 143%;
+        
+        letter-spacing: -0.07px;
+      }
+    }
+
+    .page-link {
+      color: #555;
+      text-decoration: none;
+      padding: 0 0.5rem;
+      font-size: 1rem;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+.elements {
+  max-width: 400px;
+  align-self: stretch;
+  color: var(--color-neutral-content-medium, #4F4F56);
+  text-align: center;
+  font-family: Roboto;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 143%;
+  letter-spacing: -0.07px;
+}
+
+.pagination-info {
+  margin-bottom: 0.5rem;
+  
+  font-size: 0.875rem;
+  
+  color: #8C8C8C;
+  
+}
+
+.pagination-controls {
+  display: flex;
+}
+
+
+.inline-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  
+
+  color: #27272B;
+  
+  font-family: Roboto;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 16px;
+  
+}
+
+
+$status-colors: (
+  "Finalisé": #C4FEC3,
+  "En_cours": #BAF5FF,
+  "Non_commencé": #FFE0E0,
+  "Pas_de_questionnaire": #D9D9D9
+);
+
+
+@mixin generate-status-classes($map) {
+  @each $status, $color in $map {
+    .status-#{$status} {
+      background-color: $color;
+      display: flex;
+      padding: 0.125rem 0.375rem;
+      align-items: center;
+      gap: 8px;
+      border-radius: 4px;
+      width: max-content;
+    }
+  }
+}
+
+
+@include generate-status-classes($status-colors);
+
+@media (min-width: 768px) and (max-width: 1029px) {
+  .card.custom-card-style .d-flex.flex-row.align-item-documents {
+    flex-wrap: wrap;
+  }
+
+  .card.custom-card-style .download-document {
+    margin-top: 0.625rem;
+    width: 100%;
+    text-align: right;
+  }
+}
+
+.table-root{
+  min-width: 20%;
+}
+@media screen and (max-width: 992px) {
+  .table-header{
+    flex-direction: column;
+  }
+
+  .custom-table th:first-child,
+  .custom-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1); 
+  }
+
+  .custom-table th:first-child {
+    background-color: #fff;
+  }
+}
+
+.status-circle {
+  &.status_Finalisé {
+    fill: #058C02;
+  }
+
+  &.status_En_cours {
+    fill: #00859C;
+  }
+
+  &.status_Non_commencé {
+    fill: #E00000;
+  }
+
+  &.status_Pas_de_questionnaire {
+    fill: #595959;
+  }
+
+  
+}
+
+.text-label {
+  color: #2F2F34;
+  
+  font-family: Roboto;
+  font-size: 1.0rem !important;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 143%;
+  
+  letter-spacing: -0.07px;
+}
+
+.vague-right {
+  
+  
+  transform: rotate(-5deg);
+  position: absolute;
+  right: -8px;
+  bottom: -93px;
+  z-index: 0;
+  
+  
+}
+
+::ng-deep .table-responsive{
+  position: sticky;
+  z-index: 1;
+}
+
+.style-line-tab {
+  width: 350px;
+  height: 300px;
+  object-fit: contain;
+}
+
+.sorting, .options {
+  cursor: pointer;
+}
+
+.dropdown {
+  text-align: left;
+}
+
+.vertical-align {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+}

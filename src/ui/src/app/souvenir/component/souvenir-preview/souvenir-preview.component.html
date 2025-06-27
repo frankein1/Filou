@@ -1,0 +1,48 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="position-relative image-container cursor-pointer" (click)="onClick()" [class.selected]="isSelected" >
+        <div *ngIf="selectionButton" class="position-absolute position-top-left pt-3 ps-3">
+            <img *ngIf="isSelected" alt="icon" class="icon-check" src="assets/images/souvenirs/icon-checkbox-checked.svg" />
+            <img *ngIf="!isSelected" alt="icon" class="icon-check" src="assets/images/souvenirs/icon-checkbox-unchecked.svg" />
+        </div>
+        <img id="img_album_{{souvenir.fileId}}" alt="Empty album" class="image-content border-radius-xl"
+            [src]="souvenir.previewUrl" (load)="imageLoaded(souvenir)" />
+
+            <div ngbDropdown placement="bottom-end bottom-start" #myDrop="ngbDropdown" class="position-absolute position-top-right" 
+                (click)="$event.stopPropagation()" >
+                <button 
+                    type="button"
+                    class="card-button no-caret" 
+                    id="dropdownManual"
+                    (click)="$event.stopPropagation()"
+                    ngbDropdownToggle>
+                     <img alt="icon" id="remove-hobby-icon" class="icon-dots" src="assets/images/commun/icon-dots.svg" />
+                 </button>
+                <div ngbDropdownMenu aria-labelledby="dropdownMenuButton">
+                    <button  *ngIf="!isAlreadyInAlbum(souvenir) && hasWritePermission()" id="add-memory"
+                        class="dropdown-item p-2" href="#" (click)="openMoveSouvenirModal($event, souvenir)">
+                        <img alt="icon" src="assets/images/souvenirs/icon-plus-grey.svg" height="20"/>
+                        <span class="ms-2 pt-2">Ajouter à un album</span>
+                    </button>
+                    <button *ngIf="isAlreadyInAlbum(souvenir) && hasWritePermission()"
+                            class="dropdown-item p-2" href="#" (click)="openMoveSouvenirModal($event, souvenir)" id="move-memory">
+                        <img alt="icon" src="assets/images/souvenirs/icon-arrow.svg" />
+                        <span class="ms-2 pt-2">Déplacer vers un album</span>
+                    </button>
+                    <button class="dropdown-item p-2" href="#" (click)="downloadSouvenir($event, souvenir)" id="download-memory">
+                        <img alt="icon" src="assets/images/souvenirs/icon-download.svg" />
+                        <span class="ms-2 pt-2">Télécharger</span>
+                    </button>
+                    <button *ngIf="hasDeletePermission()" 
+                            class="dropdown-item p-2" href="#" (click)="openDeleteSouvenirModal($event, souvenir)" id="delete-memory">
+                        <img alt="icon" src="assets/images/souvenirs/icon-delete.svg" />
+                        <span class="ms-2 pt-2">Supprimer</span>
+                    </button>
+                </div>
+        </div>
+</div>

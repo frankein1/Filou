@@ -1,0 +1,14 @@
+{
+  "backendTimeout": 20000,
+  "securityActive": false,
+  "oauth": {
+    "provider": "DOCA",
+    "flowType": "code",
+    "mode": "redirect",
+    "clientSecret": "",
+    "scope": "profile phone roles"
+  },
+  "urlSansAuthentification": [
+   
+  ]
+}

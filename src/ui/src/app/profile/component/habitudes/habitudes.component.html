@@ -1,0 +1,287 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <!-- Common header -->
+    <app-profile-header></app-profile-header>
+    <div class="d-flex justify-content-end pt-2 flex-wrap responsive-container">
+        <div class="align-self-end me-5 menu-container">
+            <ul class="nav nav-pills nav-secondary">
+                <li class="nav-item" *ngIf="hasPermission('ADULT_CHARACTER_VIEW')" id="caratereChildNavItem">
+                    <a (click)="scrollToSection('caractereChildSection')"
+                    [ngClass]="{ 'active': selectedSection === 'caractereChildSection',
+                        'portrait-active': isPortraitRoute && selectedSection === 'caractereChildSection' }"
+                    class="nav-link" id="caratereChildLink">
+                        {{'menuProfilEnfant.menu4.caratereChild' | translate}}
+                    </a>
+
+                </li>
+                <li class="nav-item" *ngIf="hasPermission('SLEEP_VIEW')" id="sleepNavItem">
+                    <a (click)="scrollToSection('sleepSection')"
+                        [ngClass]="{ 'active': selectedSection === 'sleepSection' }"
+                        class="nav-link">{{'menuProfilEnfant.menu3.sommeil' | translate}}</a>
+                </li>
+                <li class="nav-item" *ngIf="hasPermission('HYGIENE_VIEW')" id="hygieneNavItem">
+                    <a (click)="scrollToSection('hygieneSection')"
+                        [ngClass]="{ 'active': selectedSection === 'hygieneSection' }"
+                        class="nav-link">{{'menuProfilEnfant.menu3.hygiene' | translate}}</a>
+                </li>
+                <li class="nav-item" *ngIf="hasPermission('MEAL_VIEW')" id="mealNavItem">
+                    <a (click)="scrollToSection('mealSection')"
+                        [ngClass]="{ 'active': selectedSection === 'mealSection' }"
+                        class="nav-link">{{'menuProfilEnfant.menu3.meal' | translate}}</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Main content  Child Personality- -->
+<div  class="main-content container-fluid">
+    <div *ngIf="hasPermission('ADULT_CHARACTER_VIEW')" class="card commun-style-card" id="caractereChildSection">
+        <div class="d-flex flex-row" id="caratereChildHeader">
+            <div class="p-2" id="caratereChildIconContainer">
+                <img alt="Decorative image" class="responsive-img" id="caratereChildIcon"
+                    src="assets/images/portrait/iconeCarac.svg"/>
+            </div>
+            <div class="align-self-center flex-grow-1" id="caratereChildTitleContainer">
+                <div class="d-flex flex-column title-style-card" id="caratereChildTitleCard">
+                    <div class="p-2" id="caratereChildTitle">{{'menuProfilEnfant.menu4.caratereChild' | translate}}</div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('ADULT_CHARACTER_EDIT')" class="align-self-center pe-3 pt-2"
+                id="editCaratereChildButtonContainer">
+                <button (click)="openEditCaratereChildModal()" class="btn btn-secondary"
+                        id="editCaratereChildButton">
+                    <img alt="edit icon" id="editIconCaratereChild" class="me-1"
+                        src="assets/images/profilEnfant/iconModifier.svg"
+                        >
+                    {{'buttons.update' | translate}}
+                </button>
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="sleepLastEditcaratereChild" *ngIf="caratereChild" >
+                    <span class="pe-3">Dernière modification le {{ caratereChild?.lastEdit }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="container-fluid">
+                <div class="alert-box">
+                    <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
+                    <span class="alert-message">{{'menuProfilEnfant.menu4.msg2' | translate}}</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body" id="caratereChildCardBody">
+            <div class="container-fluid mb-3">
+                <div class="row">
+                    <div class="col-xl-6 col-md-12" id="peurs">
+                        <strong class="card-item-style"
+                                id="peursLabel">{{'menuProfilEnfant.menu4.labels.peurs' | translate}}</strong>
+                        <p class="card-value-style" id="peursValue">{{ caratereChild?.peurs || '-' }}</p>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12" id="situationsProblematique">
+                        <strong class="card-item-style"
+                                id="situationsProblematiqueLabel">{{'menuProfilEnfant.menu4.labels.situationsProblematique' | translate}}</strong>
+                        <p class="card-value-style"
+                        id="situationsProblematiqueValue">{{ caratereChild?.situationsProblematique || '-'}}</p>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="situationsApaisantes">
+                        <strong class="card-item-style"
+                                id="situationsApaisantesLabel">{{'menuProfilEnfant.menu4.labels.situationsApaisantes' | translate}}</strong>
+                        <p class="card-value-style"
+                        id="situationsApaisantesValue">{{ caratereChild?.situationsApaisantes || '-'}}</p>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12" id="comportementAvecLesAutres">
+                        <strong class="card-item-style"
+                                id="comportementAvecLesAutresLabel">{{'menuProfilEnfant.menu4.labels.comportementAvecLesAutres' | translate}}</strong>
+                        <p class="card-value-style"
+                        id="comportementAvecLesAutresValue">{{ caratereChild?.comportementAvecLesAutres || '-'}}</p>
+                    </div>
+                    <div class="col-xl-6 col-md-12" id="communicationAvecLesAutres">
+                        <strong class="card-item-style"
+                                id="communicationAvecLesAutresLabel">{{'menuProfilEnfant.menu4.labels.communicationAvecLesAutres' | translate}}</strong>
+                        <p class="card-value-style"
+                        id="communicationAvecLesAutresValue">{{ caratereChild?.communicationAvecLesAutres || '-'}}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- SLEEP-->
+    <div *ngIf="hasPermission('SLEEP_VIEW')" class="card commun-style-card" id="sleepSection">
+        <div class="d-flex flex-row">
+            <div class="p-2">
+                <img id="sleepImage" alt="Decorative image" class="responsive-img" src="assets/images/life-habits/sleep.svg" />
+            </div>
+            <div class="align-self-center flex-grow-1">
+                <div class="d-flex flex-column title-style-card">
+                    <div id="sleepTitle" lass="p-2">{{'menuProfilEnfant.menu3.sommeil' |translate}}</div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('SLEEP_EDIT')" class="align-self-center pe-3 pt-2">
+                <button id="editSleepButton"  class="btn btn-secondary" (click)="openEditSleepModal()">
+                    <img id="editIconSleep" alt="edit icon"  src="assets/images/profilEnfant/iconModifier.svg" class="me-1">
+                    {{'buttons.update' | translate}}
+                </button>
+
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="sleepLastEdit" *ngIf="habits?.sleep">
+                    <span class="pe-3">Denière modification le {{ habits?.sleep?.lastEdit }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="container-fluid mb-3">
+                <div class="row">
+                    <div id="morningRitual" class="col-xl-6 col-md-12">
+                        <strong id="morningRitualTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocSommeil.morningRitual'
+                            |translate}}</strong>
+                        <p id="morningRitualValue" class="card-value-style">{{ habits?.sleep?.morningRitual || '-' }}</p>
+                    </div>
+                    <div id="bedTimeRitual" class="col-xl-6 col-md-12">
+                        <strong id="bedTimeRitualTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocSommeil.bedTimeRitual'
+                            |translate}}</strong>
+                        <p id="bedTimeRitualValue" class="card-value-style"> {{ habits?.sleep?.bedTimeRitual || '-' }} </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--HYGIENE-->
+    <div *ngIf="hasPermission('HYGIENE_VIEW')" class="card commun-style-card" id="hygieneSection">
+        <div class="d-flex flex-row">
+            <div class="p-2">
+                <img id="hygieneImage" alt="Decorative image" class="responsive-img" src="assets/images/life-habits/hygiene.svg" />
+            </div>
+            <div class="align-self-center flex-grow-1">
+                <div class="d-flex flex-column title-style-card">
+                    <div id="hygieneTitle" class="p-2">{{'menuProfilEnfant.menu3.hygiene' |translate}}</div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('HYGIENE_EDIT')" class="align-self-center pe-3 pt-2">
+                <button id="editHygieneButton" class="btn btn-secondary" (click)="openEditHygieneModal()">
+                    <img id="editIconHygiene" alt="edit icon" src="assets/images/profilEnfant/iconModifier.svg" class="me-1">
+                    {{'buttons.update' | translate}}
+                </button>
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="hygieneLastEdit" *ngIf="habits?.hygiene">
+                    <span class="pe-3">Denière modification le {{ habits?.hygiene?.lastEdit }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="container-fluid mb-3">
+                <div class="row">
+                    <div class="col-xl-6 col-md-12">
+                        <strong id="enuresisTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocHygiene.enuresis'
+                            |translate}}</strong>
+                        <p id="enuresisValue" class="card-value-style">{{ habits?.hygiene?.enuresis || '-' }}</p>
+                    </div>
+                    <div class="col-xl-6 col-md-12">
+                        <strong id="encopresisTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocHygiene.encopresis'
+                            |translate}}</strong>
+                        <p id="encopresisValue" class="card-value-style"> {{ habits?.hygiene?.encopresis || '-' }} </p>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12">
+                        <strong id="bodyCareTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocHygiene.bodyCare' |
+                            translate}}</strong>
+                        <p id="bodyCareValue" class="card-value-style"> {{ habits?.hygiene?.bodyCare || '-' }} </p>
+                    </div>
+                    <div class="col-xl-6 col-md-12">
+                        <strong id="otherHygieneTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocHygiene.other' | translate}}</strong>
+                        <p id="otherHygieneValue" class="card-value-style"> {{ habits?.hygiene?.other || '-' }} </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!--MEAL-->
+    <div *ngIf="hasPermission('MEAL_VIEW')" class="card commun-style-card" id="mealSection">
+        <div class="d-flex flex-row">
+            <div class="p-2">
+                <img id="mealImage" alt="Decorative image" class="responsive-img" src="assets/images/life-habits/meal.svg" />
+            </div>
+            <div class="align-self-cente flex-grow-1">
+                <div class="d-flex flex-column title-style-card">
+                    <div id="mealTitle" class="p-2">{{'menuProfilEnfant.menu3.meal' | translate}}</div>
+                </div>
+            </div>
+            <div *ngIf="hasPermission('MEAL_EDIT')" class="align-self-center pe-3 pt-2">
+                <button id="editMealButton" class="btn btn-secondary" (click)="openEditMealModal()">
+                    <img id="editMealIcon" alt="edit icon"  src="assets/images/profilEnfant/iconModifier.svg">
+                    {{'buttons.update' | translate}}
+                </button>
+            </div>
+        </div>
+        <div class="d-flex row">
+            <div class="align-self-center pe-3 pt-2 text-end">
+                <div id="mealLastEdit" *ngIf="habits?.meal">
+                    <span class="pe-3">Denière modification le {{ habits?.meal?.lastEdit }}</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="container-fluid mb-3">
+                <div class="row">
+                    <div class="col-xl-6 col-md-12">
+                        <strong id="dietTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocMeal.diet' |translate}}</strong>
+                        <p id="dietValue" class="card-value-style"> {{ habits?.meal?.diet || selectedDiet }} </p>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12">
+                        <strong id="breakfastTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocMeal.breakfast' | translate}}</strong>
+                        <p id="breakfastValue" class="card-value-style"> {{ habits?.meal?.breakfast || '-' }} </p>
+                    </div>
+                    <div class="col-xl-6 col-md-12">
+                        <strong id="lunchTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocMeal.lunch' | translate}}</strong>
+                        <p id="lunchValue" class="card-value-style"> {{ habits?.meal?.lunch || '-' }} </p>
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-xl-6 col-md-12">
+                        <strong id="snackTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocMeal.snack' | translate}}</strong>
+                        <p id="snackValue" class="card-value-style"> {{ habits?.meal?.snack || '-' }} </p>
+                    </div>
+                    <div class="col-xl-6 col-md-12">
+                        <strong id="dinnerTitle" class="card-item-style">{{'menuProfilEnfant.menu3.blocMeal.dinner' | translate}}</strong>
+                        <p id="dinnerValue" class="card-value-style"> {{ habits?.meal?.dinner || '-' }} </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button (click)="scrollToTop()" class="back-to-top" id="backToTopBtn">
+        Haut de la page
+        <svg fill="none" height="25" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2L5 10H9V22H15V10H19L12 2Z" fill="currentColor" />
+        </svg>
+    </button>
+</div>

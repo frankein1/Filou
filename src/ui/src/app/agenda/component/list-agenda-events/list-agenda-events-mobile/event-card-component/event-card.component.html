@@ -1,0 +1,82 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div id="event-container" class="event-container">
+    <div class="agenda-events-dekstop-item">
+        <div class="w-100 left-container">
+            <div class="event-desktop-header">
+                <h2 id="event-title" class="body-large-bold info-spacing">{{ event.title }}</h2>
+                <span id="event-category" class="badge info info-spacing" [ngClass]="getBadgeEvent(event)">
+                    {{ getAgendaCategory(event) }}
+                </span>
+            </div>
+
+            <div class="event-information info-spacing">
+                <span class="bi-clock"></span>
+                <p id="event-date">{{ getDateLabel(event) }}</p>
+            </div>
+
+            <div *ngIf="event?.extendedProps?.location" class="event-information info-spacing">
+                <span class="bi-geo-alt"></span>
+                <p id="event-location">{{ event?.extendedProps?.location }}</p>
+            </div>
+
+            <!-- SECTION ÉTENDUE -->
+            <div *ngIf="isExpanded" class="event-extra info-spacing">
+                <a *ngIf="event?.url"
+                   [href]="event.url"
+                   target="_blank" class="event-doc"
+                   id="event-url"
+                >
+                    {{ event.url }}
+                </a>
+                <p *ngIf="event?.extendedProps?.description" class="event-notes" id="event-description">
+                    {{ event.extendedProps.description }}
+                </p>
+                <div *ngIf="!isDeleteConfirmation" class="d-flex flex-row">
+                    <button *ngIf="userHasPermission('AGENDA_EDIT')" id="delete-btn" type="button" class="btn btn-tertiary ms-3 gap-1" (click)="toogleDeleteConfirmation()">
+                        <span class="bi-trash-fill"></span>
+                        <span>Supprimer</span>
+                    </button>
+                </div>
+                <div *ngIf="isDeleteConfirmation" class="d-flex flex-row align-items-center justify-content-between w-100">
+                    <span class="text-danger">Supprimer l'événement ?</span>
+                    <div class="d-flex flex-row">
+                        <button id="cancel-event-btn" type="button" class="btn btn-secondary" (click)="toogleDeleteConfirmation()">
+                            Annuler
+                        </button>
+                        <button id="delete-event-btn" type="button" class="btn btn-primary ms-2" (click)="deleteEvent()">
+                            Supprimer
+                        </button>
+                    </div>
+                </div>
+                <div id="attendees" *ngIf="event?.extendedProps?.attendees.length > 0">
+                    <p id="attendees-title"><strong>Participants:</strong></p>
+                    <ul id="attendees-list">
+                        <li id="attendee-{{i}}" *ngFor="let participant of event?.extendedProps?.attendees; let i = index">{{ participant.name }}</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="!isDekstopView" class="right-container">
+            <button class="btn btn-tertiary">
+                <img src="assets/images/calendar/arrow_right.svg">
+            </button>
+        </div>
+
+        <div *ngIf="isDekstopView" class="right-container info-spacing">
+            <img [src]="isExpanded
+            ? 'assets/images/calendar/chevron_up.svg'
+            : 'assets/images/calendar/chevron_down.svg'"
+                    alt="arrow"
+                    class="arrow"
+                    [ngClass]="isExpanded ? 'rotate' : ''"
+                    (click)="toggleExpand()"
+            />
+        </div>
+    </div>
+</div>

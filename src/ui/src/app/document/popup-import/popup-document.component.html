@@ -1,0 +1,72 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<app-spinner />
+<form>
+<div class="modal-header border-0">
+    <span class="title-nunito-strong mb-3">
+        <img class="card-icon me-2" alt="title-icon" src="assets/images/document/{{replaceDocument ? 'icon-replace' : 'icon-upload-title'}}.svg"/>
+        {{getPopupTitle()}}
+    </span>
+</div>
+
+<div class="modal-body">
+        <app-alert></app-alert>
+        
+        <app-info-message *ngIf="replaceDocument">
+            <div position="center">
+                Le nouveau document importé remplacera celui en vigueur.
+                N'oubliez pas d'actualiser le nom si besoin.
+            </div>
+        </app-info-message>
+        <div *ngIf="isAllFilesUploaded" class="alert alert-success">
+            <i class="bi bi-check-circle me-2"></i>
+            <span>Tous les documents ont été importés.</span>
+        </div>
+
+        <app-multiple-files-upload
+            [disabled]="uploadOngoing"
+            (onError)="onFileError($event)"
+            (onFilesChange)="onFilesUploaded($event)"
+            [allowedExtensions]="allowedExtensions">
+        </app-multiple-files-upload>
+
+        <div *ngIf="files.length >= 1 && !expectedDocument">
+            <div class="row">
+                <div class="col-auto">
+                    <span class="fw-bold">Nom du document . </span>
+                    <span class="fst-italic fs-6">obligatoire</span>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col">
+                    <input id="documentName" type="text" class="form-control  form-control-sm w-50 w-100-sm" 
+                        [disabled]="uploadOngoing"  #name="ngModel" required   minlength="3"
+                        [(ngModel)]="documentName" name="documentName"/>
+                </div>
+                <div class="col" *ngIf="formSubmited && name.invalid" class="alert alert-warning mt-2 px-2">
+                    <div *ngIf="name.errors?.['required'] || name.errors?.['minlength']">
+                        Le nom est requis avec au moins 3 caractères.
+                    </div>
+                  </div>
+            </div>
+        </div>
+</div>
+
+<div class="modal-footer border-0 d-flex flex-column flex-md-row">
+    <button class="btn btn-tertiary me-2 w-100-sm" (click)="close()" [disabled]="uploadOngoing">
+        <span *ngIf="!isAllFilesUploaded">Annuler</span>
+        <span *ngIf="isAllFilesUploaded">Fermer</span>
+    </button>
+    <button *ngIf="!uploadOngoing" class="btn btn-primary w-100-sm" (click)="uploadFiles()" 
+            [disabled]="filesToUploadSize === 0">Importer</button>
+    <button *ngIf="uploadOngoing" class="btn btn-primary" type="button" disabled>
+        <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+        Chargement...
+    </button>
+</div>
+</form>

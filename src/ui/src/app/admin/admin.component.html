@@ -1,0 +1,19 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<app-header-title [title]="dropdownTitle"></app-header-title>
+
+<div class="my-3 ps-0 pe-5">
+    <div class="d-inline-block align-items-center nav-tabs-container">
+        <button *ngFor="let entry of dropdownList" class="btn btn-nav-tabs" [routerLink]="entry.route"
+            routerLinkActive="btn-nav-tabs-selected" id="{{entry.id}}">
+            <span>{{entry.label}}</span>
+        </button>
+    </div>
+</div>
+<router-outlet></router-outlet>
+

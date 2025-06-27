@@ -1,0 +1,47 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+    <div class="modal-left">
+        <img alt="icon" id="modalIcon" class="modal-icon" src="assets/images/profilEnfant/icon-head.svg" />
+        <div class="titre-model" id="modalIcon">{{ 'menuProfilEnfant.popupCreateUser.title' | translate }} {{ childName }}</div>
+    </div>
+    <button (click)="cancel()" class="modal-close" id="modalClose">&times;</button>
+</div>
+
+<div class="modal-body" id="modalBody">
+    <form [formGroup]="userForm">
+        <div class="row">
+            <div class="form-group">
+                <label for="email">{{ 'menuProfilEnfant.popupCreateUser.email' | translate }}</label>
+                <input id="email" formControlName="email" placeholder="nicolas.dupont@domaine.fr" class="form-control"
+                    type="email" maxlength="255"
+                    [class.is-invalid]="userForm.get('email')?.invalid && userForm.get('email')?.touched"
+                    (input)="clearErrorMessage()" />
+                <div class="invalid-feedback" *ngIf="userForm.get('email')?.invalid && userForm.get('email')?.touched">
+                    <small *ngIf="userForm.get('email')?.hasError('email')">
+                        {{ 'errors.email.invalid' | translate }}
+                    </small>
+                    <small *ngIf="userForm.get('email')?.hasError('maxlength')">
+                        {{ 'errors.name.maxLength' | translate }}
+                    </small>
+                </div>
+            </div>
+            <div *ngIf="isError">
+                <small class="errorMessage">
+                    {{errorMessage}}
+                </small>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer" id="modalFooter">
+    <button (click)="cancel()" class="btn btn-tertiary" type="button" id="btnCancel">{{'buttons.cancel' | translate}}</button>
+    <button (click)="saveChanges()" class="btn btn-primary" [disabled]="!isEmailValid || isSaveButtonDisabled"
+        type="button" id="btnSave">{{'buttons.save' | translate}}</button>
+</div>

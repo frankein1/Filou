@@ -1,0 +1,70 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.image-container {
+  background-color: $color-background;
+  border-radius: 1rem;
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  z-index: 1;
+  position: relative;
+}
+
+.buttons-container{
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 1px solid $color-neutral-strong;
+  margin-left: 1rem;
+  margin-top: 1rem;
+  padding: 0.2rem 0.5rem 0.2rem 0.5rem;
+  border-radius: 0.8rem;
+  background-color: white;
+}
+
+.image-container .image {
+  width: auto;
+  max-width: 80vw;
+  max-height: 75vh;
+  object-fit: contain;
+  margin: 2rem;
+  border-radius: 1rem;
+}
+
+.description {
+  background-color: white;
+  padding: 1rem;
+  border-top-right-radius: 1rem;
+  border-bottom-right-radius: 1rem;
+  display: flex;
+  flex: 1 1 ;
+  flex-direction: column;
+  min-width: 20rem;
+  overflow: visible;
+}
+
+
+@media screen and (max-width: 760px) {
+  .buttons-container{
+    position: relative !important;
+  }
+
+  .image {
+    margin: 1rem 1rem !important; 
+    width: 100%;
+    max-width: 90vw !important; 
+  }
+
+  .description {
+    border-bottom-left-radius: 1rem;
+  }
+}
+
+

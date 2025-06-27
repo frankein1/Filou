@@ -1,0 +1,875 @@
+{
+  "buttons": {
+    "update": "Modifier",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "add": "Ajouter",
+    "delete": "Supprimer",
+    "addEnca": "Ajouter un encadrant",
+    "addAssist": "Ajouter un assistant familial",
+    "haut": "Haut de la page",
+    "logout": "Déconnexion"
+  },
+  "leftMenu": {
+    "title": "Plateforme Le Fil",
+    "acceuil": "Accueil",
+    "profilenfant": "Profil enfant",
+    "enfants": "Enfants",
+    "souvenirs": "Souvenirs",
+    "documents": "Documents",
+    "agenda": "Agenda",
+    "permissions": "Droits",
+    "repertoire": "Répertoire",
+    "autonomie": "Autonomie",
+    "notification": "Notifications",
+    "parametres": "Paramètres",
+    "foyer": "Foyer",
+    "strcuture": "Ma structure",
+    "service": "Mon service",
+    "deconnexion": "Déconnexion",
+    "back": "Quitter l'espace enfant"
+  },
+  "popupStructure": {
+    "titre": "Type d'organisation",
+    "text1": "Sélectionnez le type de votre organisation pour terminer la configuration de votre espace :",
+    "encadrents": "Encadrants",
+    "assistFamil": "Assistants familliaux",
+    "enfants": "Enfants"
+  },
+  "popupEducateur": {
+    "titre": "Ajouter un éducateur",
+    "titreAssis": "Ajouter un assistant familial",
+    "titreEdit": "Modifier un éducateur",
+    "titreEditAssis": "Modifier un assistant familial",
+    "msgInfo": "Lorsque vous ajoutez un éducateur, son compte sera créé et il devra l'activer via un lien reçu par e-mail.",
+    "msgInfoAssist": "Lorsque vous ajoutez un assistant familial, son compte sera créé et il devra l'activer via un lien reçu par e-mail.",
+    "informationsPersonnelles": "Informations personnelles",
+    "prenom": "Prénom",
+    "nom": "Nom",
+    "email": "Adresse e-mail",
+    "droitsGestion": "Droits de gestion",
+    "required": "obligatoire",
+    "facultatif": "facultatif",
+    "groupeVie": "Groupe de vie",
+    "service": "Service",
+    "city": "Ville",
+    "enfantsLies": "Enfant(s) lié(s)",
+    "aucunEnfantLie": "Aucun enfant n'est encore lié à cet éducateur.\nVous pourrez gérer ses liens plus tard, si vous le souhaitez."
+  },
+  "autonomie": {
+    "autoevaluation-title": "Mes Auto-évaluation",
+    "listingpage": {
+      "header-title": "Autonomie"
+    },
+    "answerpage": {
+      "header-title": "Questionnaire d'auto-évaluation"
+    }
+  },
+  "menuProfilEnfant": {
+    "menu1": {
+      "ficheIdentité": "Fiche d'identité",
+      "famille": "Famille",
+      "personnalite": "Portrait",
+      "habitudes": "Habitudes de vie",
+      "parcours": "Parcours de vie",
+      "bloc1": {
+        "dateNaissance": "Date de naissance",
+        "lieuNaissance": "Lieu de naissance",
+        "telephone": "Téléphone",
+        "email": "Adresse e-mail",
+        "NDSS": "Numéro de sécurité sociale",
+        "parents": "Parents"
+      },
+      "blocParents": {
+        "telephone": "Téléphone",
+        "principal": "Principal",
+        "mobile": "Mobile",
+        "travail": "Travail",
+        "email": "Adresse e-mail",
+        "dateNaissance": "Date de naissance",
+        "adresseDeResidence": "Adresse de résidence",
+        "exerciceDeAutorite": "Exercice de l'autorité parentale",
+        "droitDeVisite": "Droit de visite/sortie/hébergement",
+        "visite": "Visite",
+        "sortie": "Sortie",
+        "hebergement": "Hébergement"
+      },
+      "blocSante": {
+        "titre": "Profil médical",
+        "mdphNotification": "Notification MDPH",
+        "allergies": "Allergies et traitements",
+        "operations": "Opérations",
+        "appareillage": "Appareillage",
+        "medecinTrai": "Médecin traitant",
+        "telephone": "Téléphone",
+        "suiviMedi": "Suivis médicaux",
+        "suivi": "Suivi",
+        "noPrimaryDoctor": "Pas de médecin traitant renseigné.",
+        "noMedicalFollowUps": "Pas de suivi médical renseigné.",
+        "generaliste": "Généraliste"
+      },
+      "blocScolaire": {
+        "titre": "Etablissement",
+        "etablissement": "Nom",
+        "address": "Adresse",
+        "phone": "Téléphone",
+        "linkPronote": "Lien Pronote",
+        "option": "Options",
+        "course": "Classe",
+        "prescola": "Périscolaire",
+        "cafeteriaDays": "Cantine",
+        "membreEtab": "Membres",
+        "attendanceDays": "Etude/Garderie",
+        "mobile": "Téléphone mobile",
+        "fixe": "Téléphone fixe",
+        "email": "Adresse e-mail",
+        "noEducationMember": "Pas de membre de l'établissement renseigné."
+      },
+      "blocLoisirs": {
+        "hobby": "Activité pratiquée",
+        "frequency": "Fréquence et horaires",
+        "telephone": "Téléphone",
+        "noManager": "Pas de responsable renseigné.",
+        "email": "Adresse e-mail"
+      }
+    },
+    "menu2": {
+      "informtionIdentite": "Informations d'identité",
+      "sante": "Santé",
+      "scolarite": "Scolarité",
+      "loisirs": "Loisirs"
+    },
+    "menu3": {
+      "family": "Parents",
+      "fratice": "Fratrie",
+      "autre": "Autres membres de la famille / Personnes ressources",
+      "dateNaissance": "Date de naissance",
+      "priseEnCharge": "Prise en charge",
+      "visiteFratrie": "Visite fratrie",
+      "relation": {
+        "soeur": "Sœur",
+        "frere": "Frère",
+        "tante": "Tante",
+        "oncle": "Oncle",
+        "tdc (tier de confiance)": "TDC (Tier de confiance)",
+        "grand-parent": "GRAND-PARENT",
+        "tuteur": "TUTEUR",
+        "autres": "AUTRES"
+      },
+      "sommeil": "Sommeil",
+      "hygiene": "Hygiène",
+      "meal": "Repas",
+      "blocSommeil": {
+        "morningRitual": "Rituel d'éveil",
+        "bedTimeRitual": "Rituel du coucher"
+      },
+      "blocHygiene": {
+        "enuresis": "Énurésie",
+        "encopresis": "Encoprésie",
+        "bodyCare": "Autonomie dans sa toilette",
+        "other": "Autres précisions"
+      },
+      "blocMeal": {
+        "diet": "Régime alimentaire spécifique",
+        "breakfast": "Petit-déjeuner",
+        "lunch": "Déjeuner",
+        "snack": "Goûter",
+        "dinner": "Dîner"
+      }
+    },
+    "popupFamily": {
+      "required": "obligatoire",
+      "labels": {
+        "firstName": "Prénom",
+        "lastName": "Nom de famille",
+        "relationShip": "Lien avec l'enfant",
+        "email": "Adresse e-mail",
+        "phone": "Téléphone",
+        "address": "Adresse",
+        "addressAdditionalDetails": "Complément adresse",
+        "addressAdditionalDetails2": "Complément adresse ligne 2",
+        "city": "Ville",
+        "postalCode": "Code postal",
+        "additionalRecipientDetails": "Complément destinataire",
+        "birthDate": "Date de naissance",
+        "relationDescription": "Description"
+      },
+      "placeholders": {
+        "firstName": "Prénom",
+        "lastName": "Nom de famille",
+        "relationShip": "Ex : PARENT",
+        "email": "Ex : nael.poti@domaine.fr",
+        "phone": "Ex : 01 23 45 67 89",
+        "address": "Ex : carr george pompidou",
+        "addressAdditionalDetails": "Ex : Complément adresse",
+        "addressAdditionalDetails2": "Ex : Complément adresse ligne 2",
+        "city": "Ex : Nice",
+        "postalCode": "Ex : 06000",
+        "additionalRecipientDetails": "Ex : Complément destinataire",
+        "birthDate": "Ex : 01/04/1985",
+        "relationDescription": "Ex : c'est nom Frère"
+      },
+      "errors": {
+        "firstName": "Prénom est obligatoire.",
+        "lastName": "Nom de famille est obligatoire.",
+        "relationShip": "Lien avec l'enfant est obligatoire.",
+        "required": "Activité pratiquée est obligatoire.",
+        "firstNameMaxLength": "Prénom ne doit pas dépasser 50 caractères.",
+        "lastNameMaxLength": "Nom de famille ne doit pas dépasser 64 caractères.",
+        "managerNameMaxLength": "Le nom ne doit pas dépasser 100 caractères",
+        "invalidPhone": "Numéro de téléphone invalide",
+        "invalidEmail": "Adresse email invalide"
+      },
+      "optionsClass": {
+        "GRAND-PARENT": "GRAND-PARENT",
+        "TUTEUR": "TUTEUR",
+        "TANTE": "TANTE",
+        "ONCLE": "ONCLE",
+        "TDC (Tier de confiance)": "TDC (Tier de confiance)",
+        "AUTRES": "AUTRES"
+      }
+    },
+    "popupSleep": {
+      "titre": "Sommeil",
+      "labels": {
+        "morningRitual": "Rituel d'éveil",
+        "bedTimeRitual": "Rituel du coucher"
+      },
+      "placeholders": {
+        "morningRitual": "Ex : Lever à 7h30 en semaine",
+        "bedTimeRitual": "Ex : Coucher à 22h en semaine, à 00h le week-end. - Temps calme de 30 min avant de dormir."
+      },
+      "errors": {
+        "maxLength": "Activité pratiquée ne peut pas dépasser 100 caractères."
+      }
+    },
+    "popupHygiene": {
+      "titre": "Hygiène",
+      "labels": {
+        "enuresis": "Énurésie",
+        "encopresis": "Encoprésie",
+        "bodyCare": "Autonomie dans sa toilette",
+        "other": "Autres précisions"
+      },
+      "placeholders": {
+        "enuresis": "Ex. : Diurne et nocturne",
+        "encopresis": "Ex. : Incontinence fécale",
+        "bodyCare": "Ex. : Non ou Oui - Besoin d'aide pour se laver les cheveux",
+        "other": "Ex : Autres problèmes d'hygiène"
+      },
+      "errors": {
+        "maxLength": "Activité pratiquée ne peut pas dépasser 100 caractères."
+      }
+    },
+    "popupMeal": {
+      "titre": "Repas",
+      "labels": {
+        "diet": "Régime alimentaire spécifique",
+        "breakfast": "Petit-déjeuner",
+        "lunch": "Déjeuner",
+        "snack": "Goûter",
+        "dinner": "Dîner"
+      },
+      "placeholders": {
+        "diet": "Ex. : Pas de régime alimentaire particulier",
+        "breakfast": "Ex. : Elle prend rarement un petit-déjeuner avant d'aller en cours",
+        "lunch": "Ex. : En dehors des jours à la cantine, elle mange avec ses amis",
+        "snack": "Ex. : Aucune habitude particulière.",
+        "dinner": "Ex. : Repas pris le soir vers 20h avec la famille d'accueil"
+      },
+      "errors": {
+        "maxLength": "Activité pratiquée ne peut pas dépasser 100 caractères."
+      }
+    },
+    "popupKeyDate": {
+      "title": "Nouvelle date clé",
+      "chooseKeyDateType": "Choisissez le type de date clé",
+      "dateKeyType": {
+        "event": "Evènement",
+        "demarche": "Démarche"
+      },
+      "intitule": {
+        "titre": "Intitulé",
+        "placeholder": "Saisissez l'intitulé",
+        "errors": {
+          "required": "L'intitulé est obligatoire.",
+          "maxLength": "L'intitulé ne doit pas dépasser 100 caractères."
+        }
+      },
+      "category": {
+        "title": "Catégorie",
+        "errors": {
+          "required": "La catégorie est obligatoire."
+        }
+      },
+      "limitDate": {
+        "title": "Date limite",
+        "placeholder": "Sélectionnez la date",
+        "errors": {
+          "required": "La date est obligatoire."
+        }
+      },
+      "url": {
+        "title": "Lien URL",
+        "placeholder": "Copier/coller le lien URL",
+        "errors": {
+          "invalidUrl": "L'URL n'est pas valide.",
+          "maxLength": "L'URL ne doit pas dépasser 255 caractères."
+        }
+      },
+      "place": {
+        "title": "Lieu",
+        "placeholder": "Saisissez le lieu de l'évènement",
+        "errors": {
+          "maxLength": "Le lieu ne doit pas dépasser 100 caractères."
+        }
+      },
+      "demarche": {
+        "label": "Cette démarche est obligatoire",
+        "yes": "Oui",
+        "no": "Non"
+      },
+      "commentary": {
+        "title": "Commentaire",
+        "placeholder": "Ajoutez des précisions",
+        "errors": {
+          "maxLength": "Le commentaire ne doit pas dépasser 255 caractères."
+        }
+      },
+      "save": {
+        "errors": {
+          "not_all_submit": "Enregistrement indisponible - Veuillez remplir tous les champs"
+        }
+      }
+    },
+    "menu4": {
+      "mycaratere": "Son portrait",
+      "caratereChild": "Besoins de l'enfant",
+      "msg1": "Cette section est complétée par l'enfant. Vous ne pouvez pas la modifier.",
+      "msg2": "Cette section est à compléter par vous. Elle ne sera pas visible par l'enfant.",
+      "other_labels": {
+        "mycaratere": "Son portrait",
+        "centerOfInterest": "Ses centres d'intérêts",
+        "mesTraitsDeCaractere": "Comment il se décrit",
+        "traitsDeCaractere": "Traits de caractère",
+        "relationAvecLesAutres": "Comment il est avec les autres",
+        "maCommunicationAvecLesAutres": "Comment il communique avec les autres",
+        "couleurPreferee": "Sa couleur préférée",
+        "animalPrefere": "Son animal préféré",
+        "ceQuilAdoreManger": "Ce qu'il adore manger",
+        "ceQuilNaimePasManger": "Ce qu'il n'aime pas manger",
+        "musiquesOuArtistesPreferes": "Ses musiques ou artistes préférés",
+        "seriesOuFilmsPreferes": "Ses séries ou films préférés",
+        "livresOuBandesDessineesPreferes": "Ses livres ou bandes dessinées préférés",
+        "passeTemps": "Ses passe-temps",
+        "popupEditCenterOfInterest": {
+          "title": "Ses centres d'intérêts",
+          "maCouleurPrefere": "Sa couleur préférée",
+          "monAnimalPrefere": "Son animal préféré",
+          "ceQueAdoreManger": "Ce qu'il adore manger",
+          "ceQueNaimePasManger": "Ce qu'il n'aime pas manger",
+          "musiquesOuArtistesPreferes": "Ses musiques ou artistes préférés",
+          "seriesOuFilmsPreferes": "Ses séries ou films préférés",
+          "livresOuBandesDessineesPreferes": "Ses livres ou bandes dessinées préférés",
+          "passeTemps": "Ses passe-temps"
+        }
+      },
+      "young_labels": {
+        "mycaratere": "Mon portrait",
+        "centerOfInterest": "Mes centres d'intérêts",
+        "mesTraitsDeCaractere": "Comment je me décris",
+        "traitsDeCaractere": "Traits de caractère",
+        "relationAvecLesAutres": "Comment je suis avec les autres",
+        "maCommunicationAvecLesAutres": "Comment je communique avec les autres",
+        "couleurPreferee": "Ma couleur préférée",
+        "animalPrefere": "Mon animal préféré",
+        "ceQuilAdoreManger": "Ce que j'adore manger",
+        "ceQuilNaimePasManger": "Ce que je n'aime pas manger",
+        "musiquesOuArtistesPreferes": "Mes musiques ou artistes préférés",
+        "seriesOuFilmsPreferes": "Mes séries ou films préférés",
+        "livresOuBandesDessineesPreferes": "Mes livres ou bandes dessinées préférés",
+        "passeTemps": "Mes passe-temps",
+        "popupEditCenterOfInterest": {
+          "title": "Mes centres d'intérêts",
+          "maCouleurPrefere": "Ma couleur préférée",
+          "monAnimalPrefere": "Mon animal préféré",
+          "ceQueAdoreManger": "Ce que  j'adore manger",
+          "ceQueNaimePasManger": "Ce que je n'aime pas manger",
+          "musiquesOuArtistesPreferes": "Mes musiques ou artistes préférés",
+          "seriesOuFilmsPreferes": "Mes séries ou films préférés",
+          "livresOuBandesDessineesPreferes": "Mes livres ou bandes dessinées préférés",
+          "passeTemps": "Mes passe-temps"
+        }
+      },
+      "labels": {
+        "peurs": "Peur(s)",
+        "situationsProblematique": "Situations problématiques",
+        "situationsApaisantes": "Situations apaisantes",
+        "comportementAvecLesAutres": "Comportement avec les autres",
+        "communicationAvecLesAutres": "Communication avec les autres"
+      },
+      "popupEditCenterOfInterest": {
+        "couleurEtAnimal": "Couleur et Animal",
+        "alimentation": "Alimentation",
+        "divertissement": "Divertissement",
+        "subtitle1": "Appuyez sur Entrée pour ajouter un plat",
+        "subtitle2": "Appuyez sur Entrée pour ajouter de la musique",
+        "subtitle3": "Appuyez sur Entrée pour ajouter une série",
+        "subtitle4": "Appuyez sur Entrée pour ajouter un livre",
+        "subtitle5": "Appuyez sur Entrée pour ajouter un passe-temps"
+      },
+      "popupEditMyCaractere": {
+        "mesTraitsDeCaractere": "Mes traits de caractère",
+        "maCommunicationAvecLesAutres": "Ma communication avec les autres",
+        "relationAvecLesAutres": "Comment je suis avec les autres"
+      },
+      "popupEditCaractereOfChild": {
+        "traitsDeCaractere": "Traits de caractère",
+        "peurs": "Peur(s)",
+        "situationsProblematique": "Situations problématiques",
+        "situationsApaisantes": "Situations apaisantes",
+        "comportementAvecLesAutres": "Comportement avec les autres",
+        "communicationAvecLesAutres": "Communication avec les autres"
+      }
+    },
+    "popupScolarite": {
+      "titre": "Scolarité",
+      "etablissment": "Établissement",
+      "presolaire": "Périscolaire",
+      "membreetab": "Membres de l'établissement",
+      "adresse": "Adresse",
+      "telephone": "Téléphone",
+      "lien": "Lien PRONOTE",
+      "class": "Classe",
+      "options": "Options",
+      "cantine": "Cantine",
+      "etude": "Étude/Garderie",
+      "selectPlaceholderOption": "Selectionnez la classe",
+      "invalidPhone": "Numéro de téléphone invalide",
+      "invalidText255": "Le texte ne peut pas dépasser 255 caractères.",
+      "invalidText50": "Le texte ne peut pas dépasser 50 caractères.",
+      "invalidTextRequired": "Ce champ est requis.",
+      "requiredField": "Ce champ est requis.",
+      "optionsClass": {
+        "PS": "PS (Petite Section)",
+        "MS": "MS (Moyenne Section)",
+        "GS": "GS (Grande Section)",
+        "CP": "CP (Cours Préparatoire)",
+        "CE1": "CE1 (Cours Élémentaire 1)",
+        "CE2": "CE2 (Cours Élémentaire 2)",
+        "CM1": "CM1 (Cours Moyen 1)",
+        "CM2": "CM2 (Cours Moyen 2)",
+        "6e": "6e (Sixième)",
+        "5e": "5e (Cinquième)",
+        "4e": "4e (Quatrième)",
+        "3e": "3e (Troisième)",
+        "2nde": "2nde (Seconde)",
+        "1ère": "1ère (Première)",
+        "Terminale": "Terminale",
+        "SEGPA": "SEGPA (Section d'Enseignement Général et Professionnel Adapté)",
+        "ULIS": "ULIS (Unité Localisée pour l'Inclusion Scolaire)",
+        "Autres": "Autres"
+      },
+      "memberForm": {
+        "labels": {
+          "name": "Prénom et nom",
+          "fonction": "Fonction",
+          "email": "Adresse e-mail",
+          "phone": "Téléphone fixe",
+          "mobile": "Téléphone mobile",
+          "deleteButton": "Supprimer"
+        },
+        "placeholders": {
+          "name": "Ex : Marianne JAMESON-VIDALENCHE",
+          "email": "Ex : nicolas.dupont@domaine.fr",
+          "phone": "Ex : 01 23 45 67 89",
+          "mobile": "Ex : 06 78 54 43 22"
+        },
+        "optionsFonction": {
+          "selectPlaceholder": "Selectionnez la fonction",
+          "Chef": "Chef d'établissement",
+          "Adjoints": "Adjoints",
+          "CPE": "CPE",
+          "Enseignants": "Enseignants",
+          "Administratif": "Personnel administratif",
+          "Techniciens": "Agents de service et techniciens",
+          "Sante": "Personnel de santé",
+          "Autres": "Autres"
+        },
+        "required": "obligatoire"
+      },
+      "subtitle": "Appuyez sur Entrée pour ajouter des options"
+    },
+    "popupHealthy": {
+      "titre": "Santé",
+      "subtitle1": "Appuyez sur Entrée pour ajouter des allergies et traitements",
+      "subtitle2": "Appuyez sur Entrée pour ajouter des Opérations",
+      "subtitle3": "Appuyez sur Entrée pour ajouter des appareillages",
+      "profil": "Profil médical",
+      "medecinTrait": "Médecin traitant",
+      "mdphNotification": "Notification MDPH",
+      "referent": "Prénom et nom du référent",
+      "allergy": "Allergies et traitements",
+      "operation": "Opérations",
+      "appareil": "Appareillages",
+      "suiviMedic": "Suivis médicaux",
+      "invalidText100": "Le texte ne peut pas dépasser 100 caractères.",
+      "invalidPhone": "Numéro de téléphone invalide",
+      "invalidTextRequired": "Ce champ est requis.",
+      "selectPlaceholderSpecialite": "Sélectionnez la spécialité",
+      "labels": {
+        "name": "Prénom et nom",
+        "specialite": "Spécialité",
+        "phone": "Téléphone",
+        "suivi": "Suivi"
+      },
+      "optionsSpecialite": {
+        "Allergologie": "Allergologie",
+        "Anesthésie-Réanimation": "Anesthésie-Réanimation",
+        "Cardiologie": "Cardiologie",
+        "Chirurgie générale": "Chirurgie générale",
+        "Chirurgie orthopédique": "Chirurgie orthopédique",
+        "Chirurgie plastique et esthétique": "Chirurgie plastique et esthétique",
+        "Chirurgie pédiatrique": "Chirurgie pédiatrique",
+        "Chirurgie vasculaire": "Chirurgie vasculaire",
+        "Dermatologie": "Dermatologie",
+        "Endocrinologie": "Endocrinologie",
+        "Gastro-entérologie": "Gastro-entérologie",
+        "Gériatrie": "Gériatrie",
+        "Gynécologie médicale": "Gynécologie médicale",
+        "Gynécologie obstétrique": "Gynécologie obstétrique",
+        "Hématologie": "Hématologie",
+        "Infectiologie": "Infectiologie",
+        "Médecine générale": "Médecine générale",
+        "Médecine du sport": "Médecine du sport",
+        "Médecine interne": "Médecine interne",
+        "Médecine légale": "Médecine légale",
+        "Médecine nucléaire": "Médecine nucléaire",
+        "Néphrologie": "Néphrologie",
+        "Neurologie": "Neurologie",
+        "Oncologie": "Oncologie",
+        "Ophtalmologie": "Ophtalmologie",
+        "Oto-rhino-laryngologie (ORL)": "Oto-rhino-laryngologie (ORL)",
+        "Pédiatrie": "Pédiatrie",
+        "Pneumologie": "Pneumologie",
+        "Psychiatrie": "Psychiatrie",
+        "Radiologie": "Radiologie",
+        "Rhumatologie": "Rhumatologie",
+        "Santé publique": "Santé publique",
+        "Stomatologie": "Stomatologie",
+        "Traumatologie": "Traumatologie",
+        "Urologie": "Urologie"
+      }
+    },
+    "popupHobbies": {
+      "titre": "Loisirs",
+      "subtitle": "Appuyez sur Entrée pour ajouter une fréquence",
+      "required": "obligatoire",
+      "labels": {
+        "hobbyName": "Activité pratiquée",
+        "frequency": "Fréquence et horaires",
+        "managerName": "Prénom et nom du responsable",
+        "managerPhone": "Téléphone du responsable",
+        "managerEmail": "Adresse e-mail du responsable"
+      },
+      "placeholders": {
+        "hobbyName": "Ex : Football",
+        "frequency": "Ex : Tous les lundis de 18h à 20h",
+        "managerName": "Ex : Naël POTIT",
+        "managerPhone": "Ex : 06 54 80 98 77",
+        "managerEmail": "Ex : nael.poti@domaine.fr"
+      },
+      "errors": {
+        "required": "Activité pratiquée est obligatoire.",
+        "maxLength": "Activité pratiquée ne peut pas dépasser 100 caractères.",
+        "managerNameMaxLength": "Le nom ne doit pas dépasser 100 caractères",
+        "invalidPhone": "Numéro de téléphone invalide",
+        "invalidEmail": "Adresse email invalide"
+      }
+    },
+    "popupCreateUser": {
+      "title": "Création du compte de ",
+      "email": "Adresse e-mail"
+    }
+  },
+  "agenda": {
+    "popupeditevenement": {
+      "createtype": {
+        "title": "Ajouter un évènement",
+        "invalidText50": "Le texte ne peut pas dépasser 50 caractères."
+      },
+      "edittype": {
+        "title": "Modifier un évènement",
+        "savebtn": "Enregistrer"
+      }
+    },
+    "categories": {
+      "HEALTH": "Santé",
+      "VISIT": "Visite",
+      "ASE": "ASE",
+      "ADMINISTRATIVE": "Administratif",
+      "SCHOOLING": "Scolarité",
+      "OTHER": "Autre"
+    }
+  },
+  "errors": {
+    "name": {
+      "required": "Le champ Prénom et nom est obligatoire.",
+      "maxLength": "Le champ Prénom et nom ne peut pas dépasser 100 caractères."
+    },
+    "fonction": {
+      "required": "Le champ fonction est obligatoire."
+    },
+    "email": {
+      "invalid": "Veuillez entrer une adresse email valide."
+    }
+  },
+  "layout": {
+    "aide": {
+      "title": "Aide et contacts",
+      "comment": "Trouver des informations, comprendre la plateforme et demander de l'aide",
+      "contact": {
+        "title": "Contacts"
+      }
+    },
+    "SupportN1": {
+      "formulaire": {
+        "titre": "Formulaire de demande d'aide au support technique",
+        "objet": "Objet de votre requête",
+        "topic": "Thématique",
+        "help-request": "Que pouvons-nous faire pour vous aider aujourd'hui ?",
+        "detailed-description": "Description détaillée de la demande",
+        "department": "Département",
+        "email": "Adresse e-mail",
+        "phone": "Numéro de téléphone",
+        "attachment": "Pièce jointe",
+        "info-attachment": "Plus vous fournirez d'informations à l'équipe support, plus la réponse pourra vous être fournie dans les meilleurs délais. La pièce jointe peut, par exemple, être une capture d'écran représentative de votre difficulté ou un fichier exporté depuis la plateforme.",
+        "info-phone": "Cette information pourra diminuer le temps de réponse à votre demande, en cas de besoin d'informations complémentaires.",
+        "envoyer": "Envoyer"
+      },
+      "erreur": {
+        "obligatoire": "Ce champ est requis.",
+        "Max": "Maximum 200 caractères autorisés.",
+        "Max4000": "Maximum 4000 caractères autorisés.",
+        "fileSizeError": "La taille du fichier ne doit pas dépasser 5 Mo.",
+        "fileFormatError": "Le format du fichier n'est pas pris en charge."
+      }
+    },
+    "mentionsLegales": {
+      "title": "Mentions Légales"
+    },
+    "footer": {
+      "matricule": "Matricule de votre structure : ",
+      "mentionsLegales": "Mentions légales",
+      "politiqueCookies": "Politique cookies",
+      "conditionGeneralesUtilisation": "Conditions générales d'utilisation",
+      "donnesPersonnelles": "Données personnelles",
+      "gdc": "Gestion des Cookies",
+      "cgu": "CGU",
+      "notice": "Notice"
+    },
+    "webConference": {
+      "title": "Webconférence",
+      "comment": "Organiser des webconférences en quelques clics"
+    },
+    "notice": {
+      "title": "Notice",
+      "titleContent": "NOTICE D'INFORMATION SUR LA PROTECTION DES DONNEES PERSONNELLES"
+    }
+  },
+  "webConference": {
+    "title": "Webconférence",
+    "comment": "Organiser des webconférences en quelques clics"
+  },
+  "pageUnauthorized": {
+    "title": "Accès non autorisé",
+    "comment": "Vous n'avez pas les habilitations nécessaires pour accéder à cette page.",
+    "buttonText": "Retourner à la page précédente"
+  },
+  "horaires": {
+    "creneau": {
+      "label": "Créneau horaire :",
+      "heure-debut": "De",
+      "heure-fin": "à"
+    },
+    "jours": {
+      "label": "Jour(s) concerné(s) :"
+    },
+    "button": {
+      "label": "Ajouter",
+      "sr": "Ajouter les horaires"
+    },
+    "ouverture": {
+      "label": "Horaires d'ouverture",
+      "supprimer": "Supprimer ce créneau"
+    },
+    "error": {
+      "checkboxList": "Veuillez cocher au moins un jour",
+      "saisieHeures": "La saisie d'un créneau horaire est obligatoire",
+      "hourRangeError": "L'heure de début doit être inférieure à l'heure de fin"
+    }
+  },
+  "contact": {
+    "title": "Répertoire",
+    "header": {
+      "filter": {
+        "ALL": "Tous les contacts",
+        "NEED": "J'ai besoin de...",
+        "ASE": "ASE",
+        "ADMINISTRATIVE": "Administratif",
+        "HEALTH": "Santé",
+        "SCHOOLING": "Scolarité",
+        "UTILS": "Numéros utiles",
+        "OTHER": "Autre"
+      }
+    },
+    "buttons": {
+      "add": "Ajouter un contact",
+      "select": "Sélectionner",
+      "delete": "Supprimer",
+      "edit": "Modifier"
+    },
+    "labels": {
+      "search": {
+        "contact": "Rechercher un contact",
+        "need": "Rechercher par besoin"
+      },
+      "phone": "Téléphones",
+      "principalPhone": "Principal",
+      "mobilePhone": "Mobile",
+      "workPhone": "Professionnel",
+      "email": "Adresse e-mail",
+      "structure": "Structure de rattachement",
+      "entity": {
+        "name": "Nom ou raison sociale",
+        "phone": "Téléphone",
+        "url": "Lien URL"
+      }
+    },
+    "tags": {
+      "link": "Lien",
+      "contact": "Contact"
+    },
+    "contactType": {
+      "PERSON": "Personne",
+      "ENTITY": "Entité"
+    },
+    "contactCategory": {
+      "ASE": "ASE",
+      "ADMINISTRATIVE": "Administratif",
+      "HEALTH": "Santé",
+      "SCHOOLING": "Scolarité",
+      "OTHER": "Autre",
+      "UTILS": "Numéros utiles"
+    },
+    "contactFunction": {
+      "ALLERGOLOGY": "Allergologie",
+      "ANESTHESIA_REANIMATION": "Anesthésie-Réanimation",
+      "CARDIOLOGY": "Cardiologie",
+      "GENERAL_SURGERY": "Chirurgie générale",
+      "ORTHOPEDIC_SURGERY": "Chirurgie orthopédique",
+      "PLASTIC_AND_AESTHETIC_SURGERY": "Chirurgie plastique et esthétique",
+      "PEDIATRIC_SURGERY": "Chirurgie pédiatrique",
+      "VASCULAR_SURGERY": "Chirurgie vasculaire",
+      "DENTIST": "Dentiste",
+      "DERMATOLOGY": "Dermatologie",
+      "ENDOCRINOLOGY": "Endocrinologie",
+      "GASTROENTEROLOGY": "Gastro-entérologie",
+      "GYNECOLOGY": "Gynécologie",
+      "HEMATOLOGY": "Hématologie",
+      "INFECTIOLOGY": "Infectiologie",
+      "PHYSIOTHERAPY": "Kinésithérapie",
+      "GENERAL_MEDICINE": "Médecine générale",
+      "SPORTS_MEDICINE": "Médecine du sport",
+      "NEPHROLOGY": "Néphrologie",
+      "NEUROLOGY": "Neurologie",
+      "ONCOLOGY": "Oncologie",
+      "OPHTHALMOLOGY": "Ophtalmologie",
+      "SPEECH_THERAPY": "Orthophonie",
+      "ORTHODONTICS": "Orthodoncie",
+      "ENT": "Oto-rhino-laryngologie (ORL)",
+      "PEDIATRICS": "Pédiatrie",
+      "PNEUMOLOGY": "Pneumologie",
+      "CHILD_PSYCHIATRY": "Pédopsychiatrie",
+      "PSYCHIATRY": "Psychiatrie",
+      "PSYCHOLOGY": "Psychologie",
+      "PSYCHOMOTOR_THERAPY": "Psychomotricité",
+      "RADIOLOGY": "Radiologie",
+      "RHEUMATOLOGY": "Rhumatologie",
+      "STOMATOLOGY": "Stomatologie",
+      "TRAUMATOLOGY": "Traumatologie",
+      "UROLOGY": "Urologie",
+      "OTHER_HEALTH": "Autres (santé)",
+      "PRINCIPAL": "Chef d'établissement",
+      "DEPUTY": "Adjoints",
+      "CPE": "CPE",
+      "EDUCATION_ASSISTANT": "Assistant d'éducation",
+      "TEACHER": "Enseignants",
+      "ADMINISTRATIVE_STAFF": "Personnel administratif",
+      "SCHOOL_SOCIAL_WORKER": "Assistant(e) social(e) (SSE)",
+      "SCHOOL_NURSE": "Infirmière",
+      "SERVICE_AGENT": "Agents de service et techniciens",
+      "SCHOOL_HEALTH_STAFF": "Personnel de santé",
+      "SCHOOL_PSYCHOLOGIST": "Psychologue",
+      "REFERENCE_PERSON": "Personnes référentes",
+      "OTHER_SCHOOL": "Autres (scolarité)",
+      "ASE_REFERENT": "Référent ASE",
+      "FOSTER_CARE_PROVIDER": "Assistant familial",
+      "ASE_MANAGER": "Délégué / Responsable ASE",
+      "DEPARTMENTAL_DIRECTION": "Direction départementale",
+      "ADMINISTRATIVE_MANAGER": "Gestionnaire administratif",
+      "EDUCATOR": "Educateur",
+      "STRUCTURE_MANAGER": "Gestionnaire de structure",
+      "OTHER": "Autres",
+      "LEISURE_MANAGER": "Responsable loisir"
+    },
+    "toaster": {
+      "update": {
+        "success": "Le contact a bien été mis à jour",
+        "error": "Une erreur est survenue lors de la mise à jour du contact"
+      },
+      "delete": {
+        "success": "Le contact a bien été supprimé",
+        "error": "Une erreur est survenue lors de la suppression du contact"
+      },
+      "create": {
+        "success": "Le contact a bien été créé",
+        "error": "Une erreur est survenue lors de la création du contact"
+      }
+    },
+    "error": {
+      "popup": {
+        "denomination": {
+          "required": "Veuillez renseigner le nom/denomination sociale"
+        },
+        "category": {
+          "required": "Veuillez sélectionner une catégorie"
+        },
+        "url": {
+          "required": "Veuillez renseigner l'url",
+          "invalid": "L'url renseignée n'est pas valide"
+        },
+        "firstName": {
+          "required": "Veuillez renseigner le prénom"
+        },
+        "lastName": {
+          "required": "Veuillez renseigner le nom de famille"
+        },
+        "email": {
+          "required": "Veuillez renseigner l'adresse e-mail",
+          "invalid": "L'adresse e-mail renseignée n'est pas valide"
+        },
+        "phone": {
+          "required": "Veuillez renseigner le numéro de téléphone",
+          "invalid": "Le numéro de téléphone renseigné n'est pas valide"
+        },
+        "function": {
+          "required": "Veuillez sélectionner une fonction",
+          "categoryRequired": "Veuillez sélectionner une catégorie avant de choisir une fonction"
+        }
+      },
+      "BADAUTH_VIEW": "Vous n'avez pas les droits nécessaires pour afficher les contacts",
+      "NO_CONTACTS": "Aucun contact trouvé"
+    }
+  }
+}

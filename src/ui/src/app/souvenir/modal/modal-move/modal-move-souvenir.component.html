@@ -1,0 +1,71 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<app-spinner />
+<form>
+    <div class="modal-header border-0">
+        <span class="title-nunito-strong">
+            <img class="card-icon me-2" alt="title-icon" src="assets/images/souvenirs/icon-folder.svg" />
+            {{title}}
+        </span>
+        <button id="btn-close" type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+    </div>
+
+    <div class="modal-body">
+         <app-privacy-reminder></app-privacy-reminder>
+        <div class="row">
+            <div class="col ">
+                <span class="body-medium-bold">Emplacement actuel : </span>
+                <span class="body-small-bold current-album rounded px-2 py-1">{{currentFolderName}}</span>
+            </div>
+        </div>
+        <div class="row mt-3">
+            <span class="body-medium-bold">Ajouter à :</span>
+        </div>
+        <div class="container my-4">
+            <div class="row g-3">
+                <div *ngFor="let album of albums" class="col-sm-6 col-md-4 col-lg-4">
+                    <label class="card album-card p-3" (click)="selectAlbum(album)" (keyup)="onKeyup($event, album)"
+                    tabindex="0" role="button" aria-label="Select album"
+                        [class.selected]="isAlbumSelected(album)">
+                        <div class="card-body p-0">
+                            <div class="d-flex align-items-center">
+                                <img *ngIf="!isAlbumSelected(album)" alt="album"
+                                    src="assets/images/souvenirs/icon-empty-folder.svg" />
+                                <img *ngIf="isAlbumSelected(album)" alt="album"
+                                    src="assets/images/souvenirs/icon-filled-folder.svg" />
+                                <div class="ms-2">
+                                    <span class="body-medium-bold mb-1">{{album.name}}</span>
+                                    <div class="monoline-xsmall">
+                                        <span>{{album.nbDocuments}} souvenir</span>
+                                        <span *ngIf="album.nbDocuments > 1">s</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <label class="custom-radio radio-top-right">
+                            <input type="radio" name="radio" class="form-check-input radio-top-right"
+                                [checked]="isAlbumSelected(album)" />
+                            <img alt="icon" class="radio-image"
+                                src="assets/images/souvenirs/icon-unchecked-radio.svg" />
+                        </label>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-footer border-0">
+        <button id="btn-cancel" class="btn btn-tertiary me-2" (click)="close()" [disabled]="onGoing">Annuler</button>
+        <button id="btn-submit" *ngIf="!onGoing" class="btn btn-primary" (click)="moveSouvenir()"
+            [disabled]="!isChangeValid">Ajouter</button>
+        <button *ngIf="onGoing" class="btn btn-primary" type="button" disabled>
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Déplacement...
+        </button>
+    </div>
+</form>

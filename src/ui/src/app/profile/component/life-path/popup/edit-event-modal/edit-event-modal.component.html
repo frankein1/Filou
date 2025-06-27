@@ -1,0 +1,148 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+    <div class="modal-left">
+        <div class="titre-model">Modifier {{ title }}</div>
+    </div>
+    <button (click)="cancel()" class="modal-close" id="closeModal">&times;</button>
+</div>
+
+<div class="modal-body">
+    <form [formGroup]="eventForm" class="form-group">
+
+        <!-- Intitulé & Catégorie -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label for="intitule" class="form-label ms-2">
+                    <span class="field-label">Intitulé</span> <span>• obligatoire</span>
+                </label>
+                <input type="text" formControlName="name" class="form-control" id="name"
+                    placeholder="Saisissez l'intitulé" required>
+                 <div class="invalid-feedback d-block"
+                    *ngIf="eventForm.get('name').invalid && eventForm.get('name').touched">
+                    <small *ngIf="eventForm.get('name').errors?.required">L'intitulé est obligatoire.</small>
+                    <small *ngIf="eventForm.get('name').errors?.maxlength">L'intitulé est trop long (max 50).</small>
+                </div>
+            </div>
+            <!-- Category  -->
+            <div class="col-md-6">
+                <label for="category" class="form-label">
+                    <span class="field-label ms-2">Catégorie</span>
+                    <span>• obligatoire</span>
+                </label>
+
+                <div class="select-container">
+                    <select
+                            formControlName="categoryId"
+                            class="form-select"
+                            id="category"
+                            required
+                    >
+                        <option value="" selected hidden>Sélectionnez la catégorie</option>
+                        <option *ngFor="let cat of categoriesFiltered" [value]="cat.id">{{ cat.label }}</option>
+                    </select>
+                </div>
+
+                <div
+                        class="alert alert-danger mt-2"
+                        *ngIf="eventForm.get('categoryId')?.invalid && eventForm.get('categoryId')?.touched"
+                >
+                    <small>La catégorie est obligatoire</small>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row mb-3">
+            <!-- Date limite  -->
+            <div class="col-md-6">
+                <label for="dateLimite" class="form-label">
+                    <span class="field-label ms-2">Date limite</span> <span>• obligatoire</span>
+                </label>
+                <app-date-picker-range 
+                    [endDate]="endDate"
+                    [startDate]="startDate"
+                    placeholder="Sélectionnez une date ou une période"
+                    (dateRangeSelection)="onDateRangeSelection($event)">
+                </app-date-picker-range>
+                 <div class="invalid-feedback d-block"
+                    *ngIf="eventForm.get('startDate').invalid && eventForm.get('startDate').touched">
+                    <small>La date est obligatoire</small>
+                </div>
+            </div>
+
+            <!-- Lien URL  -->
+            <div class="col-md-6">
+                <label for="lienUrl" class="form-label">
+                    <span class="field-label ms-2">Lien URL</span>
+                </label>
+                <div class="position-relative">
+                    <span class="position-absolute top-50 start-10 translate-middle-y ps-3 fs-1">
+                        <i class="bi bi-link-45deg"></i>
+                    </span>
+                    <input formControlName="url" type="url" class="form-control ps-5" id="lienUrl"
+                        placeholder="Copier/coller le lien URL">
+                </div>
+                 <div class="invalid-feedback d-block"
+                    *ngIf="eventForm.get('url').invalid && eventForm.get('url').touched">
+                    <small>Maximum 255 caractères</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <!-- Place  -->
+            <div class="col-md-6" *ngIf="!isTypeProcedure">
+                <label for="place" class="form-label">
+                    <span class="field-label ms-2">Lieu</span>
+                </label>
+                <input formControlName="place" class="form-control" id="place"
+                    placeholder="Saisissez le lieu de l'évènement">
+                 <div class="invalid-feedback d-block"
+                    *ngIf="eventForm.get('place').invalid && eventForm.get('place').touched">
+                    <small>Maximum 255 caractères</small>
+                </div>
+            </div>
+
+            <!-- Cette démarche est obligatoire -->
+            <div class="col-md-6" *ngIf="isTypeProcedure">
+                <label class="form-label field-label ms-2 ">Cette démarche est obligatoire</label>
+                <div class="ps-2">
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" formControlName="mandatory" name="mandatory"
+                            id="demarcheOui" value="true" required>
+                        <label class="form-check-label" for="demarcheOui">Oui</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" formControlName="mandatory" name="mandatory"
+                            id="demarcheNon" value="false" required checked>
+                        <label class="form-check-label" for="demarcheNon">Non</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <label for="commentaire" class="form-label field-label ms-2">Commentaire</label>
+                <textarea formControlName="comment" class="form-control" id="commentaire" rows="3"
+                    placeholder="Ajoutez des précisions"></textarea>
+                 <div class="invalid-feedback d-block"
+                    *ngIf="eventForm.get('comment').invalid && eventForm.get('comment').touched">
+                    <small>Maximum 1000 caractères</small>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+<div class="modal-footer">
+    <button (click)="cancel()" class="btn btn-tertiary" type="button" id="cancelButton">Annuler</button>
+    <button (click)="saveChanges()" class="btn btn-primary" type="button" id="saveButton">Enregistrer</button>
+</div>
