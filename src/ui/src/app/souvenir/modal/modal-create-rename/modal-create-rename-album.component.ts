@@ -14,7 +14,7 @@ import { DocumentService } from 'src/app/shared/services/document.service';
   templateUrl: './modal-create-rename-album.component.html',
   styleUrls: ['./modal-create-rename-album.component.scss']
 })
-export class ModalCreateRenameAlBumComponent {
+export class ModalCreateRenameAlbumComponent {
 
   static FORBIDDEN_CHARACTERS = ["/", "<", ">", ":", "\"", "\\", "|", "?", "*", "%"];
 
@@ -92,10 +92,10 @@ export class ModalCreateRenameAlBumComponent {
       this.alertComponent.showAlert("warning", "Le nom de l'album ne doit pas faire plus de 100 caractères");
       return false;
     }
-    for (const forbiddenChar of ModalCreateRenameAlBumComponent.FORBIDDEN_CHARACTERS) {
+    for (const forbiddenChar of ModalCreateRenameAlbumComponent.FORBIDDEN_CHARACTERS) {
       if (this.newAlbumName.includes(forbiddenChar)) {
         this.alertComponent.showAlert("warning", "Le nom de l'album ne doit pas contenir " +
-           " de caractères non autorisés : " + ModalCreateRenameAlBumComponent.FORBIDDEN_CHARACTERS.join(' '));
+           " de caractères non autorisés : " + ModalCreateRenameAlbumComponent.FORBIDDEN_CHARACTERS.join(' '));
         return false;
       }
     }

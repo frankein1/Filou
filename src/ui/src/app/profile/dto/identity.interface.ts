@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Person } from "src/app/shared/models/user";
+import { Person, User } from "src/app/shared/models/user";
 
 export interface Family {
     idFamily:number
@@ -11,13 +11,16 @@ export interface Family {
     person : Person;
     housingRight?: string;
     visitationRight?: string;
+    user?: User;
     outingRight?: string;
-    parentalAuthority?: string;
+    parentalAuthorityLabel?: string;
+    parentalAuthority?: boolean;
     sourceDepartment?: boolean;
     lastEditDate?: string;
     deceasedDateString?: string;
     relationShip? : string;
     relationDescription? : string;
+    childId?: number;
 }
 
 export interface Identity {

@@ -8,19 +8,22 @@ package com.docaposte.ase.service;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 
-import com.docaposte.ase.dto.agenda.EditEventDto;
 import org.apache.commons.lang3.BooleanUtils;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.docaposte.ase.config.security.SecurityContext;
 import com.docaposte.ase.dto.ChildDto;
-import com.docaposte.ase.dto.NotificationParams;
 import com.docaposte.ase.dto.NotificationDto;
 import com.docaposte.ase.dto.NotificationModelDto;
+import com.docaposte.ase.dto.NotificationParams;
+import com.docaposte.ase.dto.PersonDto;
 import com.docaposte.ase.dto.UserDto;
+import com.docaposte.ase.dto.agenda.EditEventDto;
 import com.docaposte.ase.dto.forms.AnswerFormDto;
 import com.docaposte.ase.entity.Child;
 import com.docaposte.ase.entity.Notification;
@@ -40,6 +43,7 @@ import com.docaposte.ase.repository.ProfessionalRepository;
 import com.docaposte.ase.repository.UserRepository;
 import com.docaposte.ase.util.DateUtils;
 
+import jakarta.ws.rs.ForbiddenException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -61,25 +65,25 @@ public class NotificationService {
     private String homePageUrl;
     @Value("${app.email-support}")
     private String emailSupport;
+    @Value("${app.scheduler.notification.batch-size}")
+    private Integer notificationBatchSize;
 
-    public List<NotificationDto> getNotificationsByUser(User user) {
-        List<Notification> notifications = notificationRepository.findByUserRecipientAndModelChannel(user, NotificationChannel.PUSH);
+    public List<NotificationDto> getNotificationsByUser(UserDto user) {
+        List<Notification> notifications = notificationRepository.findByUserRecipientIdUserAndModelChannel(user.getIdUser(), NotificationChannel.PUSH);
         log.debug("Found {} notifications", notifications.size());
-
-        // Convertir les entités en DTOs
         return notifications.stream()
                 .map(Notification::toDto)
                 .toList();
     }
 
-    public Optional<Notification> getNotificationById(Long id) {
-        return notificationRepository.findById(id);
-    }
-
     @Transactional
-    public void markAsSeen(Long notificationId) {
+    public void markAsSeen(Long notificationId, UserDto userDto) {
         log.debug("Marking notification with ID: {} as seen", notificationId);
         notificationRepository.findById(notificationId).ifPresent(notification -> {
+            if (!notification.getUserRecipient().getIdUser().equals(userDto.getIdUser())) {
+                log.error("Notification {} does not belong to user", notificationId);
+                throw new ForbiddenException();
+            }
             notification.setSeen(true);
             notificationRepository.save(notification);
             log.info("Notification with ID: {} marked as seen", notificationId);
@@ -87,30 +91,20 @@ public class NotificationService {
     }
 
     @Transactional
-    public void markAllAsSeen(Long userId) {
-        log.info("Marking all notifications for user with ID: {} as seen", userId);
-        List<Notification> notifications = notificationRepository.findByUserRecipientIdUserAndModelChannelAndSeenFalse(userId, NotificationChannel.PUSH);
-        if (notifications.isEmpty()) {
-            log.warn("No unread notifications found for user with ID: {}", userId);
-        }
+    public void markAllAsSeen(UserDto userDto) {
+        List<Notification> notifications =
+                notificationRepository.findByUserRecipientIdUserAndModelChannelAndSeenFalse(
+                        userDto.getIdUser(), NotificationChannel.PUSH);
         notifications.forEach(notification -> {
             notification.setSeen(true);
         });
         notificationRepository.saveAll(notifications);
-        log.info("All notifications marked as seen for user with ID: {}", userId);
+        log.info("All notifications marked as seen");
     }
 
-    @Transactional
-    public void deleteNotification(Long notificationId) {
-        log.info("Deleting notification with ID: {}", notificationId);
-        notificationRepository.deleteById(notificationId);
-        log.info("Notification with ID: {} deleted", notificationId);
-    }
-
-    public int countUnreadNotificationsByUser(Long userId) {
-        log.debug("Counting unread notifications for user with ID: {}", userId);
-        int unreadCount = notificationRepository.countByUserRecipientIdUserAndSeenFalseAndModelChannel(userId, NotificationChannel.PUSH);
-        log.debug("User with ID: {} has {} unread notifications", userId, unreadCount);
+    public int countUnreadNotificationsByUser(UserDto userDto) {
+        int unreadCount = notificationRepository.countByUserRecipientIdUserAndSeenFalseAndModelChannel(userDto.getIdUser(), NotificationChannel.PUSH);
+        log.debug("User has {} unread notifications", userDto, unreadCount);
         return unreadCount;
     }
 
@@ -172,10 +166,29 @@ public class NotificationService {
     }
 
     public List<NotificationDto> getNotificationsToSend() {
-        return notificationRepository.getByStatus(NotificationStatus.TO_SEND)
+        boolean notificationEnabled = true;
+        List<NotificationDto> notificationsToSend =
+                notificationRepository.getNotificationToSendByStatus(NotificationStatus.TO_SEND, notificationEnabled, Pageable.ofSize(notificationBatchSize))
                 .stream()
                 .map(Notification::toDto)
                 .toList();
+        int countNotificationsDisabled = notificationRepository.getNotificationToSendByStatus(NotificationStatus.TO_SEND,
+                !notificationEnabled,
+                Pageable.ofSize(Integer.MAX_VALUE)).size();
+        if (countNotificationsDisabled > 0) {
+            log.warn("There are {} notifications disabled", countNotificationsDisabled);
+        }
+        return notificationsToSend;
+    }
+
+    @Transactional
+    public void filterAndProcess(Long notificationId, NotificationParams params) {
+        Notification notif = notificationRepository.getReferenceById(notificationId);
+        if (notif.getModel().getSubType() == NotificationSubType.VAULT_CREATION) {
+            log.info("Ignoring notification {} because it should be processed synchronously", notificationId);
+        } else {
+            process(notificationId, params);
+        }
     }
 
     @Transactional
@@ -187,15 +200,22 @@ public class NotificationService {
                 boolean sent = false;
                 if (model.getChannel() == NotificationChannel.EMAIL) {
                     NotificationDto dto = notif.toDto();
+                    PersonDto person = getPerson(dto);
                     dto.setMessage(replaceContent(dto.getMessage(), params));
-                    sent = mailService.sendMailForNotification(dto);
+                    CompletableFuture<Boolean> sentAsync;
+                    String mailTo = getMailTo(person, notif, params);
+                    sentAsync = mailService.sendMailForNotification(dto, person, mailTo);
+                    sentAsync.thenAccept(finalySent -> {
+                        notif.setStatus(Boolean.TRUE.equals(finalySent) ? NotificationStatus.SENT : NotificationStatus.ERROR);
+                        notificationRepository.save(notif);
+                    });
+
                 } else if (model.getChannel() == NotificationChannel.SMS) {
                     sent = smsService.sendMessage(notif.getMessage(), notif.getUserRecipient().getPerson());
                 } else if (model.getChannel() == NotificationChannel.PUSH) {
                     log.info("Changing push notification status to SENT");
                 } else {
                     log.warn("Unknown channel : " + model.getChannel());
-                    sent = false;
                 }
                 notif.setStatus(sent ? NotificationStatus.SENT : NotificationStatus.ERROR);
             } else {
@@ -205,6 +225,25 @@ public class NotificationService {
             notif.setStatus(NotificationStatus.ERROR);
             log.error("Error sending notification " + notificationId, e);
         }
+    }
+
+
+    private String getMailTo(PersonDto person, Notification notif, NotificationParams params) {
+        if(params != null && notif.getModel().getSubType() == NotificationSubType.VAULT_CREATION) {
+            return params.getUsername();
+        } else{
+            return person.getEmail();
+        }
+    }
+
+    PersonDto getPerson(NotificationDto notificationDto){
+        PersonDto person = null;
+        if(notificationDto.getModel().getSubType().equals(NotificationSubType.AUTONOMY_FINISHED)){
+            person = notificationDto.getUserAuthor().getPerson();
+        } else {
+            person = notificationDto.getUserRecipient().getPerson();
+        }
+        return person;
     }
 
     @Transactional
@@ -260,9 +299,66 @@ public class NotificationService {
         }
     }
 
-    private void createNotification(
-            NotificationSubType subType, NotificationParams params, User userRecipient) {
-        notificationModelRepository.findBySubType(subType).forEach(model -> {
+    public Notification createNotificationVaultCreation(Child child) {
+        try{
+            NotificationParams params = NotificationParams.builder()
+                    .child(child)
+                    .userPro(SecurityContext.getUser())
+                    .build();
+            return createNotification(NotificationSubType.VAULT_CREATION,params,child.getUser());
+        }
+        catch (Exception e) {
+            String errorMessage = "Error getting template for user vault creation notification for child " + child.getChildId();
+            log.error(errorMessage + " : ", e);
+            throw new RuntimeException(errorMessage + " : ", e);
+        }
+    }
+
+    private Notification createNotification(
+        NotificationSubType subType, NotificationParams params, User userRecipient) {
+        List<NotificationModel> models = notificationModelRepository.findBySubType(subType);
+        Notification notifToReturn = null;
+        if(subType.equals(NotificationSubType.VAULT_CREATION)){
+            List<NotificationModel> email = models.stream()
+                    .filter(model -> model.getChannel() == NotificationChannel.EMAIL)
+                    .toList();
+
+            if(email.isEmpty()){
+                log.error("No email notification model found for subType " + subType);
+                throw new RuntimeException("No email notification model found for subType " + subType);
+            }
+            if(email.size() > 1){
+                log.error("Multiple email notification models found for subType " + subType + ", cannot decide which one to use");
+                throw new RuntimeException("Multiple email notification models found for subType " + subType + ", cannot decide which one to use");
+            }
+
+            NotificationModel mailModel = email.getFirst();
+
+            models.remove(mailModel);
+
+            NotificationStatus status = mailModel.getChannel() == NotificationChannel.PUSH ?
+                    NotificationStatus.SENT : NotificationStatus.TO_SEND;
+
+            try {
+                Notification notification = Notification.builder()
+                        .userRecipient(userRecipient)
+                        .userAuthor(params.getUserPro() != null ? userRepository.findByIdUser(params.getUserPro().getIdUser()) : null)
+                        .child(params.getChild())
+                        .model(mailModel)
+                        .answerFormId(params.getAnswerFormId())
+                        .message(getMessageContent(mailModel.toDto(), params))
+                        .subject(replaceContent(mailModel.getEmailSubject(), params))
+                        .seen(false)
+                        .status(status)
+                        .build();
+                notifToReturn = notificationRepository.save(notification);
+            } catch (Exception e) {
+                log.error("Error getting template for notification " + subType, e);
+                throw new RuntimeException("Error getting template for notification " + subType, e);
+            }
+        }
+
+        models.forEach(model -> {
             NotificationStatus status = model.getChannel() == NotificationChannel.PUSH ?
                     NotificationStatus.SENT : NotificationStatus.TO_SEND;
             try {
@@ -282,6 +378,8 @@ public class NotificationService {
                 log.error("Error getting template for notification " + subType, e);
             }
         });
+
+        return notifToReturn;
     }
 
     private String getMessageContent(NotificationModelDto model, NotificationParams params) throws IOException {
@@ -294,7 +392,7 @@ public class NotificationService {
         return null;
     }
 
-    private String replaceContent(String message,  NotificationParams params) {
+    private String replaceContent(String message, NotificationParams params) {
         if (message != null && params != null) {
             UserDto userPro = params.getUserPro();
             Child child = params.getChild();
@@ -304,6 +402,10 @@ public class NotificationService {
 
             ResourceContent content = new ResourceContent(message);
             content.set("MAIL_IMAGE", "cid:headerImage");
+
+            if (params.getVaultUrl() != null) {
+                content.set("URL_VAULT_SERVER", params.getVaultUrl());
+            }
             content.set("URL_SERVER", homePageUrl);
             if (userPro != null) {
                 content.set("NAME_PRO", userPro.getPerson().getFirstAndLastName());
@@ -313,6 +415,7 @@ public class NotificationService {
             }
             if (userRecipient != null) {
                 content.set("NAME_USER", userRecipient.getPerson().getFirstAndLastName());
+                content.set("USERNAME", userRecipient.getPerson().getEmail());
             }
             if (extraParams != null) {
                 extraParams.forEach(content::set);
@@ -322,6 +425,9 @@ public class NotificationService {
             }
             if (params.getPassword() != null) {
                 content.set("PASSWORD", params.getPassword());
+            }
+            if (params.getUsername() != null){
+                content.set("USERNAME", params.getUsername());
             }
             if (recipients != null) {
                 StringBuilder listItems = new StringBuilder();
@@ -382,4 +488,5 @@ public class NotificationService {
     public static String formatTime(int hour, int minute) {
         return formatDatePart(hour) + ":" + formatDatePart(minute);
     }
+
 }

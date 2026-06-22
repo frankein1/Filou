@@ -7,11 +7,14 @@ package com.docaposte.ase.csv.dto;
 
 import java.time.LocalDate;
 
-import com.docaposte.ase.csv.CsvBooleanValidator;
-import com.docaposte.ase.csv.CsvIntegerValidator;
-import com.docaposte.ase.csv.CsvLocalDateValidator;
+import com.docaposte.ase.csv.strategy.CsvTrimmed;
+import com.docaposte.ase.csv.strategy.TrimmedStringConverter;
+import com.docaposte.ase.csv.validator.CsvBooleanValidator;
+import com.docaposte.ase.csv.validator.CsvIntegerValidator;
+import com.docaposte.ase.csv.validator.CsvLocalDateValidator;
 import com.docaposte.ase.util.CsvUtils;
 import com.opencsv.bean.CsvBindByName;
+import com.opencsv.bean.CsvCustomBindByName;
 import com.opencsv.bean.CsvDate;
 import com.opencsv.bean.validators.PreAssignmentValidator;
 
@@ -32,18 +35,22 @@ import lombok.NoArgsConstructor;
 public class ChildCsvDto{
 
     @Size(max = 100)
-    @CsvBindByName(column = "id_enfant")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "id_enfant", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     @NotBlank(message = "id_enfant must not be null or empty")
     private String externalId;
 
     @Size(max = 64)
     @CsvBindByName(column = "nom")
     @NotBlank(message = "nom must not be null or empty")
+    @Pattern(regexp = CsvUtils.NAME_REGEX, message = "nom " + CsvUtils.NAME_ERROR_MESSAGE)
     private String lastName;
 
     @Size(max = 50)
     @CsvBindByName(column = "prenom")
     @NotBlank(message = "prenom must not be null or empty")
+    @Pattern(regexp = CsvUtils.NAME_REGEX, message = "prenom " + CsvUtils.NAME_ERROR_MESSAGE)
     private String firstName;
 
     @Size(max = 100)
@@ -58,17 +65,23 @@ public class ChildCsvDto{
 
     @Pattern(regexp = CsvUtils.PHONE_REGEX, message = "telephone "
             + CsvUtils.PHONE_ERROR_MESSAGE)
-    @CsvBindByName(column = "telephone")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "telephone", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     private String phone;
 
     @Pattern(regexp = CsvUtils.PHONE_REGEX, message = "telephone_mobile "
             + CsvUtils.PHONE_ERROR_MESSAGE)
-    @CsvBindByName(column = "telephone_mobile")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "telephone_mobile", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     private String mobilePhone;
 
     @Pattern(regexp = CsvUtils.PHONE_REGEX, message = "telephone_travail "
             + CsvUtils.PHONE_ERROR_MESSAGE)
-    @CsvBindByName(column = "telephone_travail")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "telephone_travail", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     private String workPhone;
 
     @Size(max = 150)
@@ -88,7 +101,9 @@ public class ChildCsvDto{
     private String addressAdditionalDetails2;
 
     @Size(max = 5)
-    @CsvBindByName(column = "code_postal")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "code_postal", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     private String postalCode;
 
     @Size(max = 100)

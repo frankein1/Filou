@@ -6,12 +6,16 @@
 package com.docaposte.ase.service;
 
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.Random;
 import java.util.stream.Collectors;
 
-import com.docaposte.ase.dto.forms.UtilsCardDto;
-import com.docaposte.ase.repository.*;
-import com.docaposte.ase.util.CommonUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.docaposte.ase.config.security.SecurityContext;
@@ -19,34 +23,41 @@ import com.docaposte.ase.dto.UserDto;
 import com.docaposte.ase.dto.forms.AnswerFormDto;
 import com.docaposte.ase.dto.forms.FormLinkDto;
 import com.docaposte.ase.dto.forms.QuestionAnswersDto;
+import com.docaposte.ase.dto.forms.UtilsCardDto;
 import com.docaposte.ase.entity.Department;
 import com.docaposte.ase.entity.FormLinkActivity;
 import com.docaposte.ase.entity.forms.Answer;
 import com.docaposte.ase.entity.forms.AnswerForm;
 import com.docaposte.ase.entity.forms.FormLink;
 import com.docaposte.ase.entity.forms.FormLinkCategory;
+import com.docaposte.ase.repository.AnswerFormRepository;
+import com.docaposte.ase.repository.AnswerRepository;
+import com.docaposte.ase.repository.DepartmentRepository;
+import com.docaposte.ase.repository.FormLinkActivityRepository;
+import com.docaposte.ase.repository.FormLinkCategoryRepository;
+import com.docaposte.ase.repository.FormLinkRepository;
+import com.docaposte.ase.util.CommonUtils;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Slf4j
 public class FormLinkService {
-    private FormService formService;
-
-    private AnswerFormRepository answerFormRepository;
-    private AnswerRepository answerRepository;
-    private FormLinkRepository formLinkRepository;
-    private FormLinkActivityRepository formLinkActivityRepository;
-    private FormLinkCategoryRepository formLinkCategoryRepository;
-    private DepartmentRepository departmentRepository;
-
-    private static Random rand = new Random();
+    private final FormService formService;
+    private final AnswerFormRepository answerFormRepository;
+    private final AnswerRepository answerRepository;
+    private final FormLinkRepository formLinkRepository;
+    private final FormLinkActivityRepository formLinkActivityRepository;
+    private final FormLinkCategoryRepository formLinkCategoryRepository;
+    private final DepartmentRepository departmentRepository;
 
     private static final int MAX_PER_CATEGORY = 4;
     private static final int MAX_CATEGORY = 4;
-    private static final String GENERIC_DEPARTMENT_CODE = "00";
+
+    @Value("${app.default-department-code}")
+    private String defaultDepartmentCode;
 
     public List<UtilsCardDto> getBASEUrls() {
         UserDto currentUser = SecurityContext.getUser();
@@ -191,6 +202,7 @@ public class FormLinkService {
         List<String> categoriesInMap = new ArrayList<>(urlsMap.keySet());
         //compute the number of categories to add
         int nbCategoryToAdd = MAX_CATEGORY - urlsMap.size();
+        Random rand = new Random();
         if (nbCategoryToAdd > 0) {
             //get the categories that are not in the map
             Long departmentId = this.departmentRepository.findByCode(departmentCode).getId();
@@ -218,7 +230,7 @@ public class FormLinkService {
                 //there is no more categories for the specific departement, we add categories from generic department
                 else {
                     if (categoriesFromGenericDepartmentFiltered == null) {
-                        Long genericDepartmentId = this.departmentRepository.findByCode(GENERIC_DEPARTMENT_CODE).getId();
+                        Long genericDepartmentId = this.departmentRepository.findByCode(defaultDepartmentCode).getId();
                         categoriesFromGenericDepartmentFiltered = formLinkRepository.getCategoriesForSpecificDepartment(genericDepartmentId, true);
                         //convert formlinkcategory into string
                         categoriesFromGenericDepartmentFilteredString = categoriesFromGenericDepartmentFiltered.stream()
@@ -233,7 +245,7 @@ public class FormLinkService {
                         int randomIndex = rand.nextInt(categoriesFromGenericDepartmentFilteredString.size());
                         String categoryToAdd = categoriesFromGenericDepartmentFilteredString.get(randomIndex);
                         ArrayList<FormLinkDto> urlsInCategory =
-                                generateRandomUrlForCategoryAndDepartement(MAX_PER_CATEGORY, categoryToAdd, true, GENERIC_DEPARTMENT_CODE);
+                                generateRandomUrlForCategoryAndDepartement(MAX_PER_CATEGORY, categoryToAdd, true, defaultDepartmentCode);
                         urlsMap.put(categoryToAdd, urlsInCategory);
                         //remove the category from the list of categories
                         categoriesFromGenericDepartmentFilteredString.remove(randomIndex);
@@ -262,6 +274,7 @@ public class FormLinkService {
 
     private ArrayList<FormLinkDto> generateRandomUrlForCategoryAndDepartement(int nbUrlToAdd, String category,
                                                                          boolean isGeneric, String departmentCode) {
+        Random rand = new Random();
         //get age from user
         UserDto currentUser = SecurityContext.getUser();
         if (currentUser.getChild() == null) {
@@ -284,7 +297,7 @@ public class FormLinkService {
                 formLinkRepository.getFormLinkByAgeLessThanEqualAndDepartmentAndGeneric(age, departmentConcerned, isGeneric);
         existingFormLinkByDepartment = filterTutoByCategory(existingFormLinkByDepartment, category);
 
-        Department optionalGenericDepartment = this.departmentRepository.findByCode(GENERIC_DEPARTMENT_CODE);
+        Department optionalGenericDepartment = this.departmentRepository.findByCode(defaultDepartmentCode);
         if (optionalGenericDepartment == null) {
             log.error("Generic Department not found");
             throw new RuntimeException();
@@ -298,7 +311,7 @@ public class FormLinkService {
             //we check in the specific department with generic tuto for the category
             if (existingFormLinkByDepartment.isEmpty()) {
                 //the department concerned is the generic department, no need to search in the generic department (it is the same)
-                if (departmentCode.equals(GENERIC_DEPARTMENT_CODE) || existingFormLinkByGenericDepartment.isEmpty()) {
+                if (departmentCode.equals(defaultDepartmentCode) || existingFormLinkByGenericDepartment.isEmpty()) {
                     //if there is no more tuto, we do nothing
                     break;
                 }

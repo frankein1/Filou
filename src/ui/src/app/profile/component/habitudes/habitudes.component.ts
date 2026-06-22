@@ -75,8 +75,7 @@ export class HabitudesComponent implements OnInit {
   }
 
   loadHabits(): void {
-    const childId = localStorage.getItem('childId');
-    this.habitsService.getHabits(childId).subscribe(
+    this.habitsService.getHabits().subscribe(
       habits => {
         this.habits = habits
       });

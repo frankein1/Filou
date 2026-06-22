@@ -10,6 +10,7 @@ import java.util.Set;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -23,6 +24,8 @@ import com.docaposte.ase.entity.User;
 public interface ChildRepository  extends JpaRepository<Child, Long>, JpaSpecificationExecutor<Child> {
 
     Child findByExternalIdAndPersonDepartment(String externalId, Department department);
+
+    List<Child> findAllByPersonDepartment(Department department);
 
     Child findByChildId(Long childId);
 
@@ -48,4 +51,7 @@ public interface ChildRepository  extends JpaRepository<Child, Long>, JpaSpecifi
     List<Child> findByDepartmentId(Long id);
 
     Child findByPerson(Person person);
+
+    List<Child> getByVaultTransferStatus(String status);
+
 }

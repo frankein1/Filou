@@ -6,7 +6,9 @@
 package com.docaposte.ase.repository;
 
 import java.util.List;
+import java.util.Optional;
 
+import com.docaposte.ase.dto.ProfileDto;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.docaposte.ase.entity.Profile;
@@ -21,4 +23,5 @@ public interface ProfileRepository extends JpaRepository<Profile, Long> {
 
     List<Profile> findAllByOrderBySortOrderAsc();
 
+    List<Profile> findAllByProfileCodeIn(List<String> name);
 }

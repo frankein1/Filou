@@ -7,6 +7,7 @@ package com.docaposte.ase.controller.exceptions;
 
 import java.util.List;
 
+import com.github.sardine.impl.SardineException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -29,7 +30,6 @@ import com.docaposte.ase.exceptions.groupFolders.BadRequestArgumentsException;
 import com.docaposte.ase.exceptions.groupFolders.ResourceAlreadyAssignException;
 import com.docaposte.ase.exceptions.groupFolders.ResourceAlreadyExistException;
 import com.docaposte.ase.exceptions.groupFolders.ResourceNotExistException;
-import com.github.sardine.impl.SardineException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import jakarta.ws.rs.BadRequestException;

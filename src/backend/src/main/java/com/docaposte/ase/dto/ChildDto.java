@@ -5,14 +5,14 @@
 
 package com.docaposte.ase.dto;
 
+import java.time.LocalDate;
+
+import com.docaposte.ase.entity.Child;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.time.LocalDate;
-
-import com.docaposte.ase.entity.Child;
 
 @Data
 @Builder
@@ -23,12 +23,15 @@ public class ChildDto {
     private Long childId;
     private String externalId;
     private PersonDto person;
-    private LocalDate exitDateASE;  // Date de sortie ASE
-    private LocalDate entryDate;  // Date d'entrée
-    private Integer numberOfSiblings;  // Nombre de frères et sœurs
-    private Boolean disabilityNotification;  // Notification handicap (Boolean)
-    private String disabilityType;  // Type de handicap
+    private LocalDate exitDateASE;
+    private LocalDate entryDate;
+    private Integer numberOfSiblings;
+    private Boolean disabilityNotification;
+    private String disabilityType;
     private String nextcloudGroup;
+    private Long vaultId;
+    private Boolean sourceDepartment;
+    private DepartmentDto department;
 
     public ChildDto(Long childId){
         this.childId = childId;

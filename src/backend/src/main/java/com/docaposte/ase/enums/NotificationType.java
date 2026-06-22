@@ -14,7 +14,8 @@ public enum NotificationType {
 
     AGENDA("Agenda"),
     AUTONOMY("Autonomie"),
-    ACCOUNT("Mon compte");
+    ACCOUNT("Mon compte"),
+    VAULT("Coffre-Fort");
 
     private String label;
 }

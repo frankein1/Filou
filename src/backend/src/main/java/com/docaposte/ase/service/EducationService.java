@@ -6,24 +6,26 @@
 package com.docaposte.ase.service;
 
 import java.time.format.DateTimeFormatter;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
-import com.docaposte.ase.dto.contacts.NeedTypeItemDto;
-import com.docaposte.ase.enums.EnumContactType;
-import com.docaposte.ase.repository.SchoolClassesRepository;
-import com.docaposte.ase.util.PhoneNumberUtils;
 import org.springframework.stereotype.Service;
 
-import com.docaposte.ase.dto.contacts.ContactDto;
 import com.docaposte.ase.dto.EducationDataDto;
 import com.docaposte.ase.dto.EstablishmentMembersDto;
+import com.docaposte.ase.dto.contacts.ContactDto;
+import com.docaposte.ase.dto.contacts.NeedTypeItemDto;
 import com.docaposte.ase.entity.Child;
 import com.docaposte.ase.entity.Education;
 import com.docaposte.ase.enums.EnumContactCategory;
+import com.docaposte.ase.enums.EnumContactType;
 import com.docaposte.ase.repository.ChildRepository;
 import com.docaposte.ase.repository.EducationRepository;
 import com.docaposte.ase.util.CommonUtils;
 import com.docaposte.ase.util.DateUtils;
+import com.docaposte.ase.util.PhoneNumberUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.AllArgsConstructor;
@@ -37,7 +39,6 @@ public class EducationService {
 
     private final EducationRepository educationRepository;
     private final ChildRepository childRepository;
-    private final SchoolClassesRepository schoolClassesRepository;
 
     public List<Education> findAllByChild(Child child) {
         return educationRepository.findAllByChild(child);

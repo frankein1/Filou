@@ -5,12 +5,13 @@
 
 package com.docaposte.ase.util;
 
-import com.docaposte.ase.entity.Person;
-import com.sun.xml.xsom.impl.scd.Iterators;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import com.docaposte.ase.entity.Person;
 
 
 public class PhoneNumberUtils {
@@ -21,6 +22,12 @@ public class PhoneNumberUtils {
     private static final Pattern MOBILE_PATTERN = Pattern.compile(
             "^0[67]\\d{8}$"
             );
+
+    public static String buildListPhone(String phone, String phoneMobile, String phoneWork) {
+        return Stream.of(phone, phoneMobile, phoneWork)
+                     .filter(p -> p != null && !p.isEmpty())
+                     .collect(Collectors.joining(" / "));
+    }
 
     public static String getValidMobileNumber(String phoneNumber) {
         if (phoneNumber == null) {

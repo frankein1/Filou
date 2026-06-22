@@ -13,16 +13,22 @@ SPDX-License-Identifier: AGPL-3.0-only
         <div class="align-self-end me-5 menu-container" id="portraitMenuContainer">
             <ul class="nav nav-pills nav-secondary" id="portraitMenu">
                 <li class="nav-item" *ngIf="hasPermission('CHARACTER_VIEW')" id="myCaractereNavItem">
-                    <a (click)="scrollToSection('myCaractereSection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                       aria-label="aller vers la section caractère"
+                       (click)="scrollToSection('myCaractereSection')"
                        [ngClass]="{ 'active': selectedSection === 'myCaractereSection' }"
                        class="nav-link" id="myCaractereLink">
                         {{ generateMessage("mycaratere") | translate}}
                     </a>
                 </li>
                 <li class="nav-item" *ngIf="hasPermission('INTEREST_VIEW')" id="centerOfInterestNavItem">
-                    <a (click)="scrollToSection('centerOfInterestSection')"
-                            [ngClass]="{ 'active': selectedSection === 'centerOfInterestSection' }"
-                            class="nav-link" id="centerOfInterestLink">
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section centre d'intérêts"
+                        (click)="scrollToSection('centerOfInterestSection')"
+                        [ngClass]="{ 'active': selectedSection === 'centerOfInterestSection' }"
+                        class="nav-link" id="centerOfInterestLink">
                         {{ generateMessage("centerOfInterest") | translate}}
                     </a>
                 </li>
@@ -152,13 +158,15 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <div class="col-xl-6 col-md-12" id="ceQuilAdoreManger">
                         <strong class="card-item-style"
                                 id="ceQuilAdoreMangerLabel">{{ generateMessage("ceQuilAdoreManger") | translate}}</strong>
-                        <div class="card-value-style" id="ceQuilAdoreMangerValue">
+                        <div class="card-value-style tag-container" id="ceQuilAdoreMangerValue">
                             <ng-container
                                     *ngIf="centerOfInterest?.ceQuilAdoreManger && centerOfInterest?.ceQuilAdoreManger.length > 0; else emptyState">
-                    <span *ngFor="let item of centerOfInterest?.ceQuilAdoreManger; let i = index"
-                        [id]="'ceQuilAdoreManger-' + i" class="highlighted-item highlighted-item-mange">
-                        {{ item }}
-                    </span>
+                                <app-tag *ngFor="let item of centerOfInterest?.ceQuilAdoreManger; let i = index"
+                                         [id]="'ceQuilAdoreManger-'+i"
+                                         [text]="item"
+                                         [color]="TagColor.PURPLE"
+                                         [size]="TagSize.SMALL"
+                                ></app-tag>
                             </ng-container>
                             <ng-template #emptyState>
                                 <span>-</span>
@@ -168,13 +176,15 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <div class="col-xl-6 col-md-12" id="ceQuilNaimePasManger">
                         <strong class="card-item-style"
                                 id="ceQuilNaimePasMangerLabel">{{ generateMessage("ceQuilNaimePasManger") | translate}}</strong>
-                        <div class="card-value-style" id="ceQuilNaimePasMangerValue">
+                        <div class="card-value-style tag-container" id="ceQuilNaimePasMangerValue">
                             <ng-container
                                     *ngIf="centerOfInterest?.ceQuilNaimePasManger && centerOfInterest?.ceQuilNaimePasManger.length > 0; else emptyState">
-                    <span *ngFor="let item of centerOfInterest?.ceQuilNaimePasManger; let i = index"
-                        [id]="'ceQuilNaimePasManger-' + i" class="highlighted-item highlighted-item-pas-mange">
-                        {{ item }}
-                    </span>
+                                <app-tag *ngFor="let item of centerOfInterest?.ceQuilNaimePasManger; let i = index"
+                                         [id]="'ceQuilNaimePasManger-'+i"
+                                         [text]="item"
+                                         [color]="TagColor.RED"
+                                         [size]="TagSize.SMALL"
+                                ></app-tag>
                             </ng-container>
                             <ng-template #emptyState>
                                 <span>-</span>
@@ -187,14 +197,15 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <div class="col-xl-6 col-md-12" id="musiquesOuArtistesPreferes">
                         <strong class="card-item-style"
                                 id="musiquesOuArtistesPreferesLabel">{{ generateMessage("musiquesOuArtistesPreferes") | translate}}</strong>
-                        <div class="card-value-style" id="musiquesOuArtistesPreferesValue">
+                        <div class="card-value-style tag-container" id="musiquesOuArtistesPreferesValue">
                             <ng-container
                                     *ngIf="centerOfInterest?.musiquesOuArtistesPreferes && centerOfInterest?.musiquesOuArtistesPreferes.length > 0; else emptyState">
-                    <span *ngFor="let item of centerOfInterest?.musiquesOuArtistesPreferes; let i = index"
-                        [id]="'musiquesOuArtistesPreferes-' + i"
-                        class="highlighted-item highlighted-item-musiquesOuArtistesPreferes">
-                        {{ item }}
-                    </span>
+                                <app-tag *ngFor="let item of centerOfInterest?.musiquesOuArtistesPreferes; let i = index"
+                                         [id]="'musiquesOuArtistesPreferes-'+i"
+                                         [text]="item"
+                                         [color]="TagColor.YELLOW"
+                                         [size]="TagSize.SMALL"
+                                ></app-tag>
                             </ng-container>
                             <ng-template #emptyState>
                                 <span>-</span>
@@ -204,14 +215,15 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <div class="col-xl-6 col-md-12" id="seriesOuFilmsPreferes">
                         <strong class="card-item-style"
                                 id="seriesOuFilmsPreferesLabel">{{ generateMessage("seriesOuFilmsPreferes") | translate}}</strong>
-                        <div class="card-value-style" id="seriesOuFilmsPreferesValue">
+                        <div class="card-value-style tag-container" id="seriesOuFilmsPreferesValue">
                             <ng-container
                                     *ngIf="centerOfInterest?.seriesOuFilmsPreferes && centerOfInterest?.seriesOuFilmsPreferes.length > 0; else emptyState">
-                    <span *ngFor="let item of centerOfInterest?.seriesOuFilmsPreferes; let i = index"
-                        [id]="'seriesOuFilmsPreferes-' + i"
-                        class="highlighted-item highlighted-item-seriesOuFilmsPreferes">
-                        {{ item }}
-                    </span>
+                                <app-tag *ngFor="let item of centerOfInterest?.seriesOuFilmsPreferes; let i = index"
+                                         [id]="'seriesOuFilmsPreferes-'+i"
+                                         [text]="item"
+                                         [color]="TagColor.PINK"
+                                         [size]="TagSize.SMALL"
+                                ></app-tag>
                             </ng-container>
                             <ng-template #emptyState>
                                 <span>-</span>
@@ -224,14 +236,15 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <div class="col-xl-6 col-md-12" id="livresOuBandesDessineesPreferes">
                         <strong class="card-item-style" id="livresOuBandesDessineesPreferesLabel">
                             {{ generateMessage("livresOuBandesDessineesPreferes") | translate}}</strong>
-                        <div class="card-value-style" id="livresOuBandesDessineesPreferesValue">
+                        <div class="card-value-style tag-container" id="livresOuBandesDessineesPreferesValue">
                             <ng-container
                                     *ngIf="centerOfInterest?.livresOuBandesDessineesPreferes && centerOfInterest?.livresOuBandesDessineesPreferes.length > 0; else emptyState">
-                    <span *ngFor="let item of centerOfInterest?.livresOuBandesDessineesPreferes; let i = index"
-                        [id]="'livresOuBandesDessineesPreferes-' + i"
-                        class="highlighted-item highlighted-item-livresOuBandesDessineesPreferes">
-                        {{ item }}
-                    </span>
+                                <app-tag *ngFor="let item of centerOfInterest?.livresOuBandesDessineesPreferes; let i = index"
+                                         [id]="'livresOuBandesDessineesPreferes-'+i"
+                                         [text]="item"
+                                         [color]="TagColor.BLUE"
+                                         [size]="TagSize.SMALL"
+                                ></app-tag>
                             </ng-container>
                             <ng-template #emptyState>
                                 <span>-</span>
@@ -241,13 +254,15 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <div class="col-xl-6 col-md-12" id="passeTemps">
                         <strong class="card-item-style"
                                 id="passeTempsLabel">{{ generateMessage("passeTemps") | translate}}</strong>
-                        <div class="card-value-style" id="passeTempsValue">
+                        <div class="card-value-style tag-container" id="passeTempsValue">
                             <ng-container
                                     *ngIf="centerOfInterest?.passeTemps && centerOfInterest?.passeTemps.length > 0; else emptyState">
-                    <span *ngFor="let item of centerOfInterest?.passeTemps; let i = index"
-                        [id]="'passeTemps-' + i" class="highlighted-item highlighted-item-passeTemps">
-                        {{ item }}
-                    </span>
+                                <app-tag *ngFor="let item of centerOfInterest?.passeTemps; let i = index"
+                                         [id]="'passeTemps-'+i"
+                                         [text]="item"
+                                         [color]="TagColor.GREEN2"
+                                         [size]="TagSize.SMALL"
+                                ></app-tag>
                             </ng-container>
                             <ng-template #emptyState>
                                 <span>-</span>

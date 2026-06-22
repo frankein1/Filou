@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import com.docaposte.ase.entity.Person;
 import com.docaposte.ase.enums.EnumPersonType;
 
+import jakarta.persistence.Transient;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -43,6 +44,7 @@ public class PersonDto {
     private String addressAdditionalDetails2;
     private String additionalRecipientDetails;
     private String departmentCode;
+    private DepartmentDto department;
 
     public Person toEntity() {
         return Person.builder()
@@ -62,5 +64,9 @@ public class PersonDto {
                 .city(city)
                 .postalCode(postalCode)
                 .build();
+    }
+
+    public String getFirstAndLastName() {
+        return getFirstName() + " " + getLastName();
     }
 }

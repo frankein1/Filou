@@ -10,6 +10,10 @@ import {ToastService} from "../../../../../shared/services/toast.service";
 import {PortraitService} from "../../../../service/portrait.service";
 import {DatePipe} from "@angular/common";
 import {AuthentificationService} from "../../../../../shared";
+import { ChildService } from 'src/app/child/service/child.service';
+import { SecurityService } from 'src/security/service/oauth-security.service';
+import {VerticalTab, VerticalTabElement} from "../../../../../shared/component/vertical-tab/vertical-tab-dto";
+import {TranslateService} from "@ngx-translate/core";
 
 @Component({
   selector: 'app-edit-center-of-interest-modal',
@@ -18,9 +22,8 @@ import {AuthentificationService} from "../../../../../shared";
   providers: [DatePipe]
 
 })
-export class EditCenterOfInterestModalComponent implements OnInit{
+export class EditCenterOfInterestModalComponent implements OnInit, VerticalTab{
   @Input() centerOfInterest: any;
-  activeTab: string = 'couleurEtAnimal';
   centerOfInterestForm: FormGroup;
   @ViewChild('foodInput') foodInput: ElementRef;
   @ViewChild('dislikeFoodInput') dislikeFoodInput: ElementRef;
@@ -34,7 +37,9 @@ export class EditCenterOfInterestModalComponent implements OnInit{
               private toastService: ToastService,
               private portraitService: PortraitService,
               private  datePipe : DatePipe,
-              private authentificationService: AuthentificationService) {
+              private  childService : ChildService,
+              private  securityService : SecurityService,
+              private translateService: TranslateService) {
     this.centerOfInterestForm = this.fb.group({
       animalPrefere: [''],
       couleurPreferee: [''],
@@ -46,6 +51,7 @@ export class EditCenterOfInterestModalComponent implements OnInit{
       passeTemps: this.fb.array([])
     });
   }
+
   ngOnInit(): void {
     if (this.centerOfInterest) {
       this.centerOfInterestForm.patchValue({
@@ -65,6 +71,24 @@ export class EditCenterOfInterestModalComponent implements OnInit{
     this.updateFormArray('seriesOuFilmsPreferes', this.centerOfInterest?.seriesOuFilmsPreferes || []);
     this.updateFormArray('livresOuBandesDessineesPreferes', this.centerOfInterest?.livresOuBandesDessineesPreferes || []);
     this.updateFormArray('passeTemps', this.centerOfInterest?.passeTemps || []);
+
+    //Init tab
+    this.tabs = this.genTabsVerticalTabs;
+    this.activeTab = this.tabs.length > 0 ? this.tabs[0] : null;
+  }
+
+  //Tab manager
+  tabs: VerticalTabElement[];
+  activeTab: VerticalTabElement;
+
+  onTabChange(newTab: VerticalTabElement): void {
+    this.activeTab = newTab;
+  }
+
+  get genTabsVerticalTabs(): VerticalTabElement[]{
+    return [{ label: this.translateService.instant(this.getGenericMessage("couleurEtAnimal")), value: 'couleurEtAnimal' },
+      { label: this.translateService.instant(this.getGenericMessage("alimentation")), value: 'alimentation' },
+      { label: this.translateService.instant(this.getGenericMessage("divertissement")), value: 'divertissement' }]
   }
 
   updateFormArray(arrayName: string, values: string[]) {
@@ -76,9 +100,7 @@ export class EditCenterOfInterestModalComponent implements OnInit{
     formArray.clear();
     values.forEach(value => formArray.push(this.fb.control(value)));
   }
-  setActiveTab(tab: string) {
-    this.activeTab = tab;
-  }
+
   get favoriteFoodsArray (): FormArray {
     return this.centerOfInterestForm.get('ceQuilAdoreManger') as FormArray;
   }
@@ -387,7 +409,8 @@ export class EditCenterOfInterestModalComponent implements OnInit{
   }
 
   generateMessage(messageType: string){
-    const userType = this.authentificationService.userCode === 'YOUNG' ? 'young_labels' : 'other_labels';
+    const user = this.securityService.getConnectedUser();
+    const userType = this.childService.isRoleChild(user) ? 'young_labels' : 'other_labels';
     return `menuProfilEnfant.menu4.${userType}.popupEditCenterOfInterest.${messageType}`;
   }
 

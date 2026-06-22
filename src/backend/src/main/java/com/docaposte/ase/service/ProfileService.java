@@ -5,14 +5,14 @@
 
 package com.docaposte.ase.service;
 
-import org.springframework.stereotype.Service;
-
 import com.docaposte.ase.entity.Profile;
 import com.docaposte.ase.enums.EnumProfile;
 import com.docaposte.ase.repository.ProfileRepository;
-
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Service
 @AllArgsConstructor
@@ -35,5 +35,9 @@ public class ProfileService {
 
     public Profile findByProfileIdExt(long id){
         return profileRepository.findByProfileIdExt(id);
+    }
+
+    public List<Profile> findAll() {
+        return profileRepository.findAll();
     }
 }

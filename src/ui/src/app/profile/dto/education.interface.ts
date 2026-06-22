@@ -12,14 +12,14 @@ interface Members {
 }
 
 export interface Education {
-    course: string;
-    options: string[];
-    cafeteriaDays: string;
-    attendanceDays: string;
-    etablissement: string;
+    course?: string;
+    options?: string[];
+    cafeteriaDays?: string;
+    attendanceDays?: string;
+    etablissement?: string;
     anneeScolaire: string;
-    address: string;
-    phone: string;
-    linkPronote: string;
-    members: Members[];   // Array of members
+    address?: string;
+    phone?: string;
+    linkPronote?: string;
+    members?: Members[];
 }

@@ -11,17 +11,36 @@ import { TranslateService } from "@ngx-translate/core";
 import { HealthService } from "../../../../service/health.service";
 import { Health } from 'src/app/profile/dto/health.interface';
 import {DatePipe} from "@angular/common";
+import {
+    VerticalTab,
+    VerticalTabElement
+} from "../../../../../shared/component/vertical-tab/vertical-tab-dto";
 
 @Component({
     selector: 'app-edit-healthy-modal',
     templateUrl: './edit-healthy-modal.component.html',
     styleUrl: './edit-healthy-modal.component.scss'
 })
-export class EditHealthyModalComponent implements OnInit {
+export class EditHealthyModalComponent implements OnInit, VerticalTab {
     @Input() healthyData: Health;
-    activeTab: string = 'profil';
     profilMedicalForm: FormGroup;
     selectedSuiviIndex: number = 0;
+
+    //TAB MANAGER
+    tabs: VerticalTabElement[];
+    activeTab: VerticalTabElement;
+
+    onTabChange(newTab: VerticalTabElement): void {
+        this.activeTab = newTab;
+    }
+
+    get genTabsVerticalTabs(): VerticalTabElement[] {
+        return [
+            { label: this.translate.instant('menuProfilEnfant.popupHealthy.profil'), value: 'profil' },
+            { label: this.translate.instant('menuProfilEnfant.popupHealthy.medecinTrait'), value: 'medecinTrait' },
+            { label: this.translate.instant('menuProfilEnfant.popupHealthy.suiviMedic'), value: 'suiviMedic' }
+        ];
+    }
 
     constructor(public activeModal: NgbActiveModal, private fb: FormBuilder, private healthService: HealthService,
         private toastService: ToastService, private translate: TranslateService, private  datePipe : DatePipe) {
@@ -35,6 +54,9 @@ export class EditHealthyModalComponent implements OnInit {
             medecinPhone: ['', [Validators.pattern(/^(?:\d{2}[ .-]?){4}\d{2}$/)]],
             medicalFollowUps: this.fb.array([])
         });
+
+        this.tabs = this.genTabsVerticalTabs;
+        this.activeTab = this.tabs.length > 0 ? this.tabs[0] : null;
     }
 
     get appareillages(): FormArray {
@@ -266,10 +288,6 @@ export class EditHealthyModalComponent implements OnInit {
         }
     }
 
-    setActiveTab(tab: string) {
-        this.activeTab = tab;
-    }
-
 
     saveChanges() {
 
@@ -297,7 +315,7 @@ export class EditHealthyModalComponent implements OnInit {
             ...updatedData,
             lastEdit: currentDate
         };
-        const childId = localStorage.getItem('childId');
+        const childId = sessionStorage.getItem('childId');
         this.healthService.putHealth(payload).subscribe({
             next: () => {
                 this.onUpdateSuccess();

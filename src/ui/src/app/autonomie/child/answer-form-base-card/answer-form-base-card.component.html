@@ -11,9 +11,13 @@ SPDX-License-Identifier: AGPL-3.0-only
     </div>
     <h2 id="card-title"> {{card.cardLabel}}</h2>
     <div class="links">
-        <a id="link-{{i}}" *ngFor="let url of card.formLinks; let i = index" class="base-link-container" href="{{url?.url}}" target="_blank" (click)="onUrlClicked(url)">
-            <div>{{url?.title}}</div>
-            <img src="../../../../assets/images/forms/square_arrow_up_right.svg" class="image-icon">
-        </a>
+        <app-link *ngFor="let url of card.formLinks; let i = index"
+                [id]="'link-' + i"
+                [type]="LinkType.ACCESS_LINK"
+                text_to_show="{{url?.title}}"
+                href="{{url?.url}}"
+                [externalLink]="true"
+                (click)="onUrlClicked(url)"
+        />
     </div>
 </div>

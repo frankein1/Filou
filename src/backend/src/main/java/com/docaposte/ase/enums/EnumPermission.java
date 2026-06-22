@@ -23,5 +23,7 @@ public enum EnumPermission {
     SLEEP_VIEW,
     HYGIENE_VIEW,
     MEAL_VIEW,
-    ADMIN_EDIT
+    ADMIN_EDIT,
+    AUTONOMY_LIST_VIEW,
+    AUTONOMY_MANAGE_VIEW
 }

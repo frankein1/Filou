@@ -9,6 +9,7 @@ import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
 import { AlertComponent } from 'src/app/shared/component/alert/alert.component';
 import { DocumentService } from 'src/app/shared/services/document.service';
 import { SouvenirService } from '../../service/souvenir.service';
+import {TagColor, TagSize} from "../../../shared/constants/tag.enum";
 
 @Component({
   selector: 'app-modal-move-souvenir',
@@ -95,5 +96,8 @@ export class ModalMoveSouvenir implements OnInit{
   close() {
     this.activeModal.dismiss();
   }
+
+  protected readonly TagColor = TagColor;
+  protected readonly TagSize = TagSize;
 }
 

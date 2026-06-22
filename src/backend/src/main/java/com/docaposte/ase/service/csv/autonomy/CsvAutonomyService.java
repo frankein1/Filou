@@ -8,16 +8,18 @@ package com.docaposte.ase.service.csv.autonomy;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.docaposte.ase.service.FormLinkService;
-import com.docaposte.ase.service.FormService;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.docaposte.ase.csv.dto.ErrorLineCsvDto;
+import com.docaposte.ase.csv.dto.ReportCsvDto;
 import com.docaposte.ase.entity.Department;
 import com.docaposte.ase.entity.forms.Answer;
 import com.docaposte.ase.entity.forms.FormLink;
@@ -35,6 +37,8 @@ import com.docaposte.ase.repository.FormLinkRepository;
 import com.docaposte.ase.repository.QuestionRepository;
 import com.docaposte.ase.repository.QuestionsGroupRepository;
 import com.docaposte.ase.repository.ThematicSheetRepository;
+import com.docaposte.ase.service.FormLinkService;
+import com.docaposte.ase.service.FormService;
 import com.docaposte.ase.util.CommonUtils;
 
 import jakarta.transaction.Transactional;
@@ -53,7 +57,6 @@ public class CsvAutonomyService {
     private final FormLinkCategoryRepository formLinkCategoryRepository;
     private final QuestionsGroupRepository questionsGroupRepository;
     private final FormLinkService formLinkService;
-    private final FormService formService;
 
     int insertedCount = 0;
     int updatedCount = 0;
@@ -75,11 +78,16 @@ public class CsvAutonomyService {
         this.questionsGroupRepository = questionsGroupRepository;
         this.formLinkCategoryRepository = formLinkCategoryRepository;
         this.formLinkService = formLinkService;
-        this.formService = formService;
     }
 
-    public void readAutonomyCsv(MultipartFile file, String codeDepartement) throws IOException, InterruptedException {
+    public ResponseEntity<ReportCsvDto> readAutonomyCsv(MultipartFile file, String codeDepartement) throws IOException, InterruptedException {
         long startTime = System.currentTimeMillis();
+
+        ReportCsvDto reportCsvDtos = new ReportCsvDto();
+        reportCsvDtos.setErrors(new ArrayList<>());
+
+        Long lineNumber = 1L;
+
         log.info("Starting Autonomy CSV Import for department: {}", codeDepartement);
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(file.getInputStream()))) {
@@ -89,8 +97,8 @@ public class CsvAutonomyService {
             //VARIABLES DURING PROCESSING
             Department currentDepartment = null;
             HashMap<Integer, Answer> answersPreviouslySave = new HashMap<>();
-
-            int lineNumber = 1;
+            ArrayList<SubQuestionGeneration> subQuestionsToGenerate = new ArrayList<>();
+            Long previousCurrentThematicId = null;
 
             //TRAITEMENT DU FICHIER CSV
             while ((line = reader.readLine()) != null) {
@@ -117,7 +125,14 @@ public class CsvAutonomyService {
 
                 String[] mandatoryValues = {localThematicId, thematicTitle, localIdQuestion, questionText, questionType, localIdAnswer, answerText};
 
-                checkIfMandatoryFieldsArePresent(mandatoryValues);
+                try{
+                    checkIfMandatoryFieldsArePresent(mandatoryValues);
+                }
+                catch (IllegalArgumentException e) {
+                    log.error("Erreur à la ligne {} : {}", lineNumber, e.getMessage());
+                    return ResponseEntity.badRequest()
+                            .body(new ReportCsvDto(e.getMessage(), 0, 0, new ArrayList<>(), null));
+                }
 
                 //si le département n'est pas encore trouvé, on le cherche
                 if (currentDepartment == null) {
@@ -125,36 +140,111 @@ public class CsvAutonomyService {
                     //normalement, la recherche ne devrait pas renvoyer null car les user sont déjà créé (import CSV déjà effectué)
                     if (currentDepartment == null) {
                         log.error("Le département avec l'ID {} n'existe pas", codeDepartement);
-                        return;
+                        return ResponseEntity.badRequest()
+                                .body(new ReportCsvDto("Le département avec le code " + codeDepartement + " n'existe pas", 0, 0, new ArrayList<>(), null));
                     }
                 }
 
-                ThematicSheet currThematicSheet = saveOrEditThematicSheet(localThematicId, thematicTitle, currentDepartment);
-                //on enregistre la question
-                Question currentQuestion = saveOrEditQuestion(
-                        currThematicSheet,
-                        localIdQuestion,
-                        questionText,
-                        questionType,
-                        subQuestionReference,
-                        answersPreviouslySave,
-                        codeDepartement);
+                if(previousCurrentThematicId == null) {previousCurrentThematicId = Long.parseLong(localThematicId);}
 
-                //on enregistre la reponse associée à la question
-                Answer associatedAnswer = saveOrEditAnswer(currentQuestion, answerText, localIdAnswer, answerScore,
-                        answerURL, answerURLCategory, answerUrlTitle, answerURLAge,
-                        lineNumber, codeDepartement
-                );
-                //on passe sur une nouvelle fiche, on vide la map (pour vider la memoire)
-                if (Integer.parseInt(localIdQuestion) == 1) {
+                //on traite les sous-questions avant de passer à la question suivante
+                if (Long.parseLong(localThematicId) != previousCurrentThematicId) {
+                    //on traite les sous-questions
+                    // (traitement en dernier pour tout traiter dans tous les cas (si des fois la sous-questions n'existaient pas encore))
+                    for(SubQuestionGeneration subQuestionInfos : subQuestionsToGenerate) {
+                        try{
+                            generateSubQuestion(subQuestionInfos, answersPreviouslySave);
+                        }
+                        catch (Exception e) {
+                            reportCsvDtos.getErrors().add(
+                                    new ErrorLineCsvDto(
+                                            lineNumber,
+                                            List.of("Erreur à la génération d'une sous-question : " + e.getMessage())
+                                    )
+                            );
+                        }
+                    }
                     answersPreviouslySave.clear();
+                    subQuestionsToGenerate.clear();
+                    previousCurrentThematicId = Long.parseLong(localThematicId);
                 }
-                answersPreviouslySave.put(Integer.valueOf(localIdAnswer), associatedAnswer);
+
+                ThematicSheet currThematicSheet = null;
+                try{
+                    currThematicSheet = saveOrEditThematicSheet(localThematicId, thematicTitle, currentDepartment);
+                }catch (Exception e){
+                    log.error("Erreur à la génération d'une fiche thématique : {}", e.getMessage());
+                    reportCsvDtos.getErrors().add(new ErrorLineCsvDto(
+                            lineNumber,
+                            List.of(e.getMessage())
+                    ));
+                    //skip to next line
+                    continue;
+                }
+                //on enregistre la question
+                Question currentQuestion = null;
+
+                try{
+                    currentQuestion = saveOrEditQuestion(
+                            currThematicSheet,
+                            localIdQuestion,
+                            questionText,
+                            questionType,
+                            subQuestionReference,
+                            currentDepartment,
+                            subQuestionsToGenerate);
+                }
+                catch (Exception e){
+                    log.error("Erreur à la génération d'une question : {}", e.getMessage());
+                    reportCsvDtos.getErrors().add(new ErrorLineCsvDto(
+                            lineNumber,
+                            List.of(e.getMessage())
+                    ));
+                    //skip to next line
+                    continue;
+                }
+
+                if(!questionType.equals(QuestionType.TEXT.name())) {
+                    Answer associatedAnswer = null;
+                    try{
+                        associatedAnswer = saveOrEditAnswer(currentQuestion, answerText, localIdAnswer, answerScore,
+                                answerURL, answerURLCategory, answerUrlTitle, answerURLAge,
+                                currentDepartment
+                        );
+                    }
+                    catch (Exception e){
+                        String errorMessage = "Erreur à la génération d'une réponse : " + e.getMessage();
+                        log.error(errorMessage);
+                        reportCsvDtos.getErrors().add(new ErrorLineCsvDto(
+                                lineNumber,
+                                List.of(errorMessage)
+                        ));
+                    }
+                    if(associatedAnswer != null) {
+                        answersPreviouslySave.put(Integer.valueOf(localIdAnswer), associatedAnswer);
+                    }
+                }
                 lineNumber++;
             }
         } catch (IOException e) {
-            log.error("Erreur lors de la lecture du fichier CSV", e);
+            String errorMessage = "Erreur lors de la lecture du fichier CSV : " + e.getMessage();
+            log.error(errorMessage);
+            reportCsvDtos.getErrors().add(
+                    new ErrorLineCsvDto(
+                            lineNumber,
+                            List.of(errorMessage)
+                    )
+            );
             cleanCounts();
+            return ResponseEntity.badRequest()
+                    .body(new ReportCsvDto(
+                            errorMessage,
+                            Math.toIntExact(insertedCount),
+                            Math.toIntExact(updatedCount),
+                            reportCsvDtos.getErrors(),
+                            null
+                            )
+                    );
         }
 
         long endTime = System.currentTimeMillis();
@@ -162,14 +252,25 @@ public class CsvAutonomyService {
         log.info("Traitement du fichier CSV pour l'autonomie terminé en {} ms", duration);
         log.info("Nombre d'insertions en base : {}", insertedCount);
         log.info("Nombre de mises à jour en base : {}", updatedCount);
-        this.cleanCounts();
+
+        reportCsvDtos.setNbElementsCreated(insertedCount);
+        reportCsvDtos.setNbElementsUpdated(updatedCount);
+        if(reportCsvDtos.getErrors().isEmpty()){
+            reportCsvDtos.setMessage("Import CSV pour l'autonomie terminé avec succès");
+        } else {
+            reportCsvDtos.setMessage("Import CSV pour l'autonomie terminé avec des erreurs");
+        }
+
+        cleanCounts();
+        return ResponseEntity.ok(reportCsvDtos);
     }
 
     @Transactional
     protected FormLink generateFormLink(Answer answerOBJ, String answerURL, String answerURLCategory, String title, String age,
-                                        String codeDepartement) {
+                                        Department currentDepartment) {
         //on regarde si la réponse a déjà un lien vers un formulaire
         if (answerOBJ.getFormLinkId() != null && isEmptyURLParameters(answerURL, answerURLCategory, title)) {
+            //Si oui -> on supprime le lien (on en veut plus)
             Long formLinkIdToDelete = answerOBJ.getFormLinkId();
             //on supprimes d'abord les relations avant de supprimer le lien
             answerOBJ.setFormLinkId(null);
@@ -179,16 +280,22 @@ public class CsvAutonomyService {
             return null;
         }
 
-        //on regarde si tous les champs sont complétés
-        if (isCorrectURLParameters(answerURL, answerURLCategory, title)) {
+        boolean isCorrectURLParameters;
+        try{
+            isCorrectURLParameters = isCorrectURLParameters(answerURL, answerURLCategory, title);
+        } catch (BadRequestException e) {
+            throw new BadRequestArgumentsException(e.getMessage());
+        }
 
+        //on regarde si tous les champs sont complétés
+        if (isCorrectURLParameters) {
             String urlAge = age;
 
             boolean isAgeCorrect = StringUtils.isNumeric(urlAge);
 
             if (!StringUtils.isEmpty(urlAge) && !isAgeCorrect) {
-                log.error("Age {} is not a valid number ", urlAge);
-                throw new BadRequestException(String.format("Age %s is not a valid number ", urlAge));
+                String errorMessage = "Age " + urlAge + " is not a valid number ";
+                throw new BadRequestException(errorMessage);
             } else if (StringUtils.isEmpty(urlAge)) {
                 urlAge = "0"; // Default age if not provided
             }
@@ -207,17 +314,13 @@ public class CsvAutonomyService {
                 //on traduit la categorie
                 FormLinkCategory categoryToAdd = this.formLinkCategoryRepository.findByFrCategory(answerURLCategory);
                 if (categoryToAdd == null) {
-                    log.error("La catégorie renseignée pour le formulaire `{}` n'existe pas", answerURLCategory);
-                    throw new BadRequestException("La catégorie renseignée pour le formulaire " + answerURLCategory + " n'existe pas");
+                    String errorMessage = "La catégorie renseignée pour le formulaire `" + answerURLCategory + " n'existe pas";
+                    throw new BadRequestException(errorMessage);
                 }
-                Department departmentToAddFormLink = this.departmentRepository.findByCode(codeDepartement);
-                if (departmentToAddFormLink == null) {
-                    log.error("Le département avec le code {} n'existe pas", codeDepartement);
-                    throw new BadRequestException("Le département avec le code " + codeDepartement + " n'existe pas");
-                }
+
                 if (formLink != null) {
                     FormLink formLinkUpdated = formLinkRepository.save(formLinkService.createFormLink(
-                            answerURL, categoryToAdd, urlAge, title, departmentToAddFormLink, false));
+                            answerURL, categoryToAdd, urlAge, title, currentDepartment, false));
 
                     incrementUpdateCount();
                     //on retourne le lien mis à jour
@@ -228,21 +331,18 @@ public class CsvAutonomyService {
             else {
                 FormLinkCategory categoryToAdd = this.formLinkCategoryRepository.findByFrCategory(answerURLCategory);
                 if (categoryToAdd == null) {
-                    log.error("La catégorie renseignée pour le formulaire `{}` n'existe pas", answerURLCategory);
-                    throw new BadRequestException("La catégorie renseignée pour le formulaire " + answerURLCategory + " n'existe pas");
+                    String errorMessage = "La catégorie renseignée pour le formulaire `" + answerURLCategory + "` n'existe pas";
+                    throw new BadRequestException(errorMessage);
                 }
-                Department departmentToAddFormLink = this.departmentRepository.findByCode(codeDepartement);
-                if (departmentToAddFormLink == null) {
-                    log.error("Le département avec le code {} n'existe pas", codeDepartement);
-                    throw new BadRequestException("Le département avec le code " + codeDepartement + " n'existe pas");
-                }
+
                 FormLink formLinkUpdated = formLinkRepository.save(formLinkService.createFormLink(
-                        answerURL, categoryToAdd, urlAge, title, departmentToAddFormLink, false));
+                        answerURL, categoryToAdd, urlAge, title, currentDepartment, false));
 
                 incrementInsertedCount();
                 return formLinkUpdated;
             }
-        } else if (isEmptyURLParameters(answerURL, answerURLCategory, title)) {
+        }
+        else if (isEmptyURLParameters(answerURL, answerURLCategory, title)) {
             //il n'y a aucune information dans aucune colonne, on ne fait rien
             return null;
         }
@@ -252,14 +352,13 @@ public class CsvAutonomyService {
 
     private Answer saveOrEditAnswer(Question currentQuestion, String answerText, String localIdAnswer, String answerScore,
                                     String answerURL, String answerURLCategory, String answerUrlTitle, String answerURLAge,
-                                    int lineNumber, String codeDepartement
+                                    Department currentDepartment
     ) {
-        boolean isNewValue = false;
+        boolean isNewAnswer = false;
 
         //si la question est de type TEXT, on ne génère pas de réponse
-        if (currentQuestion.getQuestionType() == QuestionType.TEXT) {
-            return null;
-        } else {
+        if (currentQuestion.getQuestionType() == QuestionType.TEXT) {return null;}
+        else {
             //on regarde si la réponse existe déjà
             //on cherche par questionId
             List<Answer> answers = answerRepository.findAllByQuestionId(currentQuestion.getId());
@@ -271,46 +370,36 @@ public class CsvAutonomyService {
             //s'il n'y en a pas, on en créé une nouvelle
             if (matchedAnswers.isEmpty()) {
                 answer = new Answer();
-                isNewValue = true;
+                isNewAnswer = true;
             }
             //une réponse existe deja, on la modifie
             else if (matchedAnswers.size() == 1) {
                 answer = matchedAnswers.getFirst();
             } else {
-                log.error("Plusieurs réponses trouvées avec le même id local : {}", localIdAnswer);
-                return null;
+                String errorMessage = "Plusieurs réponses trouvées avec le même id local : " + localIdAnswer;
+                throw new BadRequestArgumentsException(errorMessage);
             }
             //on regarde si la réponse a un lien vers un formulaire
             FormLink formLink = null;
             try {
-                formLink = generateFormLink(answer, answerURL, answerURLCategory, answerUrlTitle, answerURLAge, codeDepartement);
+                formLink = generateFormLink(answer, answerURL, answerURLCategory, answerUrlTitle, answerURLAge, currentDepartment);
             } catch (Exception e) {
-                log.error("Erreur lors du traitement de la ligne " + lineNumber + " : {}", e.getMessage());
-                throw new BadRequestArgumentsException("Erreur lors du traitement de la ligne " + lineNumber + " : " + e.getMessage());
+                String errorMessage = "Erreur lors de la génération du lien pour la réponse " + localIdAnswer + " : " + e.getMessage();
+                throw new BadRequestArgumentsException(errorMessage);
             }
 
-            String score = answerScore;
-
-            boolean isAgeCorrect = StringUtils.isNumeric(score);
-
-            if (!StringUtils.isEmpty(score) && !isAgeCorrect) {
-                log.error("Age {} is not a valid number ", score);
-                throw new BadRequestException(String.format("Score %s is not a valid number ", score));
-            }
+            boolean isScoreCorrect = !StringUtils.isEmpty(answerScore) && StringUtils.isNumeric(answerScore);
 
             //on créé / mets à jour la question
             answer.setQuestion(currentQuestion);
             answer.setText(answerText);
-            answer.setScore(answerScore.isEmpty() ? null : Integer.parseInt(answerScore));
+            answer.setScore(isScoreCorrect ? Integer.parseInt(answerScore) : null);
             answer.setFormLinkId(formLink != null ? formLink.getId() : null);
             answer.setExternalId(Long.parseLong(localIdAnswer));
             //on ne mets pas à jour le questionGroupId ici, car il est mis à jour dans la méthode generateSubQuestion lors de l'appel à la question
             Answer answerUpdated = answerRepository.save(answer);
-            if (isNewValue) {
-                this.incrementInsertedCount();
-            } else {
-                this.incrementUpdateCount();
-            }
+            if (isNewAnswer) {this.incrementInsertedCount();}
+            else {this.incrementUpdateCount();}
             return answerUpdated;
         }
     }
@@ -318,10 +407,9 @@ public class CsvAutonomyService {
     private Question saveOrEditQuestion(
             ThematicSheet currThematicSheet,
             String localIdQuestion, String questionText, String questionType, String subQuestionReference,
-            HashMap<Integer, Answer> answersInThematic,
-            String codeDepartement) {
+            Department currentDepartment, ArrayList<SubQuestionGeneration> subQuestionsToGenerate) {
 
-        boolean isNewValue = false;
+        boolean isNewQuestion = false;
 
         //on regarde si la question existe déjà
         List<Question> questions = questionRepository.findAllByThematicSheetId(currThematicSheet.getId());
@@ -334,14 +422,14 @@ public class CsvAutonomyService {
         //s'il n'y en a pas, on en créé une nouvelle
         if (matchedQuestions.isEmpty()) {
             question = new Question();
-            isNewValue = true;
+            isNewQuestion = true;
         }
         //une question existe deja, on la modifie
         else if (matchedQuestions.size() == 1) {
             question = matchedQuestions.getFirst();
         } else {
-            log.error("Plusieurs questions trouvées avec le même id local : {}", localIdQuestion);
-            return null;
+            String errorMessage = "Plusieurs questions trouvées avec le même id local : " + localIdQuestion;
+            throw new RuntimeException(errorMessage);
         }
 
         //on ajoute / remplace par les valeurs reçues
@@ -351,11 +439,11 @@ public class CsvAutonomyService {
         question.setExternalId(Long.valueOf(localIdQuestion));
         //si la question que l'on doit enregistrer possède une sous-question
         if (!subQuestionReference.isEmpty()) {
-            generateSubQuestion(question, subQuestionReference, answersInThematic, codeDepartement);
+            subQuestionsToGenerate.add(new SubQuestionGeneration(question, subQuestionReference, currentDepartment));
         }
         //on mets à jour en base la question
         Question questionUpdated = questionRepository.save(question);
-        if (isNewValue) {
+        if (isNewQuestion) {
             incrementInsertedCount();
         } else {
             incrementUpdateCount();
@@ -366,24 +454,34 @@ public class CsvAutonomyService {
     /**
      * Generate sub-question and link it to the answer that invokes it
      *
-     * @param question             is the sub-question to save / update
-     * @param subQuestionReference is the reference of the answer that invokes it
+     * @param subQuestionInfos contains the information about the sub-question to generate
      * @param answersInThematic    is the list of answers already saved in the thematic sheet
      *                             (allow us to find the answer that invokes the sub-question in the same theamaticSheet)
      */
-    private void generateSubQuestion(Question question, String subQuestionReference, HashMap<Integer, Answer> answersInThematic, String codeDepartement) {
+    private void generateSubQuestion(SubQuestionGeneration subQuestionInfos, HashMap<Integer, Answer> answersInThematic) {
+        boolean isNewSubQuestion = false;
+
+        Question question = subQuestionInfos.getQuestion();
+        String subQuestionReference = subQuestionInfos.getSubQuestionReference();
+        Department currentDepartment = subQuestionInfos.getCurrentDepartment();
 
         //on cherche la reponse qui invoque cette sous-question
+        //on part du principe qu'elle a été créée avant dans le fichier CSV
         Answer answer = answersInThematic.get(Integer.valueOf(subQuestionReference));
 
         if (answer == null) {
-            log.error("La question {} n'existe pas dans la feuille thématique {}", subQuestionReference, question.getThematicSheet().getTitle());
-            return;
+            //c'est peut-être un nouvel ajout qui ne suit pas l'ordre, on doit chercher en base toutes les réponses en base qui ont cet externalId de question
+            answer = getAnswerByExternalIdForSpecificDepartment(Long.parseLong(subQuestionReference), currentDepartment);
+            if(answer == null){
+                String error = "La question " + subQuestionReference + " n'existe pas / la question mere est de type TEXT, pas de sous-question possible";
+                throw new RuntimeException(error);
+            }
         }
 
         //on regarde en base si le groupe de sous-question existe déjà
         //on cherche la reponse qui invoque la sous-question (chercher par id externe ET par departement [il existe plusieurs fois le même id externe])
-        Answer answerInBase = getAnswerByExternalIdForSpecificDepartment(Long.parseLong(subQuestionReference), codeDepartement);
+        Answer answerInBase = getAnswerByExternalIdForSpecificDepartment(Long.parseLong(subQuestionReference), currentDepartment);
+
         QuestionsGroup questionGroup = null;
         if (answerInBase != null && answerInBase.getQuestionsGroupId() != null) {
             questionGroup = questionsGroupRepository.findById(answerInBase.getQuestionsGroupId().getGroupId()).orElse(null);
@@ -397,14 +495,16 @@ public class CsvAutonomyService {
         //le groupe n'existe pas, on en créé un nouveau
         else {
             questionGroup = questionsGroupRepository.save(new QuestionsGroup());
-            incrementInsertedCount();
+            isNewSubQuestion = true;
+            question.setQuestionsGroupId(questionGroup);
         }
         //on met à jour le groupe de sous-question pour la reponse qui invoque la question
         answer.setQuestionsGroupId(questionGroup);
         answerRepository.save(answer);
-        incrementUpdateCount();
-        //on mets a jour la question avec le groupe de sous-question
-        question.setQuestionsGroupId(questionGroup);
+        questionRepository.save(question);
+        if(!isNewSubQuestion){incrementUpdateCount();}
+        else{incrementInsertedCount();}
+
     }
 
     private void checkIfMandatoryFieldsArePresent(String[] values) {
@@ -430,7 +530,7 @@ public class CsvAutonomyService {
             if (thematicTitle.isEmpty() || localThematicId.isEmpty() ||
                     localIdQuestion.isEmpty() || questionText.isEmpty() || questionType.isEmpty() ||
                     answerText.isEmpty() || localIdAnswer.isEmpty()) {
-                log.error("❌ Tous les champs obligatoires doivent être remplis");
+                log.error("Tous les champs obligatoires doivent être remplis");
                 throw new IllegalArgumentException("Tous les champs obligatoires doivent être remplis");
             }
         }
@@ -465,20 +565,21 @@ public class CsvAutonomyService {
             return thematicSheetCreated;
         } else if (matchedSheets.size() == 1) {
             //une fiche existe deja, on la modifie
-            ThematicSheet thematicSheet = matchedSheets.get(0);
+            ThematicSheet thematicSheet = matchedSheets.getFirst();
             thematicSheet.setTitle(thematicTitle);
             ThematicSheet thematicSheetUpdated = thematicSheetRepository.save(thematicSheet);
             incrementUpdateCount();
             return thematicSheetUpdated;
         } else {
-            log.error("Plusieurs fiches thématiques trouvées avec le même id local : {}", localThematicId);
-            return null;
+            String errorMessage = "Plusieurs fiches thématiques trouvées avec le même id local : " + localThematicId;
+            log.error(errorMessage);
+            throw new RuntimeException(errorMessage);
         }
     }
 
-    private Answer getAnswerByExternalIdForSpecificDepartment(Long externalId, String codeDepartement) {
+    private Answer getAnswerByExternalIdForSpecificDepartment(Long externalId, Department currentDepartment) {
         //on fait la correlation entre le code de departement et l'id
-        Long departmentId = departmentRepository.findByCode(codeDepartement).getId();
+        Long departmentId = currentDepartment.getId();
 
         //on cherche toutes les réponses qui ont le même id externe
         List<Answer> answers = answerRepository.findAllByExternalId(externalId);
@@ -492,8 +593,10 @@ public class CsvAutonomyService {
         else if (answers.size() == 1) {
             return answers.getFirst();
         } else {
-            log.error("Plusieurs réponses trouvées avec le même ID externe {} et pour le même codeDepartement {}", externalId, codeDepartement);
-            return null;
+            String errorMessage =
+                    "Plusieurs réponses trouvées avec le même ID externe " + externalId
+                    + " et pour le même codeDepartement " + currentDepartment.getId();
+            throw new RuntimeException(errorMessage);
         }
     }
 
@@ -511,7 +614,6 @@ public class CsvAutonomyService {
     }
 
     private boolean isEmptyURLParameters(String answerURL, String answerURLCategory, String answerUrlTitle) {
-
         return StringUtils.isAllEmpty(answerURL, answerURLCategory, answerUrlTitle);
     }
 
@@ -523,8 +625,8 @@ public class CsvAutonomyService {
     private boolean isGoodFormLinkCategory(String answerURLCategory) {
         FormLinkCategory toLook = this.formLinkCategoryRepository.findByFrCategory(answerURLCategory);
         if (toLook == null) {
-            log.error("La catégorie de lien de formulaire `{}` n'existe pas", answerURLCategory);
-            throw new BadRequestException("La catégorie de lien de formulaire " + answerURLCategory + " n'existe pas");
+            String errorMessage = "La catégorie de lien de formulaire `" + answerURLCategory + "` n'existe pas";
+            throw new BadRequestException(errorMessage);
         }
         return toLook != null;
     }

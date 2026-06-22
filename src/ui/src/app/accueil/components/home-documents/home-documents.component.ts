@@ -5,7 +5,7 @@
 
 import { Component, Input } from "@angular/core";
 import { UtilsService } from "src/app/shared";
-import { User } from "src/app/shared/models/user";
+import { ProfileType, User } from "src/app/shared/models/user";
 import { DocumentDto } from "src/app/shared/models/document-dto";
 import { ChildService } from "src/app/child/service/child.service";
 import { Router } from "@angular/router";
@@ -33,7 +33,8 @@ export class HomeDocumentsComponent {
     private documentService: DocumentService,
     private router: Router,
     private toastService: ToastService,
-    private navigationService: NavigationService
+    private navigationService: NavigationService,
+    private childService: ChildService
   ) {}
 
   ngOnInit() {
@@ -73,8 +74,7 @@ export class HomeDocumentsComponent {
   }
 
   buildMessage(){
-    const codes = ['YOUNG', 'YOUNG_ADULT'];
-    this.noRightMessage = codes.some(code => this.user.profile.code.includes(code)) ?
+    this.noRightMessage = this.childService.isRoleChild(this.user) ?
       "Pour accéder à cette partie, contacte ton référent" :
       "Pour accéder à cette partie, contactez le référent de l'enfant";
   }

@@ -11,10 +11,8 @@ SPDX-License-Identifier: AGPL-3.0-only
 <div id="left-menu" class="left-menu-style align-items-center align-items-sm-start">
     <div id="menu-content" class="menu-responsive w-100">
         <div id="mobile-header-row" class="row d-flex align-items-center justify-content-between hide-on-large">
-            <div id="close-button-col" class="col-12 d-flex justify-content-end">
-                <div id="close-menu-btn" (click)="closeMenu()" aria-label="Close menu" class="btn-close-menu">
-                    <i id="close-menu-icon" class="bi bi-x"></i>
-                </div>
+            <div id="close-menu-btn" (click)="closeMenu()" aria-label="Close menu" class="btn-close-menu">
+                <i id="close-menu-icon" class="bi bi-x"></i>
             </div>
         </div>
         <div class="header-profil d-flex">
@@ -40,28 +38,45 @@ SPDX-License-Identifier: AGPL-3.0-only
             <img id="back-to-children-icon" alt="logout" src="assets/images/menu/exit.svg" class="cursor-pointer "/>
             <span id="back-to-children-text" class="ms-2 d-sm-inline">{{ 'leftMenu.back' | translate }}</span>
         </button>
-        <div class="options-div">
-            <ul id="menu-list" class="fs-3 nav nav-pills flex-grow-1 mt-large">
-                <li *ngFor="let entry of filteredMenuList" id="menu-{{entry.code}}" class="nav-item w-100 position-relative"
-                    (mouseenter)="mouseEnter(entry)" (mouseleave)="mouseLeave(entry)" (click)="closeMenu()">
-                    <a id="menu-{{entry.code}}-link" routerLinkActive="active" class="nav-link align-middle px-2 mb-2 d-flex justify-content-between"
-                       [routerLink]="entry.route">
+        <nav class="options-div" role="navigation" aria-label="Menu principal">
+            <ul id="menu-list" class="fs-3 nav nav-pills flex-grow-1 mt-large" role="menubar">
+                <li *ngFor="let entry of filteredMenuList"
+                    id="menu-{{entry.code}}"
+                    class="nav-item w-100 position-relative"
+                    role="none"
+                    (mouseenter)="mouseEnter(entry)"
+                    (mouseleave)="mouseLeave(entry)">
+
+                    <a
+                       aria-label="naviguer vers l'onglet {{entry.label}}"
+                       id="menu-{{entry.code}}-link"
+                       routerLinkActive="active"
+                       (click)="closeMenu()"
+                       #rla="routerLinkActive"
+                       class="nav-link align-middle px-2 mb-1 d-flex justify-content-between"
+                       [routerLink]="entry.route"
+                       [title]="rla.isActive ? (entry.label + ' en cours de consultation') : null"
+                       role="menuitem">
+
                         <div>
-                            <img id="menu-{{entry.code}}-icon" [src]="getIconMenuEntry(entry)" alt="Accueil" class="icon"/>
+                            <img id="menu-{{entry.code}}-icon"
+                                 [src]="getIconMenuEntry(entry)"
+                                 alt=""
+                                 class="icon" />
                             <span id="menu-{{entry.code}}-text" class="ms-2 typo-body-small-bold">{{ entry.label }}</span>
                         </div>
+
                         <span *ngIf="entry.code === 'notif' && notificationCount > 0"
-                              class="badge text-bg-light custom-badge">
-                            {{ notificationCount }}
-                        </span>
+                              class="badge text-bg-light custom-badge"
+                              aria-label="{{ notificationCount }} notifications non lues">{{ notificationCount }}</span>
                     </a>
+
                 </li>
             </ul>
+        </nav>
+
+        <div id="bottom-left-icon" class="bottom-left-icon d-flex justify-content-center align-items-center">
+            <img id="menu-icon" alt="Decorative image" class="responsive-img" src="assets/images/commun/Menu.svg"/>
         </div>
     </div>
-    <!-- L'icone centrée dans le div au milieu -->
-    <div id="bottom-left-icon" class="bottom-left-icon d-flex justify-content-center align-items-center">
-        <img id="menu-icon" alt="Decorative image" class="responsive-img" src="assets/images/commun/Menu.svg"/>
-    </div>
-
 </div>

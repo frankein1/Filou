@@ -21,16 +21,23 @@ public class AnswerFormMapper {
 
     public static AnswerFormDto toDtoWithQA(AnswerForm answer, List<QuestionAnswersDto> questionAnswersDtoList,
                                             String email, AutonomyScoreDto answerScoreInfo) {
+        return toDtoWithQA(answer, questionAnswersDtoList, email, answerScoreInfo, null);
+    }
+
+    public static AnswerFormDto toDtoWithQA(AnswerForm answer, List<QuestionAnswersDto> questionAnswersDtoList,
+                                            String email, AutonomyScoreDto answerScoreInfo, String senderName) {
         return AnswerFormDto.builder()
                 .id(answer.getId())
                 .formId(answer.getFormId())
                 .startedDate(answer.getStartedDate())
                 .endedDate(answer.getEndedDate())
+                .sentDate(answer.getSentDate())
                 .answers(questionAnswersDtoList)
                 .proId(answer.getProId())
                 .childId(answer.getChildId())
                 .email(email)
                 .autonomyScoreInfos(answerScoreInfo)
+                .senderName(senderName)
                 .build();
     }
 

@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import {Component} from '@angular/core';
-import {ActivatedRoute, Router} from "@angular/router";
+import {Router} from "@angular/router";
 import {AnswerService} from "../../child/service/answer_service";
 import {
   AnswerFormDto,
@@ -14,13 +14,16 @@ import {
   Question,
   ThematicSheetDto
 } from "../../../shared/models/thematic-sheet-dto";
-import {User} from 'src/app/shared/models/user';
+import {ProfileType, User} from 'src/app/shared/models/user';
 import {ChildService} from 'src/app/child/service/child.service';
 import {ToastService} from "../../../shared/services/toast.service";
 import {AuthentificationService} from 'src/app/shared';
 import {NavigationService} from "../../../shared/services/navigation.service";
 import {NavigationEnum} from "../../../shared/constants/navigation.enum";
 import {AutonomyService} from "../../service/autonomie.service";
+import {TagColor, TagSize} from "../../../shared/constants/tag.enum";
+import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
+import {PercentageTutoComponent} from "./percentage-tuto/percentage-tuto.component";
 
 @Component({
   selector: 'app-answer-form-view',
@@ -56,7 +59,8 @@ export class AnswerFormViewComponent {
     private childService: ChildService,
     private toastservice: ToastService,
     private authentificationService: AuthentificationService,
-    private navigationService: NavigationService
+    private navigationService: NavigationService,
+    private modalService: NgbModal,
   ) {
     this.init().then(() => {
     });
@@ -126,7 +130,7 @@ export class AnswerFormViewComponent {
   }
 
   initInfosUser() {
-    const utilisateurJson = localStorage.getItem('securityUser');
+    const utilisateurJson = sessionStorage.getItem('securityUser');
     if (!utilisateurJson) {
       return false;
     }
@@ -339,8 +343,7 @@ export class AnswerFormViewComponent {
   }
 
   isAChild(): boolean {
-    const codes = ['YOUNG', 'YOUNG_ADULT'];
-    return codes.some(code => this.user.profile.code.includes(code))
+    return this.childService.isRoleChild(this.user);
   }
 
   isEnableSaveButton() {
@@ -411,5 +414,29 @@ export class AnswerFormViewComponent {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }, 0);
+  }
+
+  protected readonly TagColor = TagColor;
+  protected readonly TagSize = TagSize;
+
+    showPercentageTuto() {
+      const modalRef = this.modalService.open(PercentageTutoComponent, {
+        centered: true,
+        backdrop: 'static',
+        size: 'lg'
+      });
+
+      modalRef.componentInstance.body = 'Ce score représente une estimation de l\'autonomie de l\'enfant sur le sujet en question. Il est calculé à partir des réponses données par l\'enfant. ' +
+          'Ce score donne une indication sur l\'autonomie, elle ne représente en aucun cas à 100% l\'autonomie réelle du jeune.'
+    }
+
+  showPercentageFinalTuto() {
+    const modalRef = this.modalService.open(PercentageTutoComponent, {
+      centered: true,
+      backdrop: 'static',
+      size: 'lg'
+    });
+    modalRef.componentInstance.body = 'Ce score représente une estimation de l\'autonomie finale de l\'enfant sur l\'ensemble des sujets en question. ' +
+        'Il est calculé à partir des réponses données par l\'enfant. Ce score donne une indication sur l\'autonomie, elle ne représente en aucun cas à 100% l\'autonomie réelle du jeune.'
   }
 }

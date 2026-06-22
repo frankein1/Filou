@@ -27,10 +27,16 @@ import { TimePickerComponent } from './component/time-picker/time-picker.compone
 import { ClickOutsideDirective } from './directive/click-outside.directive';
 import { HeaderImageComponent } from './component/header-image/header-image.component';
 import { HeaderTitleComponent } from './component/header-title/header-title.component';
+import { TrackClickDirective } from './directives/track-click.directive';
 import { AdminDepartmentPickerComponent } from './component/department-picker/department-picker.component';
 import { NgbdSortableHeader } from './directive/sortable.directive';
 import { PrivacyReminderComponent } from './component/privacy-reminder/privacy-reminder.component';
 import { InfoMessageComponent } from './component/info-message/info-message.component';
+import { VerticalTabComponent } from './component/vertical-tab/vertical-tab.component';
+import {TableComponent} from "./component/table/table.component";
+import { LinkComponent } from './component/link/link.component';
+import { TagComponent } from './component/tag/tag.component';
+import { PicklistComponent } from './component/picklist/picklist.component';
 
 @NgModule({
   declarations: [
@@ -44,6 +50,8 @@ import { InfoMessageComponent } from './component/info-message/info-message.comp
     DragAndDropDirective,
     DatePickerRangeComponent,
     DatePickerComponent,
+    LinkComponent,
+    TagComponent,
     DateCustomPipe,
     FileUploadComponent,
     MultipleFilesUploadComponent,
@@ -53,7 +61,11 @@ import { InfoMessageComponent } from './component/info-message/info-message.comp
     HeaderImageComponent,
     HeaderTitleComponent,
     PrivacyReminderComponent,
-    InfoMessageComponent
+    InfoMessageComponent,
+    PicklistComponent,
+    VerticalTabComponent,
+    TableComponent,
+    TrackClickDirective
   ],
   imports: [
     CommonModule,
@@ -68,8 +80,11 @@ import { InfoMessageComponent } from './component/info-message/info-message.comp
   exports: [
     CommonModule,
     FormsModule,
+    LinkComponent,
     RouterModule,
+    PicklistComponent,
     ReactiveFormsModule,
+    TagComponent,
     AdminDepartmentPickerComponent,
     TranslateModule,
     SpinnerComponent,
@@ -92,7 +107,10 @@ import { InfoMessageComponent } from './component/info-message/info-message.comp
     HeaderImageComponent,
     HeaderTitleComponent,
     PrivacyReminderComponent,
-    InfoMessageComponent
+    InfoMessageComponent,
+    VerticalTabComponent,
+    TableComponent,
+    TrackClickDirective
   ]
 })
 export class SharedModule { }

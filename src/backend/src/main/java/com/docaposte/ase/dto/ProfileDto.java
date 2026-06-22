@@ -7,6 +7,7 @@ package com.docaposte.ase.dto;
 
 import com.docaposte.ase.enums.EnumProfile;
 
+import com.docaposte.ase.enums.EnumProfileType;
 import lombok.Builder;
 import lombok.Data;
 
@@ -16,6 +17,8 @@ public class ProfileDto {
 
     private EnumProfile code;
     private String label;
+    private EnumProfileType type;
     private String profileCsvColumn;
+    private boolean visible;
 
 }

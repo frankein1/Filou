@@ -12,26 +12,38 @@ SPDX-License-Identifier: AGPL-3.0-only
         <div class="align-self-end me-5 menu-container">
             <ul class="nav nav-pills nav-secondary">
                 <li class="nav-item" *ngIf="hasPermission('ADULT_CHARACTER_VIEW')" id="caratereChildNavItem">
-                    <a (click)="scrollToSection('caractereChildSection')"
-                    [ngClass]="{ 'active': selectedSection === 'caractereChildSection',
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section besoins de l'enfant"
+                        (click)="scrollToSection('caractereChildSection')"
+                        [ngClass]="{ 'active': selectedSection === 'caractereChildSection',
                         'portrait-active': isPortraitRoute && selectedSection === 'caractereChildSection' }"
-                    class="nav-link" id="caratereChildLink">
+                        class="nav-link" id="caratereChildLink">
                         {{'menuProfilEnfant.menu4.caratereChild' | translate}}
                     </a>
 
                 </li>
                 <li class="nav-item" *ngIf="hasPermission('SLEEP_VIEW')" id="sleepNavItem">
-                    <a (click)="scrollToSection('sleepSection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section sommeil de l'enfant"
+                        (click)="scrollToSection('sleepSection')"
                         [ngClass]="{ 'active': selectedSection === 'sleepSection' }"
                         class="nav-link">{{'menuProfilEnfant.menu3.sommeil' | translate}}</a>
                 </li>
                 <li class="nav-item" *ngIf="hasPermission('HYGIENE_VIEW')" id="hygieneNavItem">
-                    <a (click)="scrollToSection('hygieneSection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                         aria-label="aller vers la section hygiène de l'enfant"
+                        (click)="scrollToSection('hygieneSection')"
                         [ngClass]="{ 'active': selectedSection === 'hygieneSection' }"
                         class="nav-link">{{'menuProfilEnfant.menu3.hygiene' | translate}}</a>
                 </li>
                 <li class="nav-item" *ngIf="hasPermission('MEAL_VIEW')" id="mealNavItem">
-                    <a (click)="scrollToSection('mealSection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section repas de l'enfant"
+                        (click)="scrollToSection('mealSection')"
                         [ngClass]="{ 'active': selectedSection === 'mealSection' }"
                         class="nav-link">{{'menuProfilEnfant.menu3.meal' | translate}}</a>
                 </li>
@@ -128,7 +140,7 @@ SPDX-License-Identifier: AGPL-3.0-only
             </div>
             <div class="align-self-center flex-grow-1">
                 <div class="d-flex flex-column title-style-card">
-                    <div id="sleepTitle" lass="p-2">{{'menuProfilEnfant.menu3.sommeil' |translate}}</div>
+                    <div id="sleepTitle" class="p-2">{{'menuProfilEnfant.menu3.sommeil' |translate}}</div>
                 </div>
             </div>
             <div *ngIf="hasPermission('SLEEP_EDIT')" class="align-self-center pe-3 pt-2">

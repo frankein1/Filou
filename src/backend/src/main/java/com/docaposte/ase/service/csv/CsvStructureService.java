@@ -8,10 +8,12 @@ package com.docaposte.ase.service.csv;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.docaposte.ase.enums.EnumStructureType;
+import com.docaposte.ase.manager.StructureManager;
+import com.docaposte.ase.service.*;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -32,8 +34,6 @@ import com.docaposte.ase.exception.KeycloakException;
 import com.docaposte.ase.repository.PersonRepository;
 import com.docaposte.ase.repository.ProfessionalStructureRepository;
 import com.docaposte.ase.repository.StructureRepository;
-import com.docaposte.ase.service.ProfessionalService;
-import com.docaposte.ase.service.UserService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -43,36 +43,42 @@ public class CsvStructureService extends AbstractCsvService {
 
     private ProfessionalService professionalService;
     private ProfessionalStructureRepository professionalStructureRepository;
+    private ProfessionalStructureService professionalStructureService;
     private StructureRepository structureRepository;
+    private StructureManager structureManager;
+    private StructureService structureService;
 
     public CsvStructureService(
+            PersonService personService,
             PersonRepository personRepository,
             TransactionTemplate transactionTemplate,
             UserService userService,
             ProfessionalService professionalService,
             StructureRepository structureRepository,
-            ProfessionalStructureRepository professionalStructureRepository) {
-        super(personRepository, transactionTemplate, userService);
+            ProfessionalStructureService professionalStructureService,
+            ProfessionalStructureRepository professionalStructureRepository,
+            StructureService structureService,
+            StructureManager structureManager) {
+        super(personService, personRepository, transactionTemplate, userService);
         this.professionalService = professionalService;
         this.structureRepository = structureRepository;
         this.professionalStructureRepository = professionalStructureRepository;
+        this.structureService = structureService;
+        this.structureManager = structureManager;
+        this.professionalStructureService = professionalStructureService;
     }
 
     public void createOrUpdateStructure(ParsingCsvResultDto<LineNumberDto<StructureCsvDto>> structureData,
-                                        Department department,
-                                        Executor threadPool) {
+                                        Department department) {
         AtomicInteger nbCreated = new AtomicInteger(0);
         AtomicInteger nbUpdated = new AtomicInteger(0);
         ReportCsvDto report = structureData.getReport();
 
         if (structureData.getData() != null) {
-            ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
             List<String> occurrencesExternalId = getDuplicatesExternalId(structureData.getData());
 
-            structureData.getData().parallelStream().map(lineNumberCsv -> CompletableFuture.runAsync(() -> {
+            structureData.getData().stream().forEach(lineNumberCsv -> {
                 try {
-                    // Workaround to solve problem with classloader with parallelStream and Keycloak client
-                    Thread.currentThread().setContextClassLoader(contextClassLoader);
                     StructureCsvDto structureCsv = lineNumberCsv.getData();
 
                     if (isDuplicate("id_structure", occurrencesExternalId, lineNumberCsv, report, StructureCsvDto::getExternalId)) {
@@ -99,7 +105,7 @@ public class CsvStructureService extends AbstractCsvService {
                                 nbUpdated.incrementAndGet();
                             }
                             //Create and associate structure manager if needed
-                            processStructureManager(existingStructure, lineNumberCsv, department, report);
+                            processStructureManager(existingStructure, lineNumberCsv, department);
                         } catch (EmailAlreadyUsedException e) {
                             log.warn("Email already used by a user for structure " + structureCsv.getExternalId());
                             handleError(report, lineNumberCsv.getLineNumber(), e.getMessage());
@@ -119,7 +125,7 @@ public class CsvStructureService extends AbstractCsvService {
                     log.error("Error while processing structure {}", lineNumberCsv.getData().getExternalId(), e);
                     handleError(report, lineNumberCsv.getLineNumber(), "Unexpected error processing structure");
                 }
-            }, threadPool)).forEach(CompletableFuture::join);
+            });
         }
         if (StringUtils.isEmpty(report.getMessage())) {
             report.setMessage(
@@ -136,52 +142,83 @@ public class CsvStructureService extends AbstractCsvService {
         }
     }
 
-    private void processStructureManager(Structure structure, LineNumberDto<StructureCsvDto> lineNumberCsv, Department department, ReportCsvDto report)
+    private void processStructureManager(Structure structure, LineNumberDto<StructureCsvDto> lineNumberCsv, Department department)
             throws EmailAlreadyUsedException, KeycloakException {
         StructureCsvDto structureCsv = lineNumberCsv.getData();
+        Professional pro = null;
         if (StringUtils.isNoneBlank(
                 structureCsv.getEmail(),
                 structureCsv.getFirstName(),
                 structureCsv.getLastName())) {
             Optional<Professional> professionalOpt = professionalService.findByPersonEmailAndPersonDepartment(structureCsv.getEmail(), department);
             if (professionalOpt.isPresent()) {
-                ProfessionalStructure proStruture = professionalStructureRepository
-                        .findByStructureIdAndProfessionalId(structure.getId(), professionalOpt.get().getId());
-                if (proStruture != null) {
-                    updateProfessionalInfo(proStruture, structureCsv);
-                } else {
-                    //Professional already exists but not associated with the structure
-                    addErrorToReport(report, lineNumberCsv.getLineNumber(),
-                            "Unable to assign manager to the structure " + structure.getExternalId() + ", the email address is already in use");
-                }
+                pro = professionalOpt.get();
+                updateStructureManager(professionalOpt.get(), structure, structureCsv);
             } else {
-                checkEmailAlreadyExists(structureCsv.getEmail());
-                createProAndAssignToStructure(structure, structureCsv);
+                checkEmailAlreadyExists(structureCsv.getEmail(), department);
+                pro = createProAndAssignToStructure(structure, structureCsv);
             }
+        }
+        removeManagersWithoutRights(structure, pro);
+    }
+
+    private void removeManagersWithoutRights(Structure structure, Professional pro) {
+        structureManager.removeManagersWithoutRights(structure, pro);
+    }
+
+    private void updateStructureManager(Professional pro, Structure structure, StructureCsvDto structureCsv) {
+        structureManager.checkStructurePermission(pro);
+        assignProAndStructureIfNeeded(pro, structure);
+        updateProfessionalInfo(pro, structureCsv);
+        //Check Units
+        List<Structure> units = structureService.getByParentStructureId(structure.getId());
+        units.forEach(unit -> {
+            assignProAndStructureIfNeeded(pro, unit);
+        });
+    }
+
+    private void assignProAndStructureIfNeeded(Professional pro, Structure structure) {
+        ProfessionalStructure proStructure = professionalStructureRepository
+                .findByStructureIdAndProfessionalId(structure.getId(), pro.getId());
+        if (proStructure == null) {
+            //Professional already exists but not associated with the structure
+            professionalStructureService.assignProfessionalWithStructure(structure, pro, true);
+            structureManager.assignChildrenToManager(structure, pro, false);
+        } else {
+            proStructure.setManageRight(true);
+            proStructure.setSourceDepartment(true);
         }
     }
 
-    private void createProAndAssignToStructure(Structure structure, StructureCsvDto structureCsv) throws KeycloakException {
-        professionalService.createProForStructure(
+    private Professional createProAndAssignToStructure(Structure structure, StructureCsvDto structureCsv) throws KeycloakException {
+        Professional pro = professionalService.createProForStructure(
                 structure,
                 structureCsv.getEmail(),
                 structureCsv.getFirstName(),
                 structureCsv.getLastName(),
                 EnumProfile.STRUCTURE_MANAGER,
                 structureCsv.getCity(),
-                true);
+                true, false);
+        professionalStructureService.assignProfessionalWithStructure(structure, pro, true);
+        structureManager.assignChildrenToManager(structure, pro, false);
+        if (structure.getType() == EnumStructureType.STRUCTURE) {
+            //Repeat for sub units
+            structureService.getByParentStructureId(structure.getId())
+                    .stream()
+                    .filter(unit -> unit.getType() == EnumStructureType.UNIT)
+                    .forEach(unit -> {
+                        professionalStructureService.assignProfessionalWithStructure(unit, pro, true);
+                        structureManager.assignChildrenToManager(unit, pro, false);
+                    });
+        }
+        return pro;
     }
 
-    private void updateProfessionalInfo(ProfessionalStructure proStruture, StructureCsvDto structureCsv) {
-        Person person = proStruture.getProfessional().getPerson();
+    private void updateProfessionalInfo(Professional pro, StructureCsvDto structureCsv) {
+        Person person = pro.getPerson();
         person.setFirstName(structureCsv.getFirstName());
         person.setLastName(structureCsv.getLastName());
         personRepository.save(person);
-    }
-
-    private void addErrorToReport(ReportCsvDto report, long lineNumber, String message) {
-        log.warn(String.format("Error at line message %d : %s", lineNumber, message));
-        report.getErrors().add(ErrorLineCsvDto.builder().details(List.of(message)).line(lineNumber).build());
     }
 
     private List<String> getDuplicatesExternalId(List<LineNumberDto<StructureCsvDto>> csvList) {

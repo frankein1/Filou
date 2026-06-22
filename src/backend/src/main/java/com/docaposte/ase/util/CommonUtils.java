@@ -20,12 +20,17 @@ import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import com.docaposte.ase.dto.ChildDto;
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.validator.routines.UrlValidator;
 import org.springframework.http.MediaType;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
+
+import com.docaposte.ase.dto.DepartmentDto;
+import com.docaposte.ase.exceptions.groupFolders.BadRequestArgumentsException;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.experimental.UtilityClass;
@@ -66,6 +71,18 @@ public class CommonUtils {
         }
     }
 
+    public static void checkEmailAllowList(String email, DepartmentDto department) {
+        if (StringUtils.isNotEmpty(email) &&
+                department.getEmailAllowList() != null && !department.getEmailAllowList().isEmpty()) {
+            boolean emailAllowed = department.getEmailAllowList()
+                    .stream()
+                    .anyMatch(p -> StringUtils.isNotEmpty(p) && email.toLowerCase().contains(p.toLowerCase()));
+            if (!emailAllowed) {
+                throw new BadRequestArgumentsException("An email address is not in allow list");
+            }
+        }
+    }
+
     public String ageWithDate(LocalDate date, String birthDay) {
 
         // Get the current date
@@ -86,46 +103,24 @@ public class CommonUtils {
     }
 
     public String calculateAgeChild(LocalDate date) {
-
-        // Get the current date
-        LocalDate today = LocalDate.now();
-
-        // Calculate the age in years
-        long ageInYears = ChronoUnit.YEARS.between(date, today);
-
+        long ageInYears = ChronoUnit.YEARS.between(date, LocalDate.now());
         return ageInYears + " ans";
     }
 
     public int getAgeInt(LocalDate birthDate) {
-        // Get the current date
-        LocalDate today = LocalDate.now();
-
-        // Calculate the age in years
-        return Math.toIntExact(ChronoUnit.YEARS.between(birthDate, today));
+        return Math.toIntExact(ChronoUnit.YEARS.between(birthDate, LocalDate.now()));
     }
 
-    public boolean isMajor(LocalDate birthDate) {
-
-        // Get the current date
-        LocalDate today = LocalDate.now();
-
-        // Calculate the age in years
-        long ageInYears = ChronoUnit.YEARS.between(birthDate, today);
-
-        return ageInYears >= 18;
-
+    public boolean isAdult(LocalDate birthDate) {
+        return getAgeInt(birthDate) >= 18;
     }
 
-    public boolean hasFifteen(LocalDate birthDate) {
+    public boolean isTeenager(LocalDate birthDate) {
+        return getAgeInt(birthDate) >= 15 && getAgeInt(birthDate) < 18;
+    }
 
-        // Get the current date
-        LocalDate today = LocalDate.now();
-
-        // Calculate the age in years
-        long ageInYears = ChronoUnit.YEARS.between(birthDate, today);
-
-        return ageInYears >= 15;
-
+    public boolean hasAge(LocalDate birthDate, int age) {
+        return getAgeInt(birthDate) >= age;
     }
 
     public String convertAgeInString(int year) {
@@ -159,7 +154,7 @@ public class CommonUtils {
     }
 
     public static StreamingResponseBody createZipFile(Map<String, InputStream> mapFileNameContent) {
-        StreamingResponseBody stream = outputStream -> {
+        return outputStream -> {
             try (ZipArchiveOutputStream zipOut = new ZipArchiveOutputStream(outputStream)) {
                 for (Map.Entry<String, InputStream> fileEntry : mapFileNameContent.entrySet()) {
                     String fileName = fileEntry.getKey();
@@ -176,7 +171,6 @@ public class CommonUtils {
                 }
             }
         };
-        return stream;
     }
 
     public static MediaType getMediaType(String contentType) {
@@ -238,4 +232,8 @@ public class CommonUtils {
         return null;
     }
 
+    public static boolean hasAgeForAutonomy(ChildDto child) {
+        Integer minimumAge = child.getDepartment().getAutonomyMinimumAge();
+        return getAgeInt(child.getPerson().getDateOfBirth()) >= minimumAge;
+    }
 }

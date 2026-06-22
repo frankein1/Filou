@@ -33,10 +33,9 @@ import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.docaposte.ase.dto.UserCreationDto;
 import com.docaposte.ase.dto.KeycloakGroupDto;
 import com.docaposte.ase.dto.PersonDto;
-import com.docaposte.ase.entity.Child;
+import com.docaposte.ase.dto.UserCreationDto;
 import com.docaposte.ase.exception.KeycloakException;
 import com.docaposte.ase.exceptions.UserNotFoundInKeycloackException;
 import com.docaposte.ase.http.interceptor.RateLimiterInterceptor;
@@ -171,6 +170,15 @@ public class KeycloakClientService {
         }
     }
 
+    /**
+     * Returns the email address currently registered in Keycloak for the given user id,
+     * or {@code null} if the user does not exist.
+     */
+    public String getUserEmail(String keycloakId) {
+        UserRepresentation user = findUserById(keycloakId);
+        return user != null ? user.getEmail() : null;
+    }
+
     public void deleteUser(String id) {
         keycloak.realm(realm).users().delete(id);
     }
@@ -186,6 +194,17 @@ public class KeycloakClientService {
         }
     }
 
+    public void deleteUserFromUsername(String email) {
+        List<UserRepresentation> users = findUserByEmail(email);
+        if (users.isEmpty()) {
+            log.warn("User does not exist, it can not be deleted");
+        } else if (users.size() == 1) {
+            deleteUser(users.get(0).getId());
+        } else {
+            log.warn("Many Keycloak users with same username, none is deleted");
+        }
+    }
+    
     public void enableDisableUser(String email, boolean enable) {
         UserRepresentation user = findUserByEmail(email).get(0);
         user.setEnabled(enable);
@@ -345,32 +364,6 @@ public class KeycloakClientService {
         return groupsToJoin;
     }
 
-    public void joinGroup(String group, Child child) {
-
-        List<KeycloakGroupDto> allKeycloakGroups = getGroupsToJoin(child.getDepartment().getCode(), Set.of(group));
-
-        String keycloakId = allKeycloakGroups.stream()
-                .filter(g -> g.getName().equals(group))
-                .map(KeycloakGroupDto::getKeycloakId)
-                .findFirst()
-                .orElse(null);
-
-        keycloak.realm(realm).users().get(child.getUser().getKeycloakId()).joinGroup(keycloakId);
-    }
-
-    public void leaveGroup(String group, Child child) {
-
-        List<KeycloakGroupDto> allKeycloakGroups = getGroupsToJoin(child.getDepartment().getCode(), Set.of(group));
-
-        String keycloakId = allKeycloakGroups.stream()
-                .filter(g -> g.getName().equals(group))
-                .map(KeycloakGroupDto::getKeycloakId)
-                .findFirst()
-                .orElse(null);
-
-        keycloak.realm(realm).users().get(child.getUser().getKeycloakId()).leaveGroup(keycloakId);
-    }
-
     private void addNextcloudAdminsGroup(List<KeycloakGroupDto> allowedGroups,
                                          List<KeycloakGroupDto> allKeycloakGroups,
                                          Set<String> groupsToJoin) {
@@ -519,5 +512,7 @@ public class KeycloakClientService {
         }
         return group;
     }
+
+   
 
 }

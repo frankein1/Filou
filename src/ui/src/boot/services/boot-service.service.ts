@@ -48,17 +48,11 @@ export class BootService {
      return NavigationEnum.CGU;
    } else if (this.childService.isRoleChild(user)) {
      this.childService.setSelectedChildId(user.childId, user.person.firstAndLastName);
-     return NavigationEnum.HOME;
-   } else if (this.userHasPermission("STRUCTURE_EDIT")) {
-     if (user.structureType == null) {
-       return NavigationEnum.ORGANISATION_SELECTION;
-     } else if (user.structureType == "STRUCTURE") {
-       return NavigationEnum.ORGANISATION_STRUCTURE;
-     } else if (user.structureType == "SERVICE") {
-       return NavigationEnum.ORGANISATION_SERVICE;
-     }
+     return this.authentificationService.getFirstGrantedPageChildSelected(user);
+   } else if (this.childService.isChildSelected()) {
+     return this.authentificationService.getFirstGrantedPageChildSelected(user)
    } else {
-     return NavigationEnum.CHILD;
+    return this.authentificationService.getFirstGrantedPage(user);
    }
   }
 }

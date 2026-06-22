@@ -5,53 +5,48 @@
 
 package com.docaposte.ase.service.csv.permissions;
 
-import com.docaposte.ase.dto.CreatePermissionDto;
-import com.docaposte.ase.entity.Department;
-import com.docaposte.ase.entity.Permission;
-import com.docaposte.ase.entity.Profile;
-import com.docaposte.ase.entity.ProfilePermission;
-import static com.docaposte.ase.enums.EnumPermission.*;
+import static com.docaposte.ase.enums.EnumPermission.STRUCTURE_EDIT;
 
-import com.docaposte.ase.enums.EnumPermissionGroup;
-import com.docaposte.ase.enums.EnumProfile;
-import com.docaposte.ase.exceptions.groupFolders.BadRequestArgumentsException;
-import com.docaposte.ase.repository.*;
-import com.docaposte.ase.service.DepartmentService;
-import com.docaposte.ase.util.CsvExtractorUtils;
-import jakarta.transaction.Transactional;
-import lombok.extern.slf4j.Slf4j;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.docaposte.ase.entity.*;
+import com.docaposte.ase.repository.ChildRepository;
+import lombok.AllArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import com.docaposte.ase.dto.CreatePermissionDto;
+import com.docaposte.ase.enums.EnumPermissionGroup;
+import com.docaposte.ase.enums.EnumProfile;
+import com.docaposte.ase.exceptions.groupFolders.BadRequestArgumentsException;
+import com.docaposte.ase.repository.PermissionRepository;
+import com.docaposte.ase.repository.ProfilePermissionRepository;
+import com.docaposte.ase.repository.ProfileRepository;
+import com.docaposte.ase.service.DepartmentService;
+import com.docaposte.ase.util.CsvExtractorUtils;
+
+import jakarta.transaction.Transactional;
+import lombok.extern.slf4j.Slf4j;
 
 @Service
 @Slf4j
+@AllArgsConstructor
 public class CsvPermissionService {
 
     private final DepartmentService departmentService;
     private final PermissionRepository permissionRepository;
     private final ProfileRepository profileRepository;
     private final ProfilePermissionRepository profilePermissionRepository;
-
-    public CsvPermissionService(DepartmentService departmentService,
-                                PermissionRepository permissionRepository,
-                                ProfileRepository profileRepository,
-                                ProfilePermissionRepository profilePermissionRepository) {
-        this.departmentService = departmentService;
-        this.permissionRepository = permissionRepository;
-        this.profileRepository = profileRepository;
-        this.profilePermissionRepository = profilePermissionRepository;
-    }
+    private final ChildRepository childRepository;
 
     @Transactional
     public CreatePermissionDto readPermissionCsv(MultipartFile file, String departmentCode, String keycloakClientId)  {
         log.info("Starting permissions CSV import for department: {}", departmentCode);
         try {
             Department department = departmentService.findByCode(departmentCode);
-
 
             checkDepartment(department, departmentCode, keycloakClientId);
 
@@ -82,6 +77,8 @@ public class CsvPermissionService {
 
             long nbPermissionsAfter = countPermissions(department);
 
+            updateNextcloudUpdate(department);
+
             log.info("Finished permissions CSV import for department: {}", departmentCode);
             return CreatePermissionDto.builder()
                     .nbPermissionsBefore(nbPermissionsBefore)
@@ -91,6 +88,11 @@ public class CsvPermissionService {
             log.error("Error while reading permission CSV: ", e);
             throw new BadRequestArgumentsException("Error while reading permission CSV: " + e.getMessage());
         }
+    }
+
+    private void updateNextcloudUpdate(Department department) {
+        List<Child> children = childRepository.findByDepartmentId(department.getId());
+        children.forEach(child -> child.setNeedNextcloudUpdate(true));
     }
 
     private void validatePermission(Permission permission) {

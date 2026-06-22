@@ -20,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class DepartmentService {
 
-    @Value("${app.default-permissions.department-code}")
+    @Value("${app.default-department-code}")
     private String defaultPermissionDepartmentCode;
 
     private final DepartmentRepository departmentRepository;

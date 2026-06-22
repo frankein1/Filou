@@ -35,9 +35,7 @@ export class ChildSelectedGuard {
     }
     try {
       const user = await lastValueFrom(this.securityService.getAndLoadConnectedUser(false));
-      const targetRoute = this.childService.isRoleManager(user)
-          ? redirections["manager"]
-          : (!this.childService.isRoleChild(user) ? redirections["noRole"] : null);
+      const targetRoute = !this.childService.isRoleChild(user) ? redirections["noRole"] : null;
       if (targetRoute) {
         this.loggerService.debug(`No child selected or manager role detected => redirect to ${targetRoute}`);
         this.navigationService.relativeNavigateTo(targetRoute);

@@ -55,7 +55,7 @@ public class AdminService {
     private final NextcloudUpdateService nextcloudUpdateService;
     private final ProfilePermissionRepository profilePermissionRepository;
 
-    @Value("${app.default-permissions.department-code}")
+    @Value("${app.default-department-code}")
     private String defaultPermissionDepartmentCode;
 
     @Transactional
@@ -174,7 +174,7 @@ public class AdminService {
     }
 
     private boolean hasAdminRights(DepartmentDto dep) {
-        Long permissionDepartmentId = dep.getPermissionDepartementId();
+        Long permissionDepartmentId = dep.getPermissionDepartmentId();
         Profile adminProfil = profileService.findByProfileCode(EnumProfile.ADMIN);
         List<ProfilePermission> adminProfilPermissions =
                 profilePermissionRepository.findAllByProfileAndDepartmentId(adminProfil, permissionDepartmentId);

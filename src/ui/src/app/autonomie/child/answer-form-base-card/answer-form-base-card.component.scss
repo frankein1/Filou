@@ -52,35 +52,7 @@
   width: 100%;
 }
 
-.base-link-container{
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  overflow: hidden;
-  white-space: nowrap; 
-  text-overflow: ellipsis;
-  text-decoration: none;
-}
 
-.base-link-container div {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  display: block;
-  width: 100%; 
-
-  margin-bottom: 0.5rem;
-
-  color: var(--color-action-tertiary-content-default);
-
-  
-  font-family: Roboto;
-  font-size: 0.9rem;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 1rem; 
-  letter-spacing: -0.14px;
-}
 
 #card-img-container{
   width: 100%;

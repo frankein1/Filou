@@ -87,7 +87,7 @@ export class EditMealModalComponent {
 
   saveChanges() {
 
-    const childId = localStorage.getItem('childId');
+    const childId = sessionStorage.getItem('childId');
 
     this.mealData.breakfast = this.mealForm.value.breakfast;
     this.mealData.lunch = this.mealForm.value.lunch;

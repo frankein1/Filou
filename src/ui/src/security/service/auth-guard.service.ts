@@ -10,16 +10,17 @@ import {
   RouterStateSnapshot,
 } from "@angular/router";
 import { SecurityService } from "./oauth-security.service";
+import { PublicService } from "./public.service";
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthGuard {
-  constructor(private securityService: SecurityService) {}
+  constructor(private securityService: SecurityService, private publicService: PublicService) {}
 
   canActivate(state: RouterStateSnapshot) {
     if (!this.securityService.isUserAuthenticated()) {
-      this.securityService.initCodeFlow();
+      this.publicService.redirectToPublicPage();
       return false;
     }
     if (!this.securityService.hasNextcloudTokenValid()) {

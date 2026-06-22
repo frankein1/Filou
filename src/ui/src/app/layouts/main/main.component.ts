@@ -13,7 +13,8 @@ import { LeftMenuComponent } from '../left-menu/left-menu.component';
 import { AutonomyService } from "../../autonomie/service/autonomie.service";
 import { NavigationEnum } from 'src/app/shared/constants/navigation.enum';
 import { NavigationService } from 'src/app/shared/services/navigation.service';
-
+import { IdleService } from 'src/boot/services/idle.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-main',
@@ -25,6 +26,7 @@ export class MainComponent implements OnInit {
   isHeaderActive: boolean = true;
   @ViewChild('menu') menuComponent?: LeftMenuComponent;
   @ViewChild('burgerButton') buttonRef!: ElementRef;
+  private subscriptions = new Subscription();
 
   constructor(
     private translateService: TranslateService,
@@ -32,7 +34,8 @@ export class MainComponent implements OnInit {
     private authentificationService: AuthentificationService,
     private autonomieService: AutonomyService,
     private router: Router,
-    private navigationService: NavigationService
+    private navigationService: NavigationService,
+    private idleService: IdleService
   ) {
     this.translateService.setDefaultLang('fr');
     this.translateService.use('fr');
@@ -54,6 +57,20 @@ export class MainComponent implements OnInit {
         });
       }
     });
+
+    this.subscriptions.add(
+      this.idleService.onIdleStart$.subscribe(() => {
+        this.securityService.logout();
+      })
+    );
+  }
+
+  @HostListener('document:visibilitychange', [])
+  handleVisibilityChange(): void {
+    if (document.visibilityState === 'visible') {
+      console.debug("User comes back to application tab so refresh token to in case current user changed")
+      this.securityService.silentRefresh();
+    }
   }
 
   @HostListener('document:click', ['$event'])
@@ -65,7 +82,7 @@ export class MainComponent implements OnInit {
     }
   }
 
-  ngOnInit(): void {
+  ngOnInit() {
   }
 
   toggleMenu() {
@@ -109,5 +126,9 @@ export class MainComponent implements OnInit {
 
   isCustomPageBehavior() {
     return this.router.url.includes('autonomie') || this.router.url.includes('agenda');
+  }
+
+  ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
   }
 }

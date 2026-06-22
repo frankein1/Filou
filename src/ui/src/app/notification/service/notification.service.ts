@@ -28,9 +28,8 @@ export class NotificationService {
    * @param userId L'ID de l'utilisateur
    * @returns Observable contenant la liste des notifications
    */
-  getNotificationsByUser(userId: number): Observable<Notification[]> {
-    this.loggerService.debug("User id is " + userId);
-    return this.http.get<Notification[]>(`${this.URI}/user/${userId}`);
+  getNotificationsByUser(): Observable<Notification[]> {
+    return this.http.get<Notification[]>(`${this.URI}/user`);
   }
 
   /**
@@ -38,8 +37,8 @@ export class NotificationService {
    * @param userId ID de l'utilisateur
    * @returns Un Observable contenant le nombre de notifications non lues
    */
-  getUnreadNotificationCount(userId: number): Observable<number> {
-    return this.http.get<number>(`${this.URI}/user/${userId}/unread/count`);
+  getUnreadNotificationCount(): Observable<number> {
+    return this.http.get<number>(`${this.URI}/user/unread/count`);
   }
 
   /**
@@ -51,8 +50,8 @@ export class NotificationService {
     return this.http.put<void>(`${this.URI}/${id}/seen`, {});
   }
 
-  markAllAsRead(userId: number): Observable<void> {
-    return this.http.put<void>(`${this.URI}/${userId}/mark-all-seen`, {});
+  markAllAsRead(): Observable<void> {
+    return this.http.put<void>(`${this.URI}/mark-all-seen`, {});
   }
 
 }

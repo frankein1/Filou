@@ -1,0 +1,64 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.vertical-tab-container{
+  display: flex;
+  flex-direction: column;
+  width: 10rem;
+  padding: $number-spacing-2xsmall 0;
+  align-items: flex-start;
+  flex-shrink: 0;
+  border-radius: $number-radius-small;
+  background: $color-neutral-bg-medium;
+}
+
+.vertical-tab-button {
+  display: block;
+  width: 100%;
+  padding: $number-spacing-small;
+  align-self: stretch;
+  border: 1px solid transparent;
+  background: transparent;
+
+  border-left: 4px solid transparent;
+  text-align: left;
+  cursor: pointer;
+  color: $color-selection-secondary-content-default !important;
+}
+
+.vertical-tab-button.active {
+  border-left-color: #6a1b9a;
+  font-weight: bold;
+  color: $color-selection-secondary-content-selected !important;
+}
+
+.vertical-tab-button:disabled {
+  background-color: #d3d3d3;
+  color: #6c757d;
+  cursor: not-allowed;
+}
+
+@media (max-width: 575px) {
+  .vertical-tab-container{
+    width: 100%;
+    background-color: transparent;
+  }
+  .btn-dropdown.active {
+    border-left-color: none;
+    border-bottom-color: #6a1b9a;
+    font-weight: bold;
+    color: rgba(48, 0, 71, 1);
+  }
+
+  .btn-dropdown:disabled{
+    background-color: #d3d3d3;
+    color: #6c757d;
+    cursor: not-allowed;
+  }
+}

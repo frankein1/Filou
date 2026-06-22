@@ -13,6 +13,8 @@ import java.util.Optional;
 import com.docaposte.ase.entity.*;
 import com.docaposte.ase.exception.ProfileWihoutPermissionException;
 import com.docaposte.ase.repository.*;
+import com.docaposte.ase.util.CommonUtils;
+
 import org.springframework.stereotype.Service;
 
 import com.docaposte.ase.csv.dto.ProfessionalCsvDto;
@@ -42,7 +44,7 @@ public class ProfessionalService {
     private final TrackingEventService trackingEventService;
     private final ProfileService profileService;
     private final UserRepository userRepository;
-
+    private final PersonService personService;
 
     public Professional findByEmail(String email) {
         return professionalRepository.findByPersonEmail(email);
@@ -56,7 +58,7 @@ public class ProfessionalService {
         return professionalRepository.findByExternalIdIsNotNullAndExternalIdAndPersonDepartment(id, department);
     }
 
-    public void updateProInDataBase(ProfessionalStructureDTO professionalDto, Professional professional, String profileCode) {
+    public void updateProInDataBase(ProfessionalStructureDTO professionalDto, Professional professional) {
 
         Person person = professional.getPerson();
 
@@ -69,15 +71,6 @@ public class ProfessionalService {
         professional.setGroupeVie(professionalDto.getGroupeVie());
         professional.setPerson(person);
         updateProfessional(professional);
-
-        if (professional.getUser().getProfile().getProfileCode().equals(EnumProfile.STRUCTURE_MANAGER.name())
-                && !professionalDto.getChildren().isEmpty()) {
-
-            User user = professional.getUser();
-            user.setProfile(profileService.findByProfileCode(profileCode));
-            userRepository.save(user);
-
-        }
     }
 
     public Professional findByUser(User user) {
@@ -105,15 +98,12 @@ public class ProfessionalService {
     public void createProfessional(ProfessionalCsvDto data, Profile profile,
             Department department, boolean createInNextcloud) throws KeycloakException, ProfileWihoutPermissionException {
         //Create Person entity
-        Person person = new Person();
-        person.updateFromCsv(data);
-        person.setDepartment(department);
-        personRepository.save(person);
+        Person person = personService.createProfessionalPerson(data, department);
 
-        //Create User
+        //Create User in database only (Keycloak and Nextcloud will be created by the scheduler)
         boolean skipUserAlreadyExists = true;
         CreateUserDto createUserDto = new CreateUserDto(person, UserStatus.ACTIVE, profile, skipUserAlreadyExists);
-        User user = userService.createUser(createUserDto, createInNextcloud);
+        User user = userService.createUserDbOnly(createUserDto);
 
         //Create Professional
         Professional pro = new Professional();
@@ -121,14 +111,15 @@ public class ProfessionalService {
         pro.setDepartment(department);
         pro.setUser(user);
         pro.setExternalId(data.getExternalId());
-        pro.setNeedNextcloudUpdate(true);
+        pro.setNeedNextcloudUpdate(org.apache.commons.lang3.StringUtils.isNotBlank(data.getEmail()));
         pro.updateFromCsv(data);
         professionalRepository.save(pro);
     }
 
     public Professional createProForStructure(Structure structure, String email, String firstName, String lastName, EnumProfile profileCode,
-                                              String city, Boolean sourceDepartment)
+                                              String city, Boolean sourceDepartment, boolean createInNextcloud)
             throws KeycloakException {
+        CommonUtils.checkEmailAllowList(email, structure.getDepartment().toDto());
         //Create Person entity
         Person person = new Person();
         person.setDepartment(structure.getDepartment());
@@ -143,7 +134,6 @@ public class ProfessionalService {
 
         //Create User
         boolean skipUserAlreadyExists = true;
-        boolean createInNextcloud = true;
         Profile profile = profileRepository.findByProfileCode(profileCode.name());
         CreateUserDto createUserDto = new CreateUserDto(person, UserStatus.ACTIVE, profile, skipUserAlreadyExists);
         User user = userService.createUser(createUserDto, createInNextcloud);
@@ -158,13 +148,6 @@ public class ProfessionalService {
         pro.setSourceDepartment(sourceDepartment);
         Professional proCreated = professionalRepository.save(pro);
 
-        professionalStructureRepository.save(ProfessionalStructure.builder()
-                .structureId(structure.getId())
-                .professionalId(proCreated.getId())
-                .startDate(LocalDate.now())
-                .manageRight(true)
-                .build());
-        log.info("Structure manager created for structure " + structure.getId());
         trackingEventService.create(EnumTrackingEvent.CREATE_PRO_FOR_STRUCTURE);
         return proCreated;
     }
@@ -177,6 +160,10 @@ public class ProfessionalService {
         return professionalRepository.findByExternalIdIsNotNullAndExternalIdAndPersonDepartment(externalId, department);
     }
 
+    public List<Professional> findAllByPersonDepartment(Department department) {
+        return professionalRepository.findAllByExternalIdIsNotNullAndPersonDepartment(department);
+    }
+
     public Optional<Professional> findByPersonEmailAndPersonDepartment(String email, Department department) {
         return professionalRepository.findByPersonEmailAndPersonDepartment(email, department);
     }
@@ -186,4 +173,7 @@ public class ProfessionalService {
         return findById(professionalId).toProfessionalDto();
     }
 
+    public Professional findByUserId(Long idUser) {
+        return professionalRepository.findByUserIdUser(idUser);
+    }
 }

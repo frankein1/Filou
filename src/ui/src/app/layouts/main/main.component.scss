@@ -12,15 +12,12 @@
 }
 
 
-
-
-
-
-
 .content-wrapper {
     display: flex;
     flex-direction: column;
     min-height: 90vh;
+    padding-left: 2rem;
+    padding-right: 2rem;
 }
 
 .main-wrapper {
@@ -82,10 +79,7 @@ app-footer {
     .custom-title-platforme {
         display: flex; 
         position: fixed;
-        
-        
         width: auto; 
-        
         border-radius: 16px; 
     }
 
@@ -102,7 +96,6 @@ app-footer {
         display: block;
         position: fixed;
         top: 0;
-        
         width: 352px; 
         height: 100%;
         z-index: 9999;
@@ -133,8 +126,6 @@ app-footer {
 }
 .title-platforme {
     position: fixed; 
-    
-    
     z-index: 1000; 
 }
 
@@ -162,7 +153,6 @@ app-footer {
     left: 0;
     width: 100vw;
     height: 100vh;
-    
     background-color: rgba(23, 23, 26, 0.32);
     z-index: 1000;
     pointer-events: none;

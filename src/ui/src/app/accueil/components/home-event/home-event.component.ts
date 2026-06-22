@@ -8,11 +8,12 @@ import { Router } from '@angular/router';
 import { EventService } from 'src/app/profile/service/event.service';
 import { UtilsService } from 'src/app/shared';
 import { EventHomeDto } from 'src/app/shared/models/event-home-dto';
-import { User } from 'src/app/shared/models/user';
+import { ProfileType, User } from 'src/app/shared/models/user';
 import { ToastService } from 'src/app/shared/services/toast.service';
 import { SecurityService } from 'src/security/service/oauth-security.service';
 import {NavigationEnum} from "../../../shared/constants/navigation.enum";
 import {NavigationService} from "../../../shared/services/navigation.service";
+import { ChildService } from 'src/app/child/service/child.service';
 
 @Component({
   selector: 'app-home-event',
@@ -36,7 +37,8 @@ export class HomeEventComponent implements AfterViewInit {
     private securityService: SecurityService,
     private el: ElementRef,
     private renderer: Renderer2,
-    private navigationService: NavigationService
+    private navigationService: NavigationService,
+    private childService: ChildService
   ) {}
 
 
@@ -70,31 +72,35 @@ export class HomeEventComponent implements AfterViewInit {
   }
 
   getLastEvents() {
-    this.utilsService.showSpinner();
-    this.eventService.getLastProcedures().subscribe({
-      next: (procedures) => {
-        this.procedures = procedures;
-        this.utilsService.hideSpinner();
-      },
-      error: (e) => {
-        console.error(e);
-        this.utilsService.hideSpinner();
-      }
-    });
+    if (this.hasTimelineRight()) {
+      this.utilsService.showSpinner();
+      this.eventService.getLastProcedures().subscribe({
+        next: (procedures) => {
+          this.procedures = procedures;
+          this.utilsService.hideSpinner();
+        },
+        error: (e) => {
+          console.error(e);
+          this.utilsService.hideSpinner();
+        }
+      });
+    }
   }
 
   getsLastAppointments() {
-    this.utilsService.showSpinner();
-    this.eventService.getLastAppointments().subscribe({
-      next: (appointments) => {
-        this.appointments = appointments;
-        this.utilsService.hideSpinner();
-      },
-      error: (e) => {
-        console.error(e);
-        this.utilsService.hideSpinner();
-      }
-    });
+    if (this.hasCalendarRight()) {
+      this.utilsService.showSpinner();
+      this.eventService.getLastAppointments().subscribe({
+        next: (appointments) => {
+          this.appointments = appointments;
+          this.utilsService.hideSpinner();
+        },
+        error: (e) => {
+          console.error(e);
+          this.utilsService.hideSpinner();
+        }
+      });
+    }
   }
 
   showAllEvents() {
@@ -119,8 +125,7 @@ export class HomeEventComponent implements AfterViewInit {
   }
 
   buildMessage(){
-    const codes = ['YOUNG', 'YOUNG_ADULT'];
-    this.noRightMessage = codes.some(code => this.user.profile.code.includes(code)) ?
+    this.noRightMessage = this.childService.isRoleChild(this.user) ?
       "Pour accéder à cette partie, contacte ton référent" :
       "Pour accéder à cette partie, contactez le référent de l'enfant";
   }

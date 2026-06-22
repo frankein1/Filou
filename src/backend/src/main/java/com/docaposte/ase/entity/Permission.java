@@ -6,8 +6,6 @@
 package com.docaposte.ase.entity;
 
 import com.docaposte.ase.dto.PermissionDto;
-import com.docaposte.ase.dto.ProfileDto;
-import com.docaposte.ase.enums.EnumProfile;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

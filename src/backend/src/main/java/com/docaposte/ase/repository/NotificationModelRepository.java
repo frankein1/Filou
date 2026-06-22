@@ -5,14 +5,14 @@
 
 package com.docaposte.ase.repository;
 
-import java.util.List;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.docaposte.ase.entity.NotificationModel;
 import com.docaposte.ase.enums.NotificationChannel;
 import com.docaposte.ase.enums.NotificationSubType;
+
+import java.util.List;
 
 @Repository
 public interface NotificationModelRepository extends JpaRepository<NotificationModel, Long> {

@@ -13,19 +13,34 @@ SPDX-License-Identifier: AGPL-3.0-only
         <div class="align-self-end me-5 menu-container" id="familleMenuContainer">
             <ul class="nav nav-pills nav-secondary" id="familleMenu">
                 <li class="nav-item" *ngIf="hasPermission('FAMILY_PARENT_VIEW')" id="familyNavItem">
-                    <a (click)="scrollToSection('familySection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section famille"
+                        (click)="scrollToSection('familySection')"
                         [ngClass]="{ 'active': selectedSection === 'familySection' }" class="nav-link"
-                        id="familyLink">{{'menuProfilEnfant.menu3.family' | translate}}</a>
+                        id="familyLink">
+                        {{'menuProfilEnfant.menu3.family' | translate}}
+                    </a>
                 </li>
                 <li class="nav-item" *ngIf="hasPermission('FAMILY_SIBLING_VIEW')" id="fraticeNavItem">
-                    <a (click)="scrollToSection('fraticeSection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section fratrie"
+                        (click)="scrollToSection('fraticeSection')"
                         [ngClass]="{ 'active': selectedSection === 'fraticeSection' }" class="nav-link"
-                        id="fraticeLink">{{'menuProfilEnfant.menu3.fratice' | translate}}</a>
+                        id="fraticeLink">
+                            {{'menuProfilEnfant.menu3.fratice' | translate}}
+                    </a>
                 </li>
                 <li class="nav-item" *ngIf="hasPermission('FAMILY_OTHER_VIEW')" id="autreNavItem">
-                    <a (click)="scrollToSection('autreSection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section autre"
+                        (click)="scrollToSection('autreSection')"
                         [ngClass]="{ 'active': selectedSection === 'autreSection' }" class="nav-link"
-                        id="autreLink">{{'menuProfilEnfant.menu3.autre' | translate}}</a>
+                        id="autreLink">
+                            {{'menuProfilEnfant.menu3.autre' | translate}}
+                    </a>
                 </li>
             </ul>
         </div>
@@ -37,15 +52,15 @@ SPDX-License-Identifier: AGPL-3.0-only
         <div class="d-flex flex-row">
             <div class="p-2">
                 <img alt="Decorative image" class="responsive-img" src="assets/images/famille/iconeFratice.svg"
-                    id="fraticeIcon" />
+                    id="familyIcon" />
             </div>
             <div class="align-self-center">
                 <div class="d-flex flex-column title-style-card">
-                    <div class="p-2" id="fraticeTitle">{{ 'menuProfilEnfant.menu3.family' | translate }}</div>
+                    <div class="p-2" id="familyTitle">{{ 'menuProfilEnfant.menu3.family' | translate }}</div>
                 </div>
             </div>
         </div>
-        <div class="container-fluid mb-3" id="familySection">
+        <div class="container-fluid mb-3" id="familyContainer">
             <div class="row g-2">
                 <div *ngFor="let family of profileData?.identity?.families" class="col-xl-6 col-md-6 col-12"
                     id="familyCard">
@@ -64,7 +79,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                             </div>
                         </div>
                         <div class="card-body" id="familyCardBody">
-                            <div class="row">
+                            <div *ngIf="hasPermission('FAMILY_CONTACT_VIEW')" class="row">
                                 <div class="col-xl-6 col-md-12" id="familyPhoneSection">
                                     <strong class="card-item-style" id="familyPhoneLabel">
                                         {{'menuProfilEnfant.menu1.blocParents.telephone' | translate}}</strong>
@@ -95,38 +110,34 @@ SPDX-License-Identifier: AGPL-3.0-only
                                     <div class="card-value-style" id="familyBirthDateValue">{{ family.person.dateOfBirthString ||
                                         '-' }}</div>
                                 </div>
-                                <div class="col-xl-6 col-md-12" id="familyAddressSection">
-                                    <div *ngIf="!checkIfEmpty(family); else noAdress ">
-                                        <strong class="card-item-style"
-                                            id="familyAddressLabel">{{'menuProfilEnfant.menu1.blocParents.adresseDeResidence'
-                                            | translate}}</strong>
+                                <div *ngIf="hasPermission('FAMILY_CONTACT_VIEW')" 
+                                      class="col-xl-6 col-md-12" id="familyAddressSection">
+                                    <strong class="card-item-style" id="familyAddressLabel">
+                                        {{'menuProfilEnfant.menu1.blocParents.adresseDeResidence' | translate}}
+                                    </strong>
+                                    <div *ngIf="!checkIfEmptyAdress(family); else noAdress ">
                                         <div class="card-value-style" id="familyAddressValue">{{
                                             cleanAddress(family.person.address) }}</div>
-                                        <div class="card-value-style" id="familyAddressValue">{{
+                                        <div class="card-value-style" id="familyAdditionalRecipientValue">{{
                                             cleanAddress(family.person.additionalRecipientDetails) }}</div>
-                                        <div class="card-value-style" id="familyAddressValue">{{
+                                        <div class="card-value-style" id="familyAdditionalAddressValue">{{
                                             cleanAddress(family.person.addressAdditionalDetails) }}</div>
-                                        <div class="card-value-style" id="familyAddressValue">{{
+                                        <div class="card-value-style" id="familyAdditionalAddress2Value">{{
                                             cleanAddress(family.person.addressAdditionalDetails2) }}</div>
-                                        <div class="card-value-style" id="familyAddressValue">{{
+                                        <div class="card-value-style" id="familypostalCodeValue">{{
                                             cleanAddress(family.person.postalCode) }}</div>
-                                        <div class="card-value-style" id="familyAddressValue">{{
+                                        <div class="card-value-style" id="familycityValue">{{
                                             cleanAddress(family.person.city) }}</div>
                                     </div>
                                 </div>
                             </div>
-
-                            <ng-template #noAdress>
-                                <p class="card-value-style" id="noAdressInfo">-</p>
-                            </ng-template>
-
                             <div class="row mt-2">
                                 <div class="col-xl-6 col-md-12" id="familyParentalAuthoritySection">
                                     <strong class="card-item-style" id="familyParentalAuthorityLabel">
                                         {{'menuProfilEnfant.menu1.blocParents.exerciceDeAutorite' |
                                         translate}}</strong>
                                     <div class="card-value-style" id="familyParentalAuthorityValue">{{
-                                        family.parentalAuthority || '-' }}</div>
+                                        family.parentalAuthorityLabel || '-' }}</div>
                                 </div>
                                 <div class="col-xl-6 col-md-12" id="familyVisitationRightsSection">
                                     <strong class="card-item-style" id="familyVisitationRightsLabel">
@@ -252,7 +263,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         <div class="d-flex row">
             <div class="align-self-center pe-3 pt-2 text-end">
                 <div id="lastEditOthersMembers" *ngIf="othersMembers?.length > 0">
-                    <div *ngIf="mostRecentDate != null">
+                    <div *ngIf="mostRecentDate !== null">
                         <span class="pe-3">Dernière modification le {{ mostRecentDate }}</span>
                     </div>
                 </div>
@@ -278,7 +289,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                                 </div>
                             </div>
                             <div class="card-body">
-                                <div class="row">
+                                <div *ngIf="hasPermission('FAMILY_CONTACT_VIEW')" class="row">
                                     <div class="col-xl-6 col-md-12">
                                         <strong class="card-item-style">{{
                                             'menuProfilEnfant.menu1.blocParents.telephone' | translate }}</strong>
@@ -300,11 +311,11 @@ SPDX-License-Identifier: AGPL-3.0-only
                                         <div class="card-value-style" [id]="'birthDate-' + i">{{ family.person.dateOfBirthString || '-'
                                             }}</div>
                                     </div>
-                                    <div class="col-xl-6 col-md-12">
-                                        <strong class="card-item-style">{{
-                                            'menuProfilEnfant.menu1.blocParents.adresseDeResidence' | translate
-                                            }}</strong>
-                                        <div *ngIf="!checkIfEmpty(family); else noAdress ">
+                                    <div *ngIf="hasPermission('FAMILY_CONTACT_VIEW')" class="col-xl-6 col-md-12">
+                                        <strong class="card-item-style">
+                                            {{'menuProfilEnfant.menu1.blocParents.adresseDeResidence' | translate}}
+                                        </strong>
+                                        <div *ngIf="!checkIfEmptyAdress(family); else noAdress ">
                                             <div class="card-value-style" [id]="'principalAddress-' + i">{{
                                                 cleanAddress(family.person.address) }}</div>
                                             <div class="card-value-style" [id]="'additionalRecipientDetails-' + i">{{
@@ -320,18 +331,13 @@ SPDX-License-Identifier: AGPL-3.0-only
                                         </div>
                                     </div>
                                 </div>
-
-                                <ng-template #noAdress>
-                                    <p class="card-value-style" id="noAdressInfo">-</p>
-                                </ng-template>
-
                                 <div class="row mt-2">
                                     <div class="col-xl-6 col-md-12">
                                         <strong class="card-item-style">{{
                                             'menuProfilEnfant.menu1.blocParents.exerciceDeAutorite' | translate
                                             }}</strong>
                                         <div class="card-value-style" [id]="'parentalAuthority-' + i">{{
-                                            family.parentalAuthority || '-' }}</div>
+                                            family.parentalAuthorityLabel || '-' }}</div>
                                     </div>
                                     <div class="col-xl-6 col-md-12">
                                         <strong class="card-item-style">{{
@@ -373,3 +379,8 @@ SPDX-License-Identifier: AGPL-3.0-only
     </button>
 
 </div>
+
+
+<ng-template #noAdress>
+    <p class="card-value-style" id="noAdressInfo">-</p>
+</ng-template>

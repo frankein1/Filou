@@ -31,4 +31,8 @@ export class EnvService {
   public domain = 'localhost';
   public uiVersion = '0.0.0 - LOCAL';
   public backendVersion = '0.0.0 - LOCAL';
+  public idleTimeoutSeconds = 15*60;
+  public matomoIsActive = false;
+  public matomoTrackerUrl = 'https://matomo.common.doca-easi.fr/';
+  public matomoSiteId = '3';
 }

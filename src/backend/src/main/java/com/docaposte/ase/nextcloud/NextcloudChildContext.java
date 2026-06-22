@@ -23,4 +23,5 @@ public class NextcloudChildContext {
     UserDto user;
     @NonNull
     ChildDto child;
+    String nextcloudUser;
 }

@@ -10,11 +10,11 @@ import java.util.List;
 
 import javax.xml.namespace.QName;
 
+import com.github.sardine.util.SardineUtil;
 import org.w3c.dom.Element;
 
 import com.docaposte.ase.dto.AclDto;
 import com.docaposte.ase.enums.FilePermission;
-import com.github.sardine.util.SardineUtil;
 
 import lombok.experimental.UtilityClass;
 

@@ -1,0 +1,58 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="container-fluid">
+  <div class="row g-3 align-items-stretch w-100">
+
+    <!-- Bloc gauche -->
+    <div class="col-12 col-md-5">
+      <div class="pick-panel border rounded p-2 h-100 d-flex flex-column">
+        <input class="form-control form-control-sm mb-2 light-border"
+               placeholder="Rechercher" [(ngModel)]="sourceSearch">
+        <div class="pick-scroll flex-grow-1">
+          <div *ngFor="let item of filteredSource"
+               class="pick-item"
+               [class.active]="sourceSelected.has(item)"
+               (click)="toggleSelect(item, 'source')"
+               (dblclick)="moveOneToTarget(item)">
+            {{ item[labelKey] }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boutons au milieu -->
+    <div class="col-12 col-md-2 d-flex flex-md-column justify-content-center align-items-center gap-2">
+      <button class="btn btn-sm btn-secondary pick-btn"
+              (click)="moveSelectedToTarget()" [disabled]="sourceSelected.size===0">></button>
+      <button class="btn btn-sm btn-secondary pick-btn"
+              (click)="moveAllToTarget()" [disabled]="source.length===0">>></button>
+      <button class="btn btn-sm btn-secondary pick-btn"
+              (click)="moveSelectedToSource()" [disabled]="targetSelected.size===0"><</button>
+      <button class="btn btn-sm btn-secondary pick-btn"
+              (click)="moveAllToSource()" [disabled]="target.length===0"><<</button>
+    </div>
+
+    <!-- Bloc droite -->
+    <div class="col-12 col-md-5">
+      <div class="pick-panel border rounded p-2 h-100 d-flex flex-column">
+        <input class="light-border form-control form-control-sm mb-2"
+               placeholder="Rechercher" [(ngModel)]="targetSearch">
+        <div class="pick-scroll flex-grow-1">
+          <div *ngFor="let item of filteredTarget"
+               class="pick-item"
+               [class.active]="targetSelected.has(item)"
+               (click)="toggleSelect(item, 'target')"
+               (dblclick)="moveOneToSource(item)">
+            {{ item[labelKey] }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

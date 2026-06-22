@@ -18,7 +18,6 @@ import com.docaposte.ase.config.security.SecurityContext;
 import com.docaposte.ase.dto.UserDto;
 import com.docaposte.ase.entity.*;
 import com.docaposte.ase.enums.*;
-import com.docaposte.ase.exception.ProfileWihoutPermissionException;
 import com.docaposte.ase.repository.*;
 import com.docaposte.ase.util.PermissionUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -47,11 +46,10 @@ public class FamilyService {
     private final UserService userService;
     private final FamilyUtils familyUtils;
     private final ChildRepository childRepository;
-    private final ProfilePermissionRepository profilePermissionRepository;
-    private final DepartmentRepository departmentRepository;
     private FamilyRepository familyRepository;
     private PersonRepository personRepository;
     private ProfileRepository profileRepository;
+    private final PersonService personService;
 
     public Family findByFamilyId(Long id) {
         return familyRepository.findByFamilyId(id);
@@ -61,8 +59,20 @@ public class FamilyService {
         return familyRepository.findByUser(user);
     }
 
-    public String getParents(Child child, List<ChildFamily> childFamilies) {
+    public List<FamilyDto> getParents(Child child, List<ChildFamily> childFamilies) {
+        return childFamilies
+                .stream()
+                .filter(it -> it.getChildId().equals(child.getChildId()))
+                .map(childFamily -> {
+                    FamilyDto family = childFamily.getFamily().toFamilyDto();
+                    family.setParentalAuthority(Boolean.TRUE.equals(childFamily.getParentalAuthority()));
+                    return family;
+                })
+                .filter(family -> Objects.equals(family.getRelationShip(), EnumParentRelationShip.PARENT.getRelationName()))
+                .toList();
+    }
 
+    public String getParentsName(Child child, List<ChildFamily> childFamilies) {
         return childFamilies
                 .stream()
                 .filter(it -> it.getChildId().equals(child.getChildId()))
@@ -140,7 +150,7 @@ public class FamilyService {
                     .sourceDepartment(family.isSourceDepartment())
                     .lastEditDate(lastEditDate)
                     .relationDescription(family.getRelationDescription())
-                    .parentalAuthority(Boolean.TRUE.equals(childFamilyService.hasParentalAuthority(childId, family.getFamilyId())) ? "Oui" : "Non")
+                    .parentalAuthorityLabel(Boolean.TRUE.equals(childFamilyService.hasParentalAuthority(childId, family.getFamilyId())) ? "Oui" : "Non")
                     .build();
         }).toList();
     }
@@ -280,10 +290,7 @@ public class FamilyService {
     @Transactional
     public Family createWithoutUser(FamilyCsvDto data, Relationship relationship, Department department) {
         //Create Person entity
-        Person person = new Person();
-        person.updateFromCsv(data);
-        person.setDepartment(department);
-        personRepository.save(person);
+        Person person = personService.createFamilyPerson(data, department);
 
         //Create family
         Family family = new Family();
@@ -293,32 +300,6 @@ public class FamilyService {
         family.setExternalId(data.getExternalId());
         family.updateFromCsv(data);
         return familyRepository.save(family);
-    }
-
-    @Transactional
-    public void createWithUser(FamilyCsvDto familyCsv, Relationship relationship, Department department) throws KeycloakException,
-            ProfileWihoutPermissionException {
-        Family family = createWithoutUser(familyCsv, relationship, department);
-        Profile profile = getProfileFromRelationCode(family.getRelationship().getRelationCode());
-
-        Department departmentPerm = departmentRepository.getReferenceById(family.getDepartment().getPermissionDepartementId());
-        List<ProfilePermission> permissionsByDepartment = profilePermissionRepository.findAllByProfileAndDepartment(profile, departmentPerm);
-        if (permissionsByDepartment.isEmpty()) {
-            throw new ProfileWihoutPermissionException(profile.getProfileCode());
-        } else {
-            addUserToFamily(family, profile);
-        }
-    }
-
-    private void addUserToFamily(Family family, Profile profile) throws KeycloakException {
-        UserStatus status = getStatusFromDeceasedDate(family.getDeceasedDate());
-
-        boolean skipUserAlreadyExists = true;
-
-        CreateUserDto createUserDto = new CreateUserDto(family.getPerson(), status, profile, skipUserAlreadyExists);
-        User user = userService.createUser(createUserDto, false);
-        family.setUser(user);
-        log.info("Creating user [keycloakId : {}] for family [familyId : {}]", user.getKeycloakId(), family.getFamilyId());
     }
 
     public Profile getProfileFromRelationCode(String relationCode) {
@@ -331,16 +312,39 @@ public class FamilyService {
         return profileRepository.findByProfileIdExt(profileId);
     }
 
-    public void createUserForFamily(Long familyId) throws KeycloakException {
-        Optional<Family> family = familyRepository.findById(familyId);
-
-        if (family.isPresent()) {
-            Profile profile = getProfileFromRelationCode(family.get().getRelationship().getRelationCode());
-            addUserToFamily(family.get(), profile);
+    @Transactional
+    public void createUserForFamily(Long familyId, String email) throws KeycloakException {
+        if (StringUtils.isNotBlank(email)) {
+            email = email.toLowerCase().trim();
+        } else {
+            throw new IllegalArgumentException("Email should not be empty");
+        }
+        User userExist = userService.findByEmail(email);
+        if (userExist != null) {
+            throw new ResourceAlreadyExistException("Email déjà utilisé par un autre utilisateur");
+        }
+        Optional<Family> familyOpt = familyRepository.findById(familyId);
+        if (familyOpt.isPresent()) {
+            Family family = familyOpt.get();
+            CommonUtils.checkEmailAllowList(email, family.getDepartment().toDto());
+            Profile profile = getProfileFromRelationCode(family.getRelationship().getRelationCode());
+            family.getPerson().setEmail(email);
+            addUserToFamily(family, profile);
         } else {
             throw new IllegalArgumentException("Family not found with ID: " + familyId);
         }
+    }
 
+    private void addUserToFamily(Family family, Profile profile) throws KeycloakException {
+        UserStatus status = getStatusFromDeceasedDate(family.getDeceasedDate());
+
+        boolean skipUserAlreadyExists = true;
+
+        CreateUserDto createUserDto = new CreateUserDto(family.getPerson(), status, profile, skipUserAlreadyExists);
+        //Create user in database only (Keycloak and Nextcloud will be created by the scheduler)
+        User user = userService.createUserDbOnly(createUserDto);
+        family.setUser(user);
+        log.info("Creating user [id : {}] in database for family [familyId : {}]", user.getIdUser(), family.getFamilyId());
     }
 
     public void save(Family family) {
@@ -356,5 +360,9 @@ public class FamilyService {
 
         return Objects.equals(EnumProfile.fromId(profile.getProfileIdExt()), EnumProfile.TRUSTED_THIRD_PARTY)
                 || Objects.equals(EnumProfile.fromId(profile.getProfileIdExt()), EnumProfile.SUPERVISOR);
+    }
+
+    public FamilyDto findDtoByFamilyId(Long familyId) {
+        return familyRepository.findByFamilyId(familyId).toFamilyDto();
     }
 }

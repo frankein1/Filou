@@ -5,26 +5,21 @@
 
 package com.docaposte.ase.controller;
 
-import java.util.List;
-
+import com.docaposte.ase.config.security.SecurityContext;
+import com.docaposte.ase.dto.*;
+import com.docaposte.ase.exception.KeycloakException;
+import com.docaposte.ase.manager.StructureManager;
+import com.docaposte.ase.service.NextcloudUpdateService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import com.docaposte.ase.dto.ChildDto;
-import com.docaposte.ase.dto.ProfessionalStructureDTO;
-import com.docaposte.ase.dto.StructureDto;
-import com.docaposte.ase.exception.KeycloakException;
-import com.docaposte.ase.service.NextcloudUpdateService;
-import com.docaposte.ase.service.ProfessionalStructureService;
-import com.docaposte.ase.service.StructureService;
-
-import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.util.List;
 
 @RestController
 @RequestMapping(value = "/structure", produces = "application/json")
@@ -32,46 +27,76 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class StructureController {
 
-    private final StructureService structureService;
-    private final ProfessionalStructureService professionalStructureService;
+    private final StructureManager structureManager;
     private final NextcloudUpdateService nextcloudUpdateService;
 
     @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
-    @PutMapping("/update")
-    public void updateStructure(@RequestBody StructureDto structureDto) {
-        this.structureService.updateProfessionalStructure(structureDto);
+    @GetMapping
+    public List<StructureDto> getStructures() {
+        return structureManager.getStructuresWithAdminRights(SecurityContext.getUser().getIdUser());
     }
 
     @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
-    @GetMapping
+    @GetMapping("/profiles")
+    public List<ProfileDto> getProfiles() {
+        return structureManager.getStructureProfiles();
+    }
+
+    @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
+    @PostMapping("/existing-professional")
+    public ResponseEntity<CreateProfessionalResponse> getProfessionalStructures(
+            @Valid @RequestBody ProfessionalStructureDTO professionalStructureDTO) {
+        CreateProfessionalResponse createProfessionalResponse = structureManager.getExistingProfessional(professionalStructureDTO);
+        return ResponseEntity.ok(createProfessionalResponse);
+    }
+
+    @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
+    @GetMapping("/professionals")
     public Page<ProfessionalStructureDTO> getProfessionalStructures(
             @RequestParam(required = false) String searchValue,
-            Pageable pageable
-    ) {
-        return structureService.getProfessionalStructures(searchValue, pageable);
+            @RequestParam(required = true) Long structureId,
+            Pageable pageable) {
+        return structureManager.getProfessionalStructures(structureId, searchValue, pageable);
     }
 
     @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
     @GetMapping("/getChildByStructure")
-    public List<ChildDto> getChildByStructure() {
-        return this.structureService.getChildByStructure();
+    public List<ChildDto> getChildByStructure(@RequestParam Long structId) {
+        return this.structureManager.getChildByStructure(structId);
     }
 
     @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
-    @PutMapping("/edit-educateur-assist-famil")
-    public ResponseEntity<String> addEducateurOrAssistantFamille(@Valid @RequestBody ProfessionalStructureDTO professionalStructureDTO)
+    @PutMapping("/add-update-professional")
+    public ResponseEntity<CreateProfessionalResponse> addProfessional(
+            @Valid @RequestBody ProfessionalStructureDTO professionalStructureDTO)
             throws KeycloakException {
-        ResponseEntity<String> response = professionalStructureService.ajouterOrUpdateEducateur(professionalStructureDTO);
+        CreateProfessionalResponse response = structureManager.createUpdateProfessional(professionalStructureDTO);
         nextcloudUpdateService.doAsyncProfessionalUpdate(professionalStructureDTO.getProfessionalId());
-        return response;
+        return ResponseEntity.ok().body(response);
     }
 
     @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
-    @PostMapping("/delete-educator-assistant")
-    public ResponseEntity<Void> deleteEducatorOrAssistant(@RequestParam String proId, @RequestParam String structId){
-        professionalStructureService.deleteEducatorOrAssistant(Long.parseLong(proId), Long.parseLong(structId));
-        return new ResponseEntity<>(HttpStatus.OK);
+    @PostMapping("/delete-professional")
+    public void deleteProfessional(@RequestParam String proId, @RequestParam String structId){
+        structureManager.deleteProfessional(Long.parseLong(proId), Long.parseLong(structId));
     }
 
+    @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
+    @PostMapping("/unit/create")
+    public StructureDto createUnit(@Valid @RequestBody ProfessionalStructureDTO professionalStructureDTO){
+        StructureDto structureDto = structureManager.createStructureUnit(professionalStructureDTO, SecurityContext.getUser());
+        return structureDto;
+    }
 
+    @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
+    @PostMapping("/unit/delete")
+    public void delete(@RequestParam Long structureId){
+        structureManager.deleteStructureUnit(structureId, SecurityContext.getUser());
+    }
+
+    @PreAuthorize("hasAnyAuthority('STRUCTURE_EDIT')")
+    @PostMapping("/unit/update")
+    public void update(@Valid @RequestBody ProfessionalStructureDTO professionalStructureDTO){
+        structureManager.updateStructureUnit(professionalStructureDTO, SecurityContext.getUser());
+    }
 }

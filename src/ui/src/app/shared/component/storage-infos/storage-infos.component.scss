@@ -1,0 +1,71 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.quota-container{
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem;
+  background: whitesmoke;
+  border-radius: 1rem;
+}
+
+.quota-info{
+  p{
+    margin: 0;
+  }
+}
+
+.progress-container {
+  height: 10px;
+  background-color: #eee;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: #4caf50;
+  transition: width 0.4s ease;
+}
+
+
+.loading-bar {
+  background: linear-gradient(90deg, #ddd 25%, #ccc 50%, #ddd 75%);
+  background-size: 200% 100%;
+  animation: shimmer 3s infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+
+
+.load {
+  span {
+    animation: load 1.4s infinite alternate;
+    @for $i from 0 through 10 {
+      &:nth-child(#{$i+1}) {
+        animation-delay: #{$i*.1}s;
+      }
+    }
+  }
+}
+@keyframes load {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

@@ -68,8 +68,8 @@ export class AnswerFormIntroComponent {
   }
 
   private async init(): Promise<void> {
-    const answerFormId = this.route.snapshot.paramMap.get('answerFormId');
-    const formId = this.route.snapshot.paramMap.get('formId');
+    const answerFormId = this.navigationService.getQueryParams('answerFormId');
+    const formId = this.navigationService.getQueryParams('formId');
     if(answerFormId && formId){
       const answerFormConverted = Number(answerFormId);
       const formIdConverted = Number(formId);
@@ -85,7 +85,7 @@ export class AnswerFormIntroComponent {
   navigateToRecapPage() {
     this.navigationService.relativeNavigateTo(NavigationEnum.AUTONOMY_RECAP,
         {
-          answerId: this.answerService.getAnswerFormId(),
+          answerFormId: this.answerService.getAnswerFormId(),
           formId: this.answerService.getFormId()
         });
   }

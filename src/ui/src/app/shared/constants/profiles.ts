@@ -7,6 +7,7 @@ export const Profiles = [
     'REFERENT',
     'YOUNG',
     'YOUNG_ADULT',
+    'YOUNG_TEENAGER',
     'ADMINISTRATIVE_MANAGER',
     'SUPERVISOR',
     'FAMILY_ASSISTANT',

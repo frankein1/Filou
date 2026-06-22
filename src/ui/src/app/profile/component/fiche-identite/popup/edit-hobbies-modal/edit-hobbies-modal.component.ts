@@ -126,8 +126,7 @@ export class EditHobbiesModalComponent implements OnInit {
       }
       return hobby;
     });
-    const childId = localStorage.getItem('childId');
-    this.hobbiesService.putHobbies(Number(childId), updatedHobbies).subscribe({
+    this.hobbiesService.putHobbies(updatedHobbies).subscribe({
       next: () => {
         this.onUpdateSuccess();
         this.activeModal.close(updatedHobbies);

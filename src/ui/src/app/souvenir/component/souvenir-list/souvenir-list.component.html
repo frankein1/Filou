@@ -34,10 +34,11 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <span class="title-nunito-medium"> - {{souvenirByYear.year}}</span>
                 </div>
                 <div *ngFor="let souvenirByMonth of souvenirByYear.souvenirsByMonth">
-                    <div class="month-title">
-                        <!-- <span>{{souvenirByMonth.dateMonth}}</span> -->
-                        <span>{{getMonthName(souvenirByMonth.dateMonth)}}</span>
-                    </div>
+                    <app-tag
+                            text="{{getMonthName(souvenirByMonth.dateMonth)}}"
+                            [color]="TagColor.BLACK"
+                            [size]="TagSize.MEDIUM"
+                    ></app-tag>
                     <div class="my-3">
                         <div class="row g-4">
                             <div *ngFor="let souvenir of souvenirByMonth.souvenirs" class="col-6 col-sm-6 col-md-4 col-lg-3">

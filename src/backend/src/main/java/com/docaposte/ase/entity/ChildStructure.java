@@ -5,6 +5,7 @@
 
 package com.docaposte.ase.entity;
 
+import java.time.Instant;
 import java.util.Date;
 
 import com.docaposte.ase.dto.ChildMappingDto;
@@ -52,7 +53,7 @@ public class ChildStructure {
     @Column(name = "id_structure", nullable = false)
     private Long structureId;
 
-    private Date createdDate;
+    private Instant createdDate;
 
     private boolean sourceDepartment;
 
@@ -63,7 +64,7 @@ public class ChildStructure {
 
     public void updateFromCsv() {
         this.setSourceDepartment(true);
-        this.setCreatedDate(new Date());
+        this.setCreatedDate(Instant.now());
     }
 
     public ChildMappingDto toChildMapping() {

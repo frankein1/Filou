@@ -5,6 +5,17 @@
 
 package com.docaposte.ase.service.csv.contacts;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
 import com.docaposte.ase.csv.dto.ErrorLineCsvDto;
 import com.docaposte.ase.csv.dto.ReportCsvDto;
 import com.docaposte.ase.entity.Department;
@@ -20,19 +31,10 @@ import com.docaposte.ase.repository.DepartmentRepository;
 import com.docaposte.ase.repository.NeedTypeRepository;
 import com.docaposte.ase.util.CommonUtils;
 import com.docaposte.ase.util.PhoneNumberUtils;
+
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 
 @Service
 @Slf4j
@@ -90,7 +92,7 @@ public class CsvContactService {
                         .body(new ReportCsvDto("Le département avec le code " + codeDepartement + " n'existe pas", 0, 0, new ArrayList<>(), null));
             }
 
-            List<Contact> contactsInDB = contactsRepository.findByDepartmentAndOwnerIdIsNull(currentDepartment);
+            List<Contact> contactsInDB = contactsRepository.findByDepartmentAndPersonIdIsNull(currentDepartment);
             // On crée un HashMap pour stocker les contacts existants par leur externalId
             HashMap<String, Contact> existingContactsMap = new HashMap<>();
             for (Contact contact : contactsInDB) {
@@ -230,7 +232,7 @@ public class CsvContactService {
             contactToEdit.setEmail(contactEmail);
             contactToEdit.setDenomination(null);
             contactToEdit.setUrl(null);
-            contactToEdit.setOwnerId(null); // Owner is not set in this context
+            contactToEdit.setPersonId(null); // Owner is not set in this context
             contactToEdit.setFavorite(false); // Default value for favorite
             logOtherPresentAttributes(EnumContactType.valueOf(contactType), values, errorsLineCsvDto, lineNumber);
         }
@@ -246,7 +248,7 @@ public class CsvContactService {
             contactToEdit.setFunction(null);
             contactToEdit.setReportingStructure(null);
             contactToEdit.setFavorite(false); // Default value for favorite
-            contactToEdit.setOwnerId(null); // Owner is not set in this context
+            contactToEdit.setPersonId(null); // Owner is not set in this context
             //check if the url is valid
             if(contactUrl.isEmpty()){
                 contactToEdit.setUrl(null);
@@ -269,18 +271,13 @@ public class CsvContactService {
     }
 
     private void logOtherPresentAttributes(EnumContactType enumContactType, String[] values, List<ErrorLineCsvDto> errorsLineCsvDto, Long lineNumber) {
-        String externalId = values[0].trim();
-        String contactType = values[1].trim();
         String contactFirstName = values[2].trim();
         String contactLastName = values[3].trim();
         String contactFunction = values[4].trim();
         String contactReportingStructure = values[5].trim();
-        String contactPhoneNumber = values[6].trim();
         String contactEmail = values[7].trim();
-        String contactCategory = values[8].trim();
         String contactDenomination = values[9].trim();
         String contactUrl = values[10].trim();
-        String contactDepartmentId = values[11].trim();
 
         if(enumContactType == EnumContactType.PERSON) {
             if(!contactDenomination.isEmpty()){

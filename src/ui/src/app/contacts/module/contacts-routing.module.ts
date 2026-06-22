@@ -8,7 +8,8 @@ import { Router, RouterModule, Routes } from '@angular/router';
 import { AllContactsComponent } from '../component/allContacts/all-contacts.component';
 import { ContactsComponent } from '../contacts.component';
 import { SecurityService } from 'src/security/service/oauth-security.service';
-import { User } from 'src/app/shared/models/user';
+import { ProfileType, User } from 'src/app/shared/models/user';
+import { ChildService } from 'src/app/child/service/child.service';
 
 const routes: Routes = [
   {
@@ -23,7 +24,7 @@ const routes: Routes = [
       { path: 'contacts-utiles', component: AllContactsComponent },
       { path: 'contacts-administratif', component: AllContactsComponent },
       { path: 'autres', component: AllContactsComponent },
-      { path: 'besoins', component: AllContactsComponent } 
+      { path: 'besoins', component: AllContactsComponent } // TODO : Changer le composant pour cette option
     ],
   },
 ];
@@ -35,7 +36,8 @@ const routes: Routes = [
 export class ContactsRoutingModule {
 
   constructor(private router: Router,
-    private securityService: SecurityService
+    private securityService: SecurityService,
+    private childService: ChildService
   ) {
 
     this.initInfosUser();
@@ -49,8 +51,7 @@ export class ContactsRoutingModule {
   }
 
   isAChild(): boolean {
-    const codes = ['YOUNG', 'YOUNG_ADULT'];
-    return codes.some(code => this.user.profile.code.includes(code))
+    return this.childService.isRoleChild(this.user);
   }
 
   private setDefaultRedirect(): void {

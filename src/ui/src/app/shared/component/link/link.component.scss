@@ -1,0 +1,116 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.link-container{
+  display: flex;
+  flex-direction: row;
+  width: fit-content;
+  justify-content: center;
+  align-items: center;
+  gap: $number-spacing-4xsmall;
+  cursor: pointer;
+}
+
+.primary-link{
+  color: $color-content-link;
+  text-decoration: underline;
+  text-underline: $color-content-link;
+}
+
+.primary-link:focus{
+  color: $color-content-link;
+  text-decoration-line: none;
+  border: 3px solid $color-primary-interacting;
+  border-radius: 0.5rem;
+  outline-color: transparent;
+}
+
+.primary-link:hover{
+  text-decoration: none;
+}
+
+.secondary-link{
+  color: $color-neutral-medium;
+  text-underline: $color-neutral-medium;
+}
+
+.secondary-link:focus{
+  color: $color-neutral-medium;
+  text-decoration-line: none;
+  border: 3px solid $color-primary-interacting;
+  border-radius: 0.5rem;
+  outline-color: transparent;
+}
+
+.secondary-link:hover{
+  text-decoration: none;
+}
+
+.disabled{
+  color: $color-content-disabled;
+  text-decoration-line: $color-content-disabled;
+}
+
+.small-link{
+  font-family: Roboto;
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 143%;
+  letter-spacing: -0.14px;
+}
+
+.medium-link{
+  font-family: Roboto;
+  font-size: 1.0rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 150%;
+  letter-spacing: -0.24px;
+}
+
+.large-link{
+  font-family: Roboto;
+  font-size: 1rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 133%;
+  letter-spacing: -0.36px;
+}
+
+
+.access-link-container{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  overflow: hidden;
+  white-space: nowrap; 
+  text-overflow: ellipsis;
+  text-decoration: none;
+}
+
+.access-link-container div {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  display: block;
+  width: 100%; 
+
+  margin-bottom: 0.5rem;
+
+  color: var(--color-action-tertiary-content-default);
+
+  
+  font-family: Roboto;
+  font-size: 0.9rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1rem; 
+  letter-spacing: -0.14px;
+}

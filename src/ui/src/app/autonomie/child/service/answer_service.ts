@@ -73,6 +73,31 @@ export class AnswerService {
         return this.answerFormId;
     }
 
+    exportAsDocument(answerFormId: number) {
+      this.formService.exportAsDocument(answerFormId).subscribe({
+        next: (response) => {
+          const blob = response.body;
+          const contentDisposition = response.headers.get('Content-Disposition');
+          let fileName = 'Questionnaire autonomie.docx';
+          if (contentDisposition) {
+            const match = contentDisposition.match(/filename[^;=\n]*=(['"])?(.*?)\1?;?$/i);
+            if (match && match[2]) {
+              fileName = match[2];
+            }
+          }
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          window.URL.revokeObjectURL(url);
+        },
+        error: (err) => console.error('Erreur lors du téléchargement du document', err)
+      });
+    }
+
     public async updateAnswerInBase(answer: AnswerFormDto): Promise<void>{
         await firstValueFrom(this.formService.submitAnswer(answer));
         return;

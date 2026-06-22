@@ -12,7 +12,6 @@
 .commun-style-card {
   border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
   box-shadow: 6px 6px 0px 0px #2F2F34;
-  
   border-radius: 1rem;
 
   display: flex;
@@ -54,7 +53,6 @@
   border-radius: var(--number-radius-none, 0px);
 }
 
-
 $folder-colors: (
   "ADMINISTRATIVE": #BAF5FF,
   "HEALTH": #88EEBB,
@@ -63,7 +61,6 @@ $folder-colors: (
   "OTHER": #FFDEC0,
   "VISIT" : #FFE577
 );
-
 
 @mixin generate-folder-classes($map) {
   @each $folder, $color in $map {
@@ -79,7 +76,6 @@ $folder-colors: (
     }
   }
 }
-
 
 @include generate-folder-classes($folder-colors);
 

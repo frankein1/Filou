@@ -3,11 +3,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import {HttpClient} from "@angular/common/http";
+import {HttpClient, HttpResponse} from "@angular/common/http";
 import {EnvService} from "./env.service";
 import {AnswerFormDto, FormDto} from "../models/thematic-sheet-dto";
 import {Injectable} from "@angular/core";
 import {Person} from "../models/user";
+import { Observable } from "rxjs";
 
 @Injectable({
     providedIn: 'root'
@@ -47,5 +48,9 @@ export class FormsService{
 
     updateAnswerStatus(answer: AnswerFormDto) {
         return this.http.post(this.env.apiUrl + '/form/answer/confirm', answer);
+    }
+
+    exportAsDocument(answerFormId: number) : Observable<HttpResponse<Blob>>{
+        return this.http.get(this.env.apiUrl + '/form/answer/export?answerFormId='+answerFormId, { responseType: 'blob', observe: 'response' });
     }
 }

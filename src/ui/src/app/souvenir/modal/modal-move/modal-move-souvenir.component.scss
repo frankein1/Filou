@@ -38,9 +38,6 @@
   right: 0.5rem;
 }
 
-.custom-radio input[type="radio"] {
-  display: none;
-}
 .custom-radio .radio-image {
   cursor: pointer; 
   transition: transform 0.2s ease; 
@@ -59,3 +56,10 @@
 .album-card.selected * {
     color: inherit !important; 
   }
+
+.path-container{
+  display: flex;
+  flex-direction: row;
+  gap: $number-spacing-2xsmall;
+  align-items: center;
+}

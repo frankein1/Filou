@@ -95,7 +95,7 @@
 }
 
 .even-row {
-    background-color: #f7f5ee !important; 
+    background-color: #f7f5ee !important; // Light gray for even rows
     border-bottom: 1px solid #D6D2C4;
     
     border-top: 1px solid #D6D2C4;
@@ -103,9 +103,8 @@
 
 }
 
-
 .odd-row {
-    background-color: #ffffff !important; 
+    background-color: #ffffff !important; // White for odd rows
     border-bottom: 1px solid #D6D2C4;
     
 }

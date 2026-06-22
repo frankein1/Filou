@@ -6,10 +6,12 @@
 package com.docaposte.ase.entity;
 
 import java.time.Instant;
+import java.util.ArrayList;
 
 import com.docaposte.ase.csv.dto.StructureCsvDto;
-import com.docaposte.ase.enums.TypeStructure;
+import com.docaposte.ase.dto.StructureDto;
 
+import com.docaposte.ase.enums.EnumStructureType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -70,6 +72,9 @@ public class Structure {
 
     private String postalCode;
 
+    @Enumerated(EnumType.STRING)
+    private EnumStructureType type;
+
     private String city;
 
     private Instant createdDate;
@@ -82,14 +87,12 @@ public class Structure {
 
     private String firstName;
 
+    private Long parentStructureId;
+
     @Email
     @Pattern(regexp = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,30}$")
     @Column(name = "email", length = 64)
     private String email;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "type_structure", length = 10, nullable = true)
-    private TypeStructure typeStructure;
 
     public void updateFromCsv(StructureCsvDto strucDto, Department department) {
         this.setExternalId(strucDto.getExternalId());
@@ -110,6 +113,21 @@ public class Structure {
         this.setLastName(strucDto.getLastName());
         this.setFirstName(strucDto.getFirstName());
         this.setEmail(strucDto.getEmail());
+        this.setType(department.getStructureType());
     }
 
+    public boolean isStructure() {
+        return type == EnumStructureType.STRUCTURE || type == EnumStructureType.STRUCTURE_UNIT;
+    }
+
+    public StructureDto toDto() {
+        StructureDto dto = new StructureDto();
+        dto.setId(id);
+        dto.setType(type);
+        dto.setName(structureName);
+        dto.setCity(city);
+        dto.setParentStructureId(parentStructureId);
+        dto.setUnitList(new ArrayList<>());
+        return dto;
+    }
 }

@@ -7,20 +7,23 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <div class="card contact-style-card d-flex flex-column">
     <div>
-        <!--*ngIf="contact.type === ContactTypeEnum.ENTITY || contact.type === ContactTypeEnum.PERSON"-->
         <div
                 class="entity-type"
                 [ngClass]="{
-                            'entity-link': contact.contactType === ContactTypeEnum.ENTITY,
-                            'entity-contact': contact.contactType === ContactTypeEnum.PERSON
+                            'entity-link': contact.url,
+                            'entity-contact': !contact.url
                             }">
-            <img *ngIf="contact.contactType === ContactTypeEnum.ENTITY" alt="contact" src="../../../../assets/images/commun/white_link.svg" />
-            <img *ngIf="contact.contactType === ContactTypeEnum.PERSON" alt="contact" src="../../../../assets/images/commun/white_person.svg" />
+            <img *ngIf="contact.url" alt="contact" src="assets/images/commun/white_link.svg" />
+            <img *ngIf="!contact.url" alt="contact" src="assets/images/commun/white_person.svg" />
             <p>{{ getTagText() }}</p>
         </div>
     </div>
     <div class="d-flex justify-content-between mb-2 w-100">
-        <span class="badge type-{{ contact.category }}">{{'contact.contactCategory.'+contact.category | translate}}</span>
+        <app-tag
+                text="{{'contact.contactCategory.'+contact.category | translate}}"
+                [size]="TagSize.SMALL"
+                [color]="getTagColorFromCategory(contact.category)"
+        ></app-tag>
         <div *ngIf="contact.id !== null && contact.id !== undefined && !contact.generic && userHasPermission('CONTACTS_EDIT')"  class="dropdown">
             <button class="btn p-0 fs-3 border-0" type="button" id="dropdownMenuButton"
                     data-bs-toggle="dropdown" aria-expanded="false">
@@ -49,7 +52,6 @@ SPDX-License-Identifier: AGPL-3.0-only
         </div>
     </div>
     <div class="d-flex flex-column align-items-center mb-2">
-        <!--<img alt="" class="responsive-img me-2" src="assets/images/contact/iconContact.svg" />-->
         <div *ngIf="contact.contactType === ContactTypeEnum.PERSON" class="d-flex flex-column">
             <div *ngIf="currentFilterType === FilterEnum.NEED" id="type-contact">
                 {{ this.getFormattedContactFunction(contact.function) }}
@@ -64,7 +66,6 @@ SPDX-License-Identifier: AGPL-3.0-only
 
         <div *ngIf="contact.contactType === ContactTypeEnum.ENTITY && currentFilterType !== FilterEnum.NEED" class="d-flex flex-column align-items-start">
             <div  class="title-style-card" id="entity-header">
-                <!--{{ currentFilterType === FilterEnum.NEED ? translateKey(contact.needType) : contact.denomination }}-->
                 {{ contact.denomination }}
             </div>
         </div>
@@ -82,7 +83,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                     </strong>
                     <div>
                         <strong>
-                            <a id="principalPhoneNumber" href="tel:{{ contact.phoneNumber }}" class="card-value-style">
+                            <a aria-label="appeler le numéro de téléphone : {{contact.phoneNumber}}" id="principalPhoneNumber" href="tel:{{ contact.phoneNumber }}" class="card-value-style">
                                 {{ contact.phoneNumber || '-' }}
                             </a>
                         </strong>
@@ -94,8 +95,10 @@ SPDX-License-Identifier: AGPL-3.0-only
                     </strong>
                     <div>
                         <strong>
-                            <a id="mobilePhoneNumber" href="tel:{{ contact.phoneNumber }}" class="card-value-style">
-                                {{ contact.mobilePhone }}
+                            <a
+                                aria-label="appeler le téléphone mobile : {{contact.mobilePhone}}"
+                                id="mobilePhoneNumber" href="tel:{{ contact.mobilePhone }}" class="card-value-style">
+                                    {{ contact.mobilePhone }}
                             </a>
                         </strong>
                     </div>
@@ -106,8 +109,10 @@ SPDX-License-Identifier: AGPL-3.0-only
                     </strong>
                     <div>
                         <strong>
-                            <a id="workPhoneNumber" href="tel:{{ contact.workPhone }}" class="card-value-style">
-                                {{ contact.workPhone }}
+                            <a
+                                aria-label="appeler le numéro de téléphone de travail : {{contact.workPhone}}"
+                                id="workPhoneNumber" href="tel:{{ contact.workPhone }}" class="card-value-style">
+                                    {{ contact.workPhone }}
                             </a>
                         </strong>
                     </div>
@@ -120,7 +125,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                 {{ 'contact.labels.email' |translate}}
             </div>
             <strong *ngIf="contact.email" class="card-value-style" id="contactEmailLabel">
-                <a id="emailLabel" href="mailto:{{ contact.email }}" class="card-value-style">
+                <a aria-label="envoyer un email à {{contact.email}}" id="emailLabel" href="mailto:{{ contact.email }}" class="card-value-style">
                     {{ contact.email }}
                 </a>
             </strong>
@@ -155,8 +160,10 @@ SPDX-License-Identifier: AGPL-3.0-only
             <div class="d-flex flex-column">
                 <div *ngIf="contact.phoneNumber" class="card-value-style d-flex flex-row" id="entityPrincipalPhoneContainer">
                     <strong>
-                        <a id="entityPrincipalPhoneNumber" href="tel:{{ contact.phoneNumber }}" class="card-value-style">
-                            {{ contact.phoneNumber || '-' }}
+                        <a
+                            aria-label="appeler le numéro de téléphone : {{contact.phoneNumber}}"
+                            id="entityPrincipalPhoneNumber" href="tel:{{ contact.phoneNumber }}" class="card-value-style">
+                                {{ contact.phoneNumber || '-' }}
                         </a>
                     </strong>
                 </div>
@@ -168,7 +175,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                 {{ 'contact.labels.entity.url' |translate}}
             </div>
             <strong *ngIf="contact.url">
-                <a id="entityUrlText" href="{{ contact.url }}" class="card-link-style" target="_blank">
+                <a aria-label="aller vers l'url : {{contact.url}}" id="entityUrlText" href="{{ contact.url }}" class="card-link-style" target="_blank">
                     {{ contact.url }}
                 </a>
             </strong>

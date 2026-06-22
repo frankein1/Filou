@@ -15,6 +15,7 @@ import com.docaposte.ase.util.PhoneNumberUtils;
 import org.springframework.stereotype.Service;
 
 import com.docaposte.ase.dto.contacts.ContactDto;
+import com.docaposte.ase.dto.ChildDto;
 import com.docaposte.ase.dto.HobbiesDataDto;
 import com.docaposte.ase.dto.ManagerDto;
 import com.docaposte.ase.entity.Child;
@@ -61,10 +62,10 @@ public class HobbiesService {
     }
 
 
-    public void updateHobbiesDataForChildId(Long childId, List<HobbiesDataDto> hobbiesDataDtoList) throws JsonProcessingException {
-        log.info("Updating Hobbies data for child with ID {}", childId);
-        Optional<Child> childOpt = Optional.ofNullable(childRepository.findByChildId(childId));
-        Child child = childOpt.orElseThrow(() -> new IllegalArgumentException("Child with ID " + childId + " not found"));
+    public void updateHobbiesDataForChildId(ChildDto childDto, List<HobbiesDataDto> hobbiesDataDtoList) throws JsonProcessingException {
+        log.info("Updating Hobbies data for child with ID {}", childDto.getChildId());
+        Optional<Child> childOpt = Optional.ofNullable(childRepository.findByChildId(childDto.getChildId()));
+        Child child = childOpt.orElseThrow(() -> new IllegalArgumentException("Child with ID " + childDto.getChildId() + " not found"));
 
         Hobbies newHobbies = hobbiesRepository.findByChild(child);
         if (newHobbies == null) {
@@ -75,7 +76,7 @@ public class HobbiesService {
         newHobbies.setHobbiesData(hobbiesDataDtoList);
         hobbiesRepository.save(newHobbies);
 
-        log.info("Updated Hobbies data for child with ID {}", childId);
+        log.info("Updated Hobbies data for child with ID {}", childDto.getChildId());
     }
 
     public Hobbies findByChild(Child child) {

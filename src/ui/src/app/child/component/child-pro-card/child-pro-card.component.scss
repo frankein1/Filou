@@ -1,0 +1,133 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import 'variables';
+
+.commun-style-card {
+  border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
+  box-shadow: 6px 6px 0 0 #2F2F34;
+  margin-bottom: 1.5rem;
+  border-radius: 1rem;
+}
+
+
+.responsive-img {
+  width: 36px;
+  height: 36px;
+
+}
+
+.style-line-tab {
+  width: 350px;
+  height: 300px;
+  object-fit: contain;
+}
+
+.title-style-card {
+  font-size: 1rem;
+  font-weight: bold;
+  color: #333;
+  padding: unset;
+}
+
+.card-item-style {
+  font-weight: bold;
+  font-size: 0.9rem;
+  color: #646464;
+}
+
+.card-value-style {
+  font-size: 0.9rem;
+  color: #2F2F34;
+}
+
+@media (max-width: 768px) {
+  .title-style-card {
+    font-size: 0.95rem;
+  }
+
+  .card-item-style,
+  .card-value-style {
+    font-size: 0.85rem;
+  }
+}
+
+.text-section {
+  text-align: left;
+  
+}
+
+.card-body {
+  padding: 0;
+}
+
+@mixin two-line-limit($line-height: 1.5) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: calc(2 * #{$line-height}em); // Conserve environ 2 lignes
+}
+
+.text-section .card-value-style {
+  &.fratrie-collapsed {
+    @include two-line-limit(1.5); // Peut adapter la hauteur des lignes
+  }
+
+  &.fratrie-expanded {
+    display: block;
+    overflow: visible;
+  }
+
+  .additional-siblings-btn {
+    cursor: pointer;
+    color: blue;
+    font-weight: bold;
+    margin-left: 0.3125rem;
+  }
+
+  max-width: 100%;
+  line-height: 1.5;
+}
+
+.center-inline {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+
+.vault-status-container{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  font-size: 2rem;
+}
+
+.svg-icon{
+  height: 2.5rem;
+}
+
+.svg-icon-enter{
+  scale: 0.9;
+  box-shadow: inset 0 0 10px #6c757d;
+}
+
+.svg-processing{
+  animation: blink 3s linear infinite;
+}
+
+.not-allowed-action{
+  cursor: not-allowed;
+}
+
+@keyframes blink {
+  0%, 50%, 100% {
+    opacity: 1;
+  }
+  25%, 75% {
+    opacity: 0;
+  }
+}

@@ -7,6 +7,7 @@ import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {FormLinkDto, UtilsCardDto} from "../../../shared/models/thematic-sheet-dto";
 import {NgForOf} from "@angular/common";
 import {TranslateService} from "@ngx-translate/core";
+import {LinkType} from "../../../shared/constants/link.enum";
 
 @Component({
   selector: 'app-answer-form-base-card',
@@ -27,4 +28,6 @@ export class AnswerFormBaseCardComponent {
     onUrlClicked(url: FormLinkDto) {
         this.urlClicked.emit(url);
     }
+
+    protected readonly LinkType = LinkType;
 }

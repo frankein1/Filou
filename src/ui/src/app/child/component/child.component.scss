@@ -7,6 +7,27 @@
 
 @import 'variables';
 
+
+.main-template{
+    display: flex;
+    flex-direction: column;
+    justify-self: left;
+}
+
+.name-container{
+    display: flex;
+    flex-direction: row;
+}
+
+.icon-gap{
+    gap: 0.25rem
+}
+
+.icon-size{
+    width: 1rem;
+    height: 1rem;
+}
+
 .commun-style-card {
     border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
     box-shadow: 6px 6px 0 0 #2F2F34;
@@ -31,7 +52,7 @@
     font-size: 1rem;
     font-weight: bold;
     color: #333;
-    margin-left: 0.5rem;
+    padding: unset;
 }
 
 .card-item-style {
@@ -75,11 +96,9 @@
 }
 
 
-
-
 .wait {
-    border: none; 
-    padding: 0.625rem; 
+    border: none; // Remove Bootstrap default borders
+    padding: 0.625rem; // Add your preferred padding
     
     font-family: Roboto;
     font-size: 0.875rem;
@@ -93,40 +112,65 @@
 }
 
 .custom-table {
-    
     border-collapse: collapse;
     width: 100%;
 
-    th,
-    td {
-        border: none; 
-        padding: 0.625rem; 
+    th {
+        border: none; // Remove Bootstrap default borders
+        padding: 0.625rem; // Add your preferred padding
         
         font-family: Roboto;
-        font-size: 0.875rem;
+        font-size: 0.75rem;
         font-style: normal;
-        font-weight: 400;
+        font-weight: 500;
         line-height: 143%;
         
         letter-spacing: -0.07px;
         color: var(--color-neutral-content-medium, #646464);
     }
 
-    
+    th{
+        border: none; // Remove Bootstrap default borders
+        padding: 0.625rem; // Add your preferred padding
+        
+        font-family: Roboto;
+        font-size: 0.875rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 133.33%;
+        
+        letter-spacing: -0.07px;
+        color: var(--color-neutral-content-medium, #27272B);
+    }
+
     .even-row {
-        background-color: #f7f5ee !important; 
+        background-color: #f7f5ee !important; // Light gray for even rows
         border-bottom: 1px solid #D6D2C4;
         
         border-top: 1px solid #D6D2C4;
         
 
+        &:hover {
+            background-color: #F0F5FF !important; // Slightly darker shade for hover
+        }
     }
 
-    
     .odd-row {
-        background-color: #ffffff !important; 
+        background-color: #ffffff !important; // White for odd rows
         border-bottom: 1px solid #D6D2C4;
         
+        &:hover {
+            background-color: #F0F5FF !important; // Slightly darker shade for hover
+        }
+    }
+
+    .selected-row {
+        background-color: #F0F5FF !important;
+        border: 0.1875rem solid #B229FF !important;
+    }
+
+    td.selected-row:first-child {
+        border-right: none !important; // Remove violet border between first and second column
     }
 
     .arrow {
@@ -148,9 +192,8 @@ nav.pagination-container {
         justify-content: center;
         align-items: center;
 
-        
         list-style: none;
-        gap: 8px; 
+        gap: 8px; // Adjust spacing between items
 
         .page-item {
             display: inline;
@@ -231,8 +274,9 @@ nav.pagination-container {
 }
 
 .inline-header {
-    display: inline-flex;
+    display: flex;
     align-items: center;
+    margin-left: 1.5rem;
     gap: 4px;
     
 }
@@ -245,16 +289,15 @@ nav.pagination-container {
     padding: 0;
 }
 
-
 @mixin two-line-limit($line-height: 1.5) {
     overflow: hidden;
     text-overflow: ellipsis;
-    max-height: calc(2 * #{$line-height}em); 
+    max-height: calc(2 * #{$line-height}em); // Conserve environ 2 lignes
 }
 
 .text-section .card-value-style {
     &.fratrie-collapsed {
-        @include two-line-limit(1.5); 
+        @include two-line-limit(1.5); // Peut adapter la hauteur des lignes
     }
 
     &.fratrie-expanded {
@@ -274,19 +317,15 @@ nav.pagination-container {
 }
 
 .line2-svg {
-    z-index: 1; 
-    position: relative; 
+    z-index: 1; // Ensure this value is lower than the z-index of .arrow
+    position: relative; // Ensure the z-index takes effect
 }
 
 .vague-right {
-    
-    
     transform: rotate(-5deg);
     position: absolute;
     right: -8px;
     bottom: -93px;
-    
-    
 }
 
 .badge-user {
@@ -326,7 +365,7 @@ nav.pagination-container {
 
     &::before {
         content: url("/assets/images/listChildren/userCreated.svg");
-        margin-right: 0.3125rem; 
+        margin-right: 0.3125rem; // Adjust the spacing between the icon and the text as needed
         display: inline-block;
         vertical-align: middle;
         margin-top: 0.3125rem;
@@ -348,7 +387,7 @@ nav.pagination-container {
 
     &::before {
         content: url("/assets/images/listChildren/userNotCreated.svg");
-        margin-right: 0.3125rem; 
+        margin-right: 0.3125rem; // Adjust the spacing between the icon and the text as needed
         display: inline-block;
         vertical-align: middle;
         margin-top: 0.3125rem;
@@ -392,31 +431,30 @@ nav.pagination-container {
 .icon-search {
     padding-left: 1.562rem !important;
     background: url("/assets/images/profilEnfant/search.svg") no-repeat left;
-    
     background-position: 4px center;
-  
-    
-    
+
     display: flex;
     align-items: center;
     flex: 1 0 0;
     border-radius: 10px;
     border: 1px solid #646464;
-    
     width: 348px;
     height: 40px;
     max-width: 200px;
     margin-left: 0.875rem;
-  }
+}
 
 @media screen and (max-width: 992px) {
+
     .custom-table th:first-child,
     .custom-table td:first-child {
         position: sticky;
         left: 0;
         z-index: 2;
-        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1); 
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        
     }
+
     .custom-table th:first-child {
         background-color: #fff;
     }
@@ -426,26 +464,62 @@ nav.pagination-container {
     position: relative;
 }
 
-.input-container {
+.checkbox-input-container {
     position: relative;
     display: flex;
-    align-items: center; 
+    align-items: center;
+    
 }
 
 .clear-btn {
     position: absolute;
-    right: 0.625rem; 
+    right: 0.625rem;
+    
     background: none;
     border: none;
     font-size: 1.2rem;
     color: #000;
     cursor: pointer;
     display: flex;
-    align-items: center; 
+    align-items: center;
+    
     justify-content: center;
     top: 0.75rem;
 }
 
 .clear-btn:hover {
     color: #000;
+}
+
+.vault-status-container{
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    font-size: 2rem;
+}
+
+.svg-icon{
+    height: 2.5rem;
+}
+
+.svg-icon-enter{
+    scale: 0.9;
+    box-shadow: inset 0 0 10px #6c757d;
+}
+
+.svg-processing{
+    animation: blink 3s linear infinite;
+}
+
+.not-allowed-action{
+    cursor: not-allowed;
+}
+
+@keyframes blink {
+    0%, 50%, 100% {
+        opacity: 1;
+    }
+    25%, 75% {
+        opacity: 0;
+    }
 }

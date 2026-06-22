@@ -5,10 +5,13 @@
 
 package com.docaposte.ase.csv.dto;
 
-import com.docaposte.ase.csv.CsvBooleanValidator;
+import com.docaposte.ase.csv.strategy.CsvTrimmed;
+import com.docaposte.ase.csv.strategy.TrimmedStringConverter;
+import com.docaposte.ase.csv.validator.CsvBooleanValidator;
 import com.docaposte.ase.dto.ChildMappingDto;
 import com.docaposte.ase.enums.EnumCsvMappingType;
 import com.opencsv.bean.CsvBindByName;
+import com.opencsv.bean.CsvCustomBindByName;
 import com.opencsv.bean.validators.PreAssignmentValidator;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -27,12 +30,16 @@ import lombok.NoArgsConstructor;
 public class MappingCsvDto {
 
     @Size(max = 100)
-    @CsvBindByName(column = "identifiant_enfant")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "identifiant_enfant", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     @NotBlank(message = "identifiant_enfant must not be null or empty")
     private String childExternalId;
 
     @Size(max = 100)
-    @CsvBindByName(column = "identifiant_rattachement")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "identifiant_rattachement", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     @NotNull(message = "identifiant_rattachement must not be null")
     private String actorExternalId;
 

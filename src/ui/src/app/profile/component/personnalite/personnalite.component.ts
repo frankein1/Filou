@@ -14,6 +14,7 @@ import { EditCenterOfInterestModalComponent } from "./popup/edit-center-of-inter
 import { EditMyCaractereModalComponent } from "./popup/edit-my-caractere-modal/edit-my-caractere-modal.component";
 import { Section } from '../../dto/section.interface';
 import { ChildService } from 'src/app/child/service/child.service';
+import {TagColor, TagSize} from "../../../shared/constants/tag.enum";
 
 @Component({
   selector: 'app-personnalite',
@@ -140,7 +141,7 @@ export class PersonnaliteComponent implements OnInit {
   }
 
   generateMessage(messageType: string) {
-    const userType = this.authentificationService.userCode === 'YOUNG' ? 'young_labels' : 'other_labels';
+    const userType = this.childService.isRoleChild(this.user) ? 'young_labels' : 'other_labels';
     return `menuProfilEnfant.menu4.${userType}.${messageType}`;
   }
 
@@ -149,4 +150,6 @@ export class PersonnaliteComponent implements OnInit {
   }
 
 
+    protected readonly TagColor = TagColor;
+  protected readonly TagSize = TagSize;
 }

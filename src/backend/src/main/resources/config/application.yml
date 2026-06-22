@@ -20,7 +20,11 @@ mail:
 
 ####  SPRING
 spring:
-  cache.jcache.config: classpath:ehcache.xml
+  task.scheduling.pool.size: 3
+  cache:
+      type: caffeine
+      caffeine:
+        spec: maximumSize=10000,expireAfterWrite=3600s
   datasource:
     url: ${JDBC_URL:jdbc:postgresql://localhost:5432/db_backend}
     username: ${DB_USER:db_user}
@@ -93,6 +97,7 @@ management:
         allowed-origins: '*'
 
 app:
+  default-department-code: '00'
   home-page-url: ${HOME_PAGE_URL}
   email-support: ${EMAIL_SUPPORT:}
   debug-request.ignored-uri-list: actuator
@@ -100,15 +105,16 @@ app:
   user.default-password: ${USER_DEFAULT_PASSWORD:}
   scheduler.nextcloud.cron: '0 0/5 * * * *'
   scheduler.nextcloud.cron.folders: '0 0 4 * * *'
+  scheduler.vault.cron: '0 0 3 * * *'
   scheduler.nextcloud.enabled: true
   scheduler.notification.enabled: true
+  scheduler.vault.enabled: true
   admin.client-id: ${ADMIN_CLIENT_ID:}
   test-api.enabled: ${TEST_API_ENABLED:false}
-  default-permissions:
-    department-code: '00'
   scheduler.notification:
     cron: '0 0 0 * * *'
     autonomy.cron: '0 0 5 * * *'
+    batch-size: 10
   proxy:
     enabled: false
   nextcloud:
@@ -116,6 +122,7 @@ app:
     extra-users: ${NEXTCLOUD_EXTRA_USERS:}
     password: ${NEXTCLOUD_PASSWORD}
     url: ${NEXTCLOUD_URL}
+    quota-bytes: ${NEXTCLOUD_QUOTA_BYTES:5368709120}
   keycloak:
     server-url: ${KEYCLOAK_SERVER_URL}
     client-id: ${KEYCLOAK_CLIENT_ID}
@@ -126,13 +133,18 @@ app:
     default-role: default-roles-ase
     temporary-password: ${KEYCLOAK_TEMPORARY_PASSWORD:true}
     allow-admin-group: ${KEYCLOAK_ALLOW_ADMIN_GROUP:false}
-    max-request-per-sec: ${KEYCLOAK_MAX_REQUEST_PER_SEC:45}
+    max-request-per-sec: ${KEYCLOAK_MAX_REQUEST_PER_SEC:5}
   sms:
     enabled: ${SMS_ENABLED:false}
     url: ${SMS_API_URL:}
     sender: ${SMS_SENDER:Le Fil}
     api-key: ${SMS_API_KEY:}
     white-list: ${SMS_WHITE_LIST:}
+  vault:
+    client_id: ${VAULT_CLIENT_ID}
+    client_secret: ${VAULT_CLIENT_SECRET}
+    url: ${VAULT_URL}
+  timezone : Europe/Paris
 
 logging:
   level:
@@ -159,3 +171,4 @@ logbook:
       - password
   write:
     max_body_size: 1000
+

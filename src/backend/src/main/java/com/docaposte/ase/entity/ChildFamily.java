@@ -73,24 +73,29 @@ public class ChildFamily {
         this.parentalAuthority = parentalAuthority;
     }
 
-    public ChildFamily(Long childId, Long familyId, MappingCsvDto mappingCsvDto) {
+    public ChildFamily(Long childId, Long familyId) {
         this.childId = childId;
         this.familyId = familyId;
-        this.parentalAuthority = mappingCsvDto.getParentalAuthority() != null && mappingCsvDto.getParentalAuthority();
-        this.visitationRight = mappingCsvDto.getVisitationRight() != null ? mappingCsvDto.getVisitationRight() : "NON";
-        this.housingRight = mappingCsvDto.getHousingRight() != null && mappingCsvDto.getHousingRight();
-        this.outingRight = mappingCsvDto.getOutingRight() != null && mappingCsvDto.getOutingRight();
-        this.visitationFrequency = mappingCsvDto.getVisitationFrequency();
-        this.housingFrequency = mappingCsvDto.getHousingFrequency();
-        this.outingFrequency = mappingCsvDto.getOutingFrequency();
+
     }
 
     private Instant createdDate;
     private boolean sourceDepartment;
 
-    public void updateFromCsv() {
+    public void createFromCsv(MappingCsvDto mappingCsvDto) {
         this.setSourceDepartment(true);
         this.setCreatedDate(Instant.now());
+        updateFromCsv(mappingCsvDto);
+    }
+
+    public void updateFromCsv(MappingCsvDto mappingCsvDto) {
+        this.setParentalAuthority(mappingCsvDto.getParentalAuthority() != null && mappingCsvDto.getParentalAuthority());
+        this.setVisitationRight(mappingCsvDto.getVisitationRight() != null ? mappingCsvDto.getVisitationRight() : "Non renseigné");
+        this.setHousingRight(mappingCsvDto.getHousingRight() != null && mappingCsvDto.getHousingRight());
+        this.setOutingRight(mappingCsvDto.getOutingRight());
+        this.setVisitationFrequency(mappingCsvDto.getVisitationFrequency());
+        this.setHousingFrequency(mappingCsvDto.getHousingFrequency());
+        this.setOutingFrequency(mappingCsvDto.getOutingFrequency());
     }
 
     public ChildMappingDto toChildMapping() {

@@ -6,7 +6,7 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 import { User } from "../../../shared/models/user";
 import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
-import { AuthentificationService } from "../../../shared";
+import {AuthentificationService, UtilsService} from "../../../shared";
 import { FamilyService } from "../../service/family.service";
 import { Family } from "../../dto/identity.interface";
 import { TranslateService } from "@ngx-translate/core";
@@ -89,12 +89,13 @@ export class FamilleComponent implements OnInit {
     return address.replace(/\n+/g, '\n').trim();
   }
 
-  checkIfEmpty(family: Family): boolean {
+  checkIfEmptyAdress(family: Family): boolean {
     const person = family.person;
-    return person.address == null && person.additionalRecipientDetails == null 
-    && person.addressAdditionalDetails == null 
-    && person.addressAdditionalDetails2 == null 
-    && person.city == null && family.person == null
+    if(!person) return true;
+    return UtilsService.isEmptyString(person.address) && UtilsService.isEmptyString(person.additionalRecipientDetails)
+    && UtilsService.isEmptyString(person.addressAdditionalDetails)
+    && UtilsService.isEmptyString(person.addressAdditionalDetails2)
+    && UtilsService.isEmptyString(person.city)
   }
 
   @HostListener('window:scroll', [])

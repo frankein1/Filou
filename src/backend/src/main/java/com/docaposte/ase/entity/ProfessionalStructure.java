@@ -7,16 +7,7 @@ package com.docaposte.ase.entity;
 
 import java.time.LocalDate;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.SequenceGenerator;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -42,11 +33,17 @@ public class ProfessionalStructure {
     @Column(name = "professional_id", nullable = false)
     private Long professionalId;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "professional_id", updatable = false, insertable = false)
     private Professional professional;
 
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "structure_id", updatable = false, insertable = false)
+    private Structure structure;
+
     private LocalDate startDate;
+
+    private Boolean sourceDepartment;
 
     private LocalDate endDate;
 

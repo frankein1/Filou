@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import { PermissionGroup } from "./permission-dto";
+import { Structure } from "./structure-dto";
 
 export interface User {
   idUser? : number;
@@ -24,9 +25,9 @@ export interface User {
   structureName?: string;
   structureId?: number;
   person?: Person;
-  formToAnswer?: boolean;
   cguValidationDate?: Date;
   dateFirstConnection?: Date;
+  structures? : Structure[];
 }
 
 export interface Person {
@@ -59,6 +60,8 @@ export interface ChildLine {
 export interface Child {
   person : Person;
   childId : number;
+  sourceDepartment : boolean;
+  name: string;
 }
 
 export interface DetailsUser {
@@ -75,6 +78,14 @@ export interface Role {
 export interface Profile {
   code: string;
   label: string;
+  visible : boolean;
+  type: ProfileType;
+}
+
+export enum ProfileType {
+  Professional = "PROFESSIONAL",
+  Family = "FAMILY",
+  Child = "CHILD"
 }
 
 export enum UserProfile {
@@ -86,6 +97,7 @@ export enum UserProfile {
   Educator = "EDUCATOR",
   Young = "YOUNG",
   YoungAdult = "YOUNG_ADULT",
+  YoungTeen = "YOUNG_TEENAGER",
   Family = "FAMILY",
   ManagerStructure = "STRUCTURE_MANAGER"
 }

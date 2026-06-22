@@ -25,7 +25,7 @@ public class NextcloudFileContext extends NextcloudChildContext{
     }
 
     public NextcloudFileContext(UserDto user, ChildDto child, EnumPermissionLevel permissionLevel) {
-        super(user, child);
+        super(user, child, null);
         this.permissionLevel = permissionLevel;
     }
 

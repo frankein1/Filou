@@ -7,21 +7,13 @@ import { NgModule } from '@angular/core';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { SharedModule } from 'src/app/shared/shared.module';
 import { ListAgendaEventsComponent } from './component/list-agenda-events/list-agenda-events.component';
-import { EventEditionModalComponent } from './component/list-agenda-events/event-edition-modal-component/event-edition-modal-component';
 import { Routes } from '@angular/router';
 import { AgendaRoutingModule } from './agenda-rounting.module';
-import {
-    ReccuringEventDatePickerComponent
-} from "./component/list-agenda-events/event-edition-modal-component/reccuring-event-date-picker/reccuring-event-date-picker.component";
-import {
-    EventDetailsModalComponent
-} from "./component/list-agenda-events/event-details-modal-component/event-details-modal-component";
-import {
-    EventCardComponent
-} from "./component/list-agenda-events/list-agenda-events-mobile/event-card-component/event-card.component";
-import {
-    ListAgendaEventsMobileComponent
-} from "./component/list-agenda-events/list-agenda-events-mobile/list-agenda-events-mobile.component";
+import { EventDetailsModalComponent } from './component/event-details-modal-component/event-details-modal-component';
+import { EventCardComponent } from './component/list-agenda-events-mobile/event-card-component/event-card.component';
+import { ListAgendaEventsMobileComponent } from './component/list-agenda-events-mobile/list-agenda-events-mobile.component';
+import { EventEditionModalComponent } from './component/event-edition-modal-component/event-edition-modal-component';
+import { ReccuringEventDatePickerComponent } from './component/event-edition-modal-component/reccuring-event-date-picker/reccuring-event-date-picker.component';
 
 const routes: Routes = [
   { path: '', component: ListAgendaEventsComponent },  // correspond à '/list-form'
@@ -33,7 +25,8 @@ const routes: Routes = [
         EventDetailsModalComponent,
         EventEditionModalComponent,
         EventCardComponent,
-        ListAgendaEventsMobileComponent
+        ListAgendaEventsMobileComponent,
+        ReccuringEventDatePickerComponent
     ],
     exports: [
         EventCardComponent
@@ -42,7 +35,6 @@ const routes: Routes = [
         FullCalendarModule,
         SharedModule,
         AgendaRoutingModule,
-        ReccuringEventDatePickerComponent
     ]
 })
 export class AgendaModule { }

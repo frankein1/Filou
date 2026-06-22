@@ -21,6 +21,7 @@ $color-neutral-bg-medium: #F7F5EE;
 $color-neutral-bg-soft: #2F2F34;
 $color-neutral-bg-strong: #FFFFFF;
 $color-neutral-content-strong: #2F2F34;
+$color-neutral-content-soft: #FFFFFF;
 $color-additional-bg: #FFE577;
 $color-additional-bg-color1: #C3C2F8;
 $color-placeholder: #929292;
@@ -33,13 +34,27 @@ $color-bg-5: #E7BBFF;
 $color-edition-border:#646464;
 $color-action-tertiary-background-default: #FFFFFF · 0%;
 $color-edition-content-default: #646464;
-// Input
+
+$color-additional-background-green1: #88EEBB;
+$color-status-background-green2: #C4FEC3;
+$color-status-background-orange: #FFDEC0;
+$color-status-background-red: #FFE0E0;
+$color-status-background-blue: #BAF5FF;
+$color-neutral-background-black: #2F2F34;
+$color-additional-background-purple: #C3C2F8;
+$color-additional-background-pink: #FFC0E9;
+$color-additional-background-yellow: #FFE577;
+$color-additional-background-disabled: #D9D9D9;
+
+$color-selection-primary-bg-interacting: #F0F5FF;
+$color-selection-secondary-content-selected: #300047;
+$color-selection-secondary-content-default: #646464;
+
 $input-padding-y: 0.5rem;
 $input-padding-x: 0.5rem;
 
 $values-ghost: #ced4da;
 
-// Interacting
 $color-teritary-content-interacting: #0057FF;
 $color-bg-secondary-interacting: #F0F5FF;
 $color-bg-primary-interacting:#F0F5FF;
@@ -47,7 +62,6 @@ $color-content-interacting: #0057FF;
 $color-primary-interacting: #B229FF;
 $color-secondary-bg-interacting: #FFC0E9;
 
-// Colors
 $green: green;
 $yellow: yellow;
 $red: red;
@@ -72,11 +86,9 @@ $dropdown-border-color: $global-grey;
 $color-bg-disabled: #D9D9D9;
 $color-content-disabled :#8C8C8C;
 
-// Fonts
 $font-family-nunito : 'Nunito', sans-serif;
 
 
-// Font size
 $font-size-base: 1rem; // Assumes the browser default, typically `16px`
 $font-size-md: $font-size-base * 0.875; // 14px
 $font-size-small: $font-size-base * 0.75; // 12px
@@ -88,7 +100,6 @@ $h4-font-size: $font-size-base * 1;
 $h5-font-size: $font-size-base * 1;
 
 
-// Spacing
 $spacing-small: 0.75rem;
 $spacing-medium: 1rem;
 
@@ -98,15 +109,13 @@ $spacing-4x-small: 0.25rem;
 $number-spacing-none: 0;
 
 
-// Radius
-$number-radius-round: 9999;
+$number-radius-round: 9999px;
 $radius-medium: 0.625rem;
 $number-radius-small: 0.5rem;
 $number-radius-medium: 0.6rem;
 $number-radius-xlarge: 1rem;
 
 
-//Buttons
 $btn-border-radius:10px;
 $btn-padding-y: $spacing-small;
 $btn-padding-x: $spacing-medium;
@@ -116,7 +125,6 @@ $btn-padding-y-sm: $spacing-2x-small;
 $btn-padding-x-sm: $spacing-2x-small;
 
 
-//Alerts
 $alert-padding-x: 0.5em;
 $alert-padding-y: 0.5em;
 
@@ -146,7 +154,6 @@ $navbar-light-color: $primary;
 $navbar-light-hover-color: $navbar-light-color;
 $navbar-light-active-color: $navbar-light-color;
 
-//spacing
 $number-spacing-2xlarge: 2rem; 
 $number-spacing-xlarge: 1.5rem;  // m-4
 $number-spacing-large: 1.25rem; 
@@ -154,15 +161,14 @@ $number-spacing-medium: 1rem;  // m-3
 $number-spacing-small: 0.8rem;
 $number-spacing-xsmall: 0.6rem; // m-1
 $number-spacing-2xsmall: 0.5rem; // m-2
+$number-spacing-3xsmall: 0.375rem;
 $number-spacing-4xsmall: 0.25rem;
 $number-spacing-5xsmall: 0.13rem;
 
 $grid-gutter-width: 2rem;
 
 
-// Dropdown
 $dropdown-link-hover-bg: $color-bg-secondary-interacting;
 
-//table
 $table-striped-bg: $color-background;
 

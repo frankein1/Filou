@@ -295,7 +295,10 @@ public class FormService {
         }
         Professional pro = professionalService.findById(answerForm.getProId());
 
-        return AnswerFormMapper.toDtoWithQA(answerForm, qaToAssociate,pro.getPerson().getEmail(), needScore ? getAutonomyPercentage(answerForm) : null);
+        return AnswerFormMapper.toDtoWithQA(answerForm, qaToAssociate,
+                pro.getPerson().getEmail(),
+                needScore ? getAutonomyPercentage(answerForm) : null,
+                pro.getFirstAndLastName());
     }
 
     private AutonomyScoreDto getAutonomyPercentage(AnswerForm answerForm) {

@@ -5,8 +5,11 @@
 
 package com.docaposte.ase.entity;
 
+import java.util.List;
+
 import com.docaposte.ase.dto.DepartmentDto;
 
+import com.docaposte.ase.enums.EnumStructureType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -32,13 +35,21 @@ public class Department {
     private String keycloakClientId;
     private Long permissionDepartementId;
     private Boolean enabled;
+    private Long vaultQuotaSize;
+    private List<String> emailAllowList;
+    private Boolean notificationEnabled;
+    @Enumerated(EnumType.STRING)
+    private EnumStructureType  structureType;
+    private Integer autonomyMinimumAge;
 
     public DepartmentDto toDto() {
         return DepartmentDto.builder()
                 .code(code)
                 .name(name)
                 .enabled(enabled)
-                .permissionDepartementId(permissionDepartementId)
+                .permissionDepartmentId(permissionDepartementId)
+                .emailAllowList(emailAllowList)
+                .autonomyMinimumAge(autonomyMinimumAge)
                 .id(id)
                 .build();
     }

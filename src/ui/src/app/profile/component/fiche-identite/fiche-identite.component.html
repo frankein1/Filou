@@ -13,22 +13,40 @@ SPDX-License-Identifier: AGPL-3.0-only
         <div class="align-self-end me-5 menu-container" id="ficheIdentiteMenuContainer">
             <ul class="nav nav-pills nav-secondary uniform-nav" id="ficheIdentiteMenu">
                 <li class="nav-item uniform-item" *ngIf="hasPermission('IDENTITY_VIEW')" id="identityViewNavItem">
-                    <a (click)="scrollToSection('identitySection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section identité"
+                        (click)="scrollToSection('identitySection')"
                         [ngClass]="{ 'active': selectedSection === 'identitySection' }" class="nav-link nav-link-identity"
-                        id="identityLink">{{'menuProfilEnfant.menu2.informtionIdentite' | translate}}</a>
+                        id="identityLink">
+                            {{'menuProfilEnfant.menu2.informtionIdentite' | translate}}
+                    </a>
                 </li>
                 <li class="nav-item uniform-item" *ngIf="hasPermission('HEALTH_VIEW')" id="healthViewNavItem">
-                    <a (click)="scrollToSection('healthSection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section santé"
+                        (click)="scrollToSection('healthSection')"
                         [ngClass]="{ 'active': selectedSection === 'healthSection' }" class="nav-link nav-link-health"
-                        id="healthLink">{{'menuProfilEnfant.menu2.sante' | translate}}</a>
+                        id="healthLink">
+                            {{'menuProfilEnfant.menu2.sante' | translate}}
+                    </a>
                 </li>
                 <li class="nav-item uniform-item" *ngIf="hasPermission('EDUCATION_VIEW')" id="educationViewNavItem">
-                    <a (click)="scrollToSection('educationSection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section education"
+                        (click)="scrollToSection('educationSection')"
                         [ngClass]="{ 'active': selectedSection === 'educationSection' }" class="nav-link nav-link-education"
-                        id="educationLink">{{'menuProfilEnfant.menu2.scolarite' | translate}}</a>
+                        id="educationLink">
+                            {{'menuProfilEnfant.menu2.scolarite' | translate}}
+                    </a>
                 </li>
                 <li class="nav-item uniform-item" *ngIf="hasPermission('HOBBIES_VIEW')" id="hobbiesViewNavItem">
-                    <a (click)="scrollToSection('hobbiesSection')"
+                    <!-- TODO: a -> btn -->
+                    <a
+                        aria-label="aller vers la section centre d'intérêts"
+                        (click)="scrollToSection('hobbiesSection')"
                         [ngClass]="{ 'active': selectedSection === 'hobbiesSection' }" class="nav-link nav-link-hobbies"
                         id="hobbiesLink">{{'menuProfilEnfant.menu2.loisirs' | translate}}</a>
                 </li>
@@ -68,7 +86,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                     </div>
                 </div>
 
-                <div class="row mt-2">
+                <div *ngIf="hasPermission('CHILD_CONTACT_VIEW')"class="row mt-2">
                     <div class="col-xl-6 col-md-12" id="phoneSection">
                         <strong class="txt-body-small-regular-medium" id="phoneLabel">{{'menuProfilEnfant.menu1.bloc1.telephone' |
                             translate}}</strong>
@@ -326,8 +344,10 @@ SPDX-License-Identifier: AGPL-3.0-only
                             id="schoolLinkPronoteLabel">{{'menuProfilEnfant.menu1.blocScolaire.linkPronote' |
                             translate}}</strong>
                         <div *ngIf="latestEducation.linkPronote; else noLink" class="card-value-style"
-                            id="schoolLinkPronote">
-                            <a class="linkPronote" href="{{latestEducation.linkPronote}}" target="_blank"
+                            id="schoolLinkPronoteDiv">
+                            <a
+                                aria-label="aller vers le site pronote à l'url : {{latestEducation.linkPronote}}"
+                                class="linkPronote" href="{{latestEducation.linkPronote}}" target="_blank"
                                 id="schoolLinkPronote">
                                 {{ latestEducation.linkPronote }}
                             </a>
@@ -537,23 +557,25 @@ SPDX-License-Identifier: AGPL-3.0-only
                                                 </div>
                                             </div>
                                         </div>
-                                        <div *ngIf="hobbie.manager.email && hobbie.manager.email" class="card-body row"
+                                        <div class="card-body row"
                                             id="managerContactInfo">
-                                            <div *ngIf="hobbie.manager.email" class="col-xl-6 col-md-12"
+                                            <div class="col-xl-6 col-md-12"
                                                 id="managerEmailContainer">
                                                 <strong class="txt-body-small-regular-medium"
-                                                    id="managerEmailLabel">{{'menuProfilEnfant.menu1.blocLoisirs.email'
-                                                    | translate}}</strong>
-                                                <div class="card-value-style" id="managerEmail">{{ hobbie.manager.email
-                                                    }}</div>
+                                                        id="managerEmailLabel">{{'menuProfilEnfant.menu1.blocLoisirs.email' | translate}}
+                                                </strong>
+                                                <div class="card-value-style" id="managerEmail">
+                                                    {{ hobbie?.manager?.email || '-' }}
+                                                </div>
                                             </div>
-                                            <div *ngIf="hobbie.manager.phone" class="col-xl-6 col-md-12"
+                                            <div class="col-xl-6 col-md-12"
                                                 id="managerPhoneContainer">
                                                 <strong class="txt-body-small-regular-medium"
                                                     id="managerPhoneLabel">{{'menuProfilEnfant.menu1.blocLoisirs.telephone'
                                                     | translate}}</strong>
-                                                <div class="card-value-style" id="managerPhone">{{ hobbie.manager.phone
-                                                    }}</div>
+                                                <div class="card-value-style" id="managerPhone">
+                                                    {{ hobbie?.manager?.phone || '-' }}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

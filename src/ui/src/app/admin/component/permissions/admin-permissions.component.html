@@ -9,8 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-only
     <div class="row">
         <div class="col-12 col-md-6 mb-3">
             <div class="form-group">
-                <label for="purposeId" class="txt-body-medium-bold-strong ">Départements</label>
-                <select [(ngModel)]="departmentId" name="departmentId" class="form-select mt-2" id="purposeId"  (change)="reloadDepartment()">
+                <label for="departmentId" class="txt-body-medium-bold-strong ">Départements</label>
+                <select [(ngModel)]="departmentId" name="departmentId" class="form-select mt-2" id="departmentId"  (change)="reloadDepartment()">
                     <option *ngFor="let dep of departments" [value]="dep.id">{{ dep.code }} - {{ dep.name }}</option>
                 </select>
             </div>

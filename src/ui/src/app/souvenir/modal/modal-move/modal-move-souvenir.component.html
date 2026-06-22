@@ -18,9 +18,11 @@ SPDX-License-Identifier: AGPL-3.0-only
     <div class="modal-body">
          <app-privacy-reminder></app-privacy-reminder>
         <div class="row">
-            <div class="col ">
+            <div class="col path-container">
                 <span class="body-medium-bold">Emplacement actuel : </span>
-                <span class="body-small-bold current-album rounded px-2 py-1">{{currentFolderName}}</span>
+                <app-tag text="{{currentFolderName}}"
+                         [color]="TagColor.YELLOW"
+                         [size]="TagSize.MEDIUM"></app-tag>
             </div>
         </div>
         <div class="row mt-3">
@@ -50,8 +52,6 @@ SPDX-License-Identifier: AGPL-3.0-only
                         <label class="custom-radio radio-top-right">
                             <input type="radio" name="radio" class="form-check-input radio-top-right"
                                 [checked]="isAlbumSelected(album)" />
-                            <img alt="icon" class="radio-image"
-                                src="assets/images/souvenirs/icon-unchecked-radio.svg" />
                         </label>
                     </label>
                 </div>

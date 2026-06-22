@@ -57,9 +57,9 @@ SPDX-License-Identifier: AGPL-3.0-only
 
                     <!-- Date -->
                     <div class="col-md-6">
-                        <label for="dateSouvenir" class="form-label body-small-bold">Date du souvenir</label>
+                        <label for="souvenirDate" class="form-label body-small-bold">Date du souvenir</label>
                         <div class="w-100">
-                            <app-date-picker placeholder="Sélectionnez la date" [dateSelected]="dateSelected"
+                            <app-date-picker id="souvenirDate" placeholder="Sélectionnez la date" [dateSelected]="dateSelected"
                                 [disabled]="uploadOngoing" readonly="true" (dateSelection)="onDateSelection($event)">
                             </app-date-picker>
                         </div>

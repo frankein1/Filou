@@ -11,6 +11,7 @@ import { NgbModal } from "@ng-bootstrap/ng-bootstrap";
 import { AnswerFormModalSubmitComponent } from "../answer-form-modal-submit/answer-form-modal-submit.component";
 import {NavigationEnum} from "../../../../shared/constants/navigation.enum";
 import {NavigationService} from "../../../../shared/services/navigation.service";
+import {TagColor, TagLogo} from "../../../../shared/constants/tag.enum";
 
 @Component({
   selector: 'app-thematic-recap',
@@ -22,6 +23,7 @@ export class ThematicRecapComponent implements AfterContentChecked {
   currentAnswer: AnswerFormDto = null;
   canValidAnswer: boolean = false;
   alreadyScolled: boolean = false;
+  protected loadDone: boolean = false;
   constructor(
     private answerService: AnswerService,
     private router: Router,
@@ -31,6 +33,7 @@ export class ThematicRecapComponent implements AfterContentChecked {
   ) {
     this.init().then(r => {
       this.canSendForm();
+      this.loadDone = true;
     });
   }
 
@@ -152,6 +155,8 @@ export class ThematicRecapComponent implements AfterContentChecked {
   }
 
  private centerToLastThematicSheet() {
+    // If the component is not loaded yet, do nothing
+    if(!this.loadDone){return;}
     if(!this.alreadyScolled){
       const lastThematicSheet = this.answerService.getCurrentThematicSheet();
       if (lastThematicSheet) {
@@ -172,4 +177,7 @@ export class ThematicRecapComponent implements AfterContentChecked {
       }
     }
   }
+
+  protected readonly TagColor = TagColor;
+  protected readonly TagLogo = TagLogo;
 }

@@ -38,4 +38,16 @@ public class PhoneNumberUtilsTest {
         assertEquals("0033602030104", PhoneNumberUtils.getValidMobileNumber("0033602030104"));
     }
 
+    @Test
+    public void buildListPhoneValid() {
+        assertEquals("0102030405 / 0102030405 / 0102030405", PhoneNumberUtils.buildListPhone("0102030405", "0102030405", "0102030405"));
+        assertEquals("0102030405 / 0102030405", PhoneNumberUtils.buildListPhone(null, "0102030405", "0102030405"));
+        assertEquals("0102030405 / 0102030405", PhoneNumberUtils.buildListPhone("0102030405", null, "0102030405"));
+        assertEquals("0102030405 / 0102030405", PhoneNumberUtils.buildListPhone("0102030405", "0102030405",null));
+        assertEquals("0102030405", PhoneNumberUtils.buildListPhone(null, null, "0102030405"));
+        assertEquals("0102030405", PhoneNumberUtils.buildListPhone(null, "0102030405", null));
+        assertEquals("0102030405", PhoneNumberUtils.buildListPhone("0102030405", null, null));
+        assertEquals("", PhoneNumberUtils.buildListPhone(null, null, null));
+    }
+
 }

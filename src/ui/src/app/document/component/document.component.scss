@@ -7,7 +7,6 @@
 
 @import "variables";
 
-
 .card-icon{
     width: 3rem;
 }
@@ -58,7 +57,6 @@ section .dropdown {
     text-align: left;
 }
 
-
 $folder-colors: (
   "Administratif": #ffdec0,
   "Santé": #ffc0e9,
@@ -68,6 +66,9 @@ $folder-colors: (
   "Autres": #baf5ff
 );
 
+.categories-container{
+  max-height: 2rem;
+}
 
 @mixin generate-folder-classes($map) {
   @each $folder, $color in $map {
@@ -78,7 +79,6 @@ $folder-colors: (
     }
   }
 }
-
 
 @include generate-folder-classes($folder-colors);
 
@@ -93,7 +93,6 @@ $folder-colors: (
         text-align: right;
     }
 }
-
 
 
 @media screen and (max-width: 760px) {

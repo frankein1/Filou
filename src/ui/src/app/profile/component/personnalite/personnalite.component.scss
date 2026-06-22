@@ -5,6 +5,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
+@import "variables";
+
 .decorative-background {
   position: absolute;
   top: 0;
@@ -119,6 +121,13 @@ a {
   font-weight: 800;
   white-space: pre-line;
   color: var(--Neutral-Content-Strong, #2F2F34);
+}
+
+.tag-container{
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem $number-spacing-2xsmall;
 }
 
 .fixed-header {

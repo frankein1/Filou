@@ -31,7 +31,7 @@ export class ErrorService {
   }
 
   private isCanSendRequest(): boolean {
-    const lastRequestTime = localStorage.getItem(this.lastRequestTimeKey);
+    const lastRequestTime = sessionStorage.getItem(this.lastRequestTimeKey);
     if (!lastRequestTime) {
       return true; 
     }

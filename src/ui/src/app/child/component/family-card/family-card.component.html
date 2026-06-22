@@ -1,0 +1,60 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="card commun-style-card d-flex flex-column h-100 p-3">
+    <div class="d-flex align-items-center">
+        <img alt="Decorative image" class="responsive-img me-2"
+             src="assets/images/profilEnfant/Profile.svg" />
+        <div class="title-style-card">
+            {{ familyElement.childName }}
+        </div>
+    </div>
+
+    <div *ngIf="hasPermission('CHILD_CREATE')" class="text-section mt-4">
+        <div class="card-item-style">Statut du compte enfant</div>
+        <app-user-status [child]="familyElement" 
+                    [displayName]="false"
+                    (createUserAccountEmitter)="openCreateUserModal()"></app-user-status>
+    </div>
+
+    <div class="text-section mt-4">
+        <div class="card-item-style" id="dateOfBirthLabel">Date de naissance</div>
+        <strong class="card-value-style" id="dateOfBirthValue">{{familyElement.age}}</strong>
+    </div>
+    <div class="card-body p-0 mt-3 flex-grow-1">
+        <div class="text-section mb-2">
+            <div class="card-item-style">Référent(s) ASE</div>
+            @if(familyElement.referentsName !== ""){
+                <strong class="card-value-style">
+                    {{ familyElement.referentsName }}</strong>
+            }@else{
+                <strong class="card-value-style">-</strong>
+            }
+        </div>
+        <div class="text-section mb-2">
+            <div class="card-item-style" id="fratrie-section-family">Fratrie</div>
+            @if(familyElement.siblingsNames !== ""){
+                <strong class="card-value-style"
+                        [ngClass]="{'collapsed': isCollapsed && hasMoreSiblings(familyElement.siblingsNames)}">
+                    {{ familyElement.siblingsNames }}</strong>
+                <span *ngIf="hasMoreSiblings(familyElement.siblingsNames) && isCollapsed">...+{{
+                        additionalSiblings(familyElement.siblingsNames) }}</span>
+            }@else{
+                <strong class="card-value-style">-</strong>
+            }
+        </div>
+    </div>
+    <div class="align-vh">
+        <button class="btn btn-secondary"
+                (click)="selectChild()"
+                [attr.id]="'access-space-' + familyElement.childId">
+            <span>Accéder à l'espace</span>
+            <img alt="edit icon" class="ms-2"
+                 src="assets/images/listChildren/arrow.svg">
+        </button>
+    </div>
+</div>

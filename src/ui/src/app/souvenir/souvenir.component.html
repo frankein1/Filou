@@ -5,13 +5,14 @@ SPDX-FileContributor: La Manufacture
 SPDX-License-Identifier: AGPL-3.0-only
 -->
 
+
 <div *ngIf="showHeaderMenu" class="main-header container-fluid" id="main-header">
     <app-header-image></app-header-image>
 
     <app-header-title title="Souvenirs"></app-header-title>
 
     <div *ngIf="!(error$ | async)" class="content">
-        <div class="my-3 ps-0">
+        <div class="my-3 ps-0 d-flex flex-row justify-content-between">
             <div class="d-inline-block align-items-center nav-tabs-container w-100-xsm">
                 <button class="btn btn-nav-tabs w-50-xsm" [routerLink]=NavigationEnum.SOUVENIRS_ALBUM_LIST routerLinkActive="btn-nav-tabs-selected"
                     id="memories-albums" >Mes albums souvenirs</button>

@@ -7,7 +7,6 @@
 
 @import "variables";
 
-// Primary
 .btn-primary {
     color: white !important;
     background-color: $color-primary !important;
@@ -29,6 +28,8 @@
 .btn-primary:focus {
     background-color: $color-primary-interacting !important;
     border-color: $color-primary !important;
+    outline: 5px solid $color-primary-interacting;
+    outline-offset: 5px;
 }
 
 .btn-primary:disabled {
@@ -37,7 +38,6 @@
     color: $color-content-disabled !important;
 }
 
-// Secondary
 .btn-secondary.btn-sm {
     padding-top: 0.5rem !important;
     padding-bottom: 0.5rem !important;
@@ -71,7 +71,6 @@
     color: $color-content-disabled;
 }
 
-// Tertiary
 .btn-tertiary {
     background-color: transparent;
     color: $color-primary;
@@ -93,6 +92,8 @@
     background-color: transparent;
     color: $color-teritary-content-interacting;
     border-color: $color-primary-interacting;
+    border: 3px solid $color-primary-interacting;
+    border-radius: 0.5rem;
 }
 
 .btn-tertiary:disabled {
@@ -101,7 +102,6 @@
     color: $color-content-disabled;
 }
 
-// Button Link
 .btn-link {
     color: $color-content-link;
     font-family: Roboto;
@@ -117,10 +117,17 @@
 }
 
 .btn-link:hover,
-.btn-link:active,
-.btn-link:focus {
+.btn-link:active {
     color: $color-content-link;
     text-decoration-line: none;
+}
+
+.btn-link:focus {                   
+    color: $color-content-link;
+    text-decoration-line: none;
+    border: 3px solid $color-primary-interacting;
+    border-radius: 0.5rem;
+    outline-color: transparent;
 }
 
 .btn-link:disabled {
@@ -128,7 +135,6 @@
     text-decoration-line: $color-content-disabled;
 }
 
-// Button Options
 .btn-options {
     color: $color-neutral-strong;
     line-height: 150%;
@@ -146,7 +152,6 @@
 }
 
 
-// Navigation
 .btn-nav-tabs {
     padding: 0.5rem;
     font-weight: 600;
@@ -198,4 +203,8 @@
 .btn-dropdown-selected {
     background-color: $color-secondary-bg;
     color: $color-primary;
+}
+
+.btn-no-style{
+    all: inherit;
 }

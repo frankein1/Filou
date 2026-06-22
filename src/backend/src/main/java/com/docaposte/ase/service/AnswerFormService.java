@@ -5,10 +5,8 @@
 
 package com.docaposte.ase.service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.time.Instant;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import com.docaposte.ase.dto.forms.*;
@@ -106,13 +104,17 @@ public class AnswerFormService {
 
         AutonomyDto autonomyDto = new AutonomyDto();
 
-        List<ChildProfessional> childProfessional = childId.isEmpty() ?
-                childProfessionalService.findByProfessionalId(professional.getId()) :
-                childProfessionalService.findAllByProfessionalIdAndChildId(
-                        professional.getId(), Long.parseLong(childId));
+        List<ChildProfessional> childProfessionals = new ArrayList<>();
+        if(childId.isEmpty()) {
+            childProfessionals.addAll(childProfessionalService.findByProfessionalId(professional.getId()));
+        } else {
+            childProfessionals.add(childProfessionalService.findByProfessionalIdAndChildId(
+                    professional.getId(), Long.parseLong(childId)));
+        }
 
-        List<ChildAutonomyDto> childrenDto = childProfessional.stream()
-                .filter(child -> CommonUtils.hasFifteen(childService.findByChildId(child.getChildId()).getDateOfBirth()))
+        List<ChildAutonomyDto> childrenDto = childProfessionals.stream()
+                .filter(Objects::nonNull)
+                .filter(childPro -> CommonUtils.hasAgeForAutonomy(childPro.getChild().toChildDto()))
                 .map(childPro -> ChildAutonomyDto.builder()
                         .childId(childPro.getChildId())
                         .childName(childService.findByChildId(childPro.getChildId()).getFirstAndLastName())
@@ -145,7 +147,7 @@ public class AnswerFormService {
                         family.getFamilyId(), Long.parseLong(childId));
 
         List<ChildAutonomyDto> childrenDto = childFamilies.stream()
-                .filter(child -> CommonUtils.hasFifteen(childService.findByChildId(child.getChildId()).getDateOfBirth()))
+                .filter(childFamily -> CommonUtils.hasAgeForAutonomy(childFamily.getChild().toChildDto()))
                 .map(childFamily -> ChildAutonomyDto.builder()
                         .childId(childFamily.getChildId())
                         .childName(childService.findByChildId(childFamily.getChildId()).getFirstAndLastName())
@@ -173,15 +175,17 @@ public class AnswerFormService {
 
         List<ChildrenFormDto> childrenList = new ArrayList<>();
 
-        List<ChildProfessional> childProfessional = childId.isEmpty() ?
-                childProfessionalService.findByProfessionalId(professional.getId()) :
-                childProfessionalService.findAllByProfessionalIdAndChildId(
-                        professional.getId(), Long.parseLong(childId));
+        List<ChildProfessional> childProfessionals = new ArrayList<>();
+        if(childId.isEmpty()) {
+            childProfessionals.addAll(childProfessionalService.findByProfessionalId(professional.getId()));
+        } else {
+            childProfessionals.add(childProfessionalService.findByProfessionalIdAndChildId(
+                    professional.getId(), Long.parseLong(childId)));
+        }
 
-        childProfessional.stream()
-                .filter(it -> CommonUtils.hasFifteen(childService.findByChildId(it.getChildId()).getPerson().getDateOfBirth()))
+        childProfessionals.stream()
+                .filter(it -> CommonUtils.hasAgeForAutonomy(it.getChild().toChildDto()))
                 .forEach(childrenPro -> {
-
                     Child child = childService.findByChildId(childrenPro.getChildId());
                     List<AnswerForm> answerFormList = findAllByUserId(child.getChildId());
                     if (answerFormList.isEmpty()) {
@@ -238,9 +242,8 @@ public class AnswerFormService {
         }
 
         childFamily.stream()
-                .filter(it -> CommonUtils.hasFifteen(childService.findByChildId(it.getChildId()).getPerson().getDateOfBirth()))
+                .filter(it -> CommonUtils.hasAgeForAutonomy(it.getChild().toChildDto()))
                 .forEach(childrenFamily -> {
-
                     Child child = childService.findByChildId(childrenFamily.getChildId());
                     List<AnswerForm> answerFormList = findAllByUserId(child.getChildId());
                     if (answerFormList.isEmpty()) {
@@ -353,6 +356,7 @@ public class AnswerFormService {
 
     @Transactional
     public boolean saveComments(List<CommentaryDto> commentaryDtoList, Long userId) {
+        Professional professional = professionalService.findByUserId(userId);
         for (CommentaryDto commentaryDto : commentaryDtoList) {
             AnswerForm answerForm = answerFormRepository.findById(commentaryDto.getAnswerFormId()).get();
             permissionService.checkUserHasRightsOnChild(userId, answerForm.getChildId());
@@ -364,6 +368,7 @@ public class AnswerFormService {
                 } else {
                     Commentary com = commentaryRepository.findById(commentaryDto.getId()).get();
                     com.setComment(commentaryDto.getCommentary());
+                    com.setCreatedDate(Instant.now());
                     commentaryRepository.save(com);
                 }
             }
@@ -375,6 +380,8 @@ public class AnswerFormService {
                                 .comment(commentaryDto.getCommentary())
                                 .thematicSheet(null)
                                 .answerForm(answerForm)
+                                .author(professional)
+                                .createdDate(Instant.now())
                                 .commentaryType(commentaryDto.getType())
                                 .build());
                         break;
@@ -383,6 +390,8 @@ public class AnswerFormService {
                                 .comment(commentaryDto.getCommentary())
                                 .thematicSheet(thematicSheetRepository.findById(commentaryDto.getThematicSheetId()).get())
                                 .answerForm(answerForm)
+                                .createdDate(Instant.now())
+                                .author(professional)
                                 .commentaryType(commentaryDto.getType())
                                 .build());
 

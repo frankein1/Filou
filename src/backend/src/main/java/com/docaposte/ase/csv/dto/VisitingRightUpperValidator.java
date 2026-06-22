@@ -8,7 +8,7 @@ package com.docaposte.ase.csv.dto;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 
-import com.docaposte.ase.csv.BaseValidatorVisitingRight;
+import com.docaposte.ase.csv.validator.BaseValidatorVisitingRight;
 import com.docaposte.ase.enums.EnumVisitingRight;
 import com.opencsv.bean.BeanField;
 import com.opencsv.exceptions.CsvValidationException;

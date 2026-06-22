@@ -45,7 +45,7 @@ export class AnswerFormBackBtnComponent {
     else if (this.navigationService.routeContains(NavigationEnum.AUTONOMY_ANSWERS)) {
       this.navigationService.relativeNavigateTo(NavigationEnum.AUTONOMY_RECAP,
         {
-          answerId: this.answerService.getAnswerFormId(),
+          answerFormId: this.answerService.getAnswerFormId(),
           formId: this.answerService.getFormId()
         });
       this.autonomieService.setisAutonomyActive(true);

@@ -9,5 +9,6 @@ public enum NotificationStatus {
 
     TO_SEND,
     SENT,
+    VAULT_TO_SEND,
     ERROR;
 }

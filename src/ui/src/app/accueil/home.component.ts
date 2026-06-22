@@ -14,6 +14,7 @@ import { ChildService } from '../child/service/child.service';
 import { SecurityService } from 'src/security/service/oauth-security.service';
 import {NavigationEnum} from "../shared/constants/navigation.enum";
 import {NavigationService} from "../shared/services/navigation.service";
+import {ToastService} from "../shared/services/toast.service";
 
 @Component({
   selector: 'app-home',
@@ -31,7 +32,8 @@ export class HomeComponent {
         private utilsService: UtilsService,
         private childService: ChildService,
         private securityService: SecurityService,
-        private navigationService: NavigationService
+        private navigationService: NavigationService,
+        private toastService: ToastService
   ) { }
 
   ngOnInit() {
@@ -58,4 +60,5 @@ export class HomeComponent {
   }
 
   protected readonly NavigationEnum = NavigationEnum;
+
 }

@@ -28,4 +28,6 @@ public class NotificationParams {
     Child child;
     Long answerFormId;
     String password;
+    String username;
+    String vaultUrl;
 }

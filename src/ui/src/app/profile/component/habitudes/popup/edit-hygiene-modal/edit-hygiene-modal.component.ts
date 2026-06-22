@@ -63,7 +63,7 @@ export class EditHygieneModalComponent {
 
   saveChanges() {
 
-    const childId = localStorage.getItem('childId');
+    const childId = sessionStorage.getItem('childId');
 
     this.hygieneData.enuresis = this.hygieneForm.value.enuresis;
     this.hygieneData.encopresis = this.hygieneForm.value.encopresis;

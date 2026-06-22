@@ -10,7 +10,6 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.text.ParseException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,25 +18,33 @@ import java.time.format.DateTimeFormatter;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 import javax.xml.namespace.QName;
 
-import com.docaposte.ase.dto.agenda.*;
-import org.json.JSONArray;
-import org.json.JSONObject;
+import com.github.sardine.DavResource;
+import com.github.sardine.Sardine;
+import com.github.sardine.model.Multistatus;
+import com.github.sardine.model.Propstat;
+import com.github.sardine.model.Response;
 import org.springframework.stereotype.Service;
 
 import com.docaposte.ase.config.security.SecurityContext;
+import com.docaposte.ase.dto.ChildDto;
 import com.docaposte.ase.dto.ChildUserProjection;
 import com.docaposte.ase.dto.EventHomeDto;
+import com.docaposte.ase.dto.UserDto;
+import com.docaposte.ase.dto.agenda.AgendaEventDto;
+import com.docaposte.ase.dto.agenda.AgendaInfoDto;
+import com.docaposte.ase.dto.agenda.AttendeeDto;
+import com.docaposte.ase.dto.agenda.DateDto;
+import com.docaposte.ase.dto.agenda.EditEventDto;
+import com.docaposte.ase.entity.User;
 import com.docaposte.ase.enums.AgendaCategory;
 import com.docaposte.ase.http.NextcloudAdminClient;
 import com.docaposte.ase.http.NextcloudUserClient;
@@ -47,11 +54,6 @@ import com.docaposte.ase.service.CalendarQueryReport;
 import com.docaposte.ase.service.UserService;
 import com.docaposte.ase.util.IcalUtils;
 import com.docaposte.ase.util.NextcloudUtils;
-import com.github.sardine.DavResource;
-import com.github.sardine.Sardine;
-import com.github.sardine.model.Multistatus;
-import com.github.sardine.model.Propstat;
-import com.github.sardine.model.Response;
 
 import lombok.extern.slf4j.Slf4j;
 import net.fortuna.ical4j.data.CalendarBuilder;
@@ -84,7 +86,6 @@ import net.fortuna.ical4j.util.UidGenerator;
 public class NextcloudCalendarService extends NextcloudAbstractService {
 
     private static final String AGENDA_URL = "/remote.php/dav/calendars/";
-    private final NextcloudUserClient nextcloudUserClient;
     private final UserService userService;
 
     public NextcloudCalendarService(
@@ -93,7 +94,6 @@ public class NextcloudCalendarService extends NextcloudAbstractService {
             UserService userService,
             NextcloudUserClient nextcloudUserClient) {
         super(nextcloudClient, userRepository);
-        this.nextcloudUserClient = nextcloudUserClient;
         this.userService = userService;
     }
 
@@ -395,49 +395,39 @@ public class NextcloudCalendarService extends NextcloudAbstractService {
         );
     }
 
-    public List<String> searchAttendees() throws IOException {
-        Optional<String> response = nextcloudUserClient.searchAttendee("json", "", 100, "user");
-        if (response.isEmpty()) {
-            throw new IOException();
+    public List<AttendeeDto> searchAttendees() throws IOException {
+        ChildDto child = SecurityContext.getChild();
+        if (child == null) {
+            log.error("No child found in security context");
+            throw new IOException("No child found");
         }
-        JSONObject json = new JSONObject(response.get());
-        JSONArray jsonUsers = json.getJSONObject("ocs").getJSONObject("data").getJSONArray("users");
-        if (jsonUsers.length() < 1) {
-            return new ArrayList<>();
-        } else {
 
-            //get all users related to the child
-            List<ChildUserProjection> childUserProjections = this.userService.getUsersRelatedToChild(SecurityContext.getChild().getChildId());
-
-            // Filter users that are not related to the child by nextcloudId
-            Iterator<Object> iterator = jsonUsers.iterator();
-            while (iterator.hasNext()) {
-                JSONObject user = (JSONObject) iterator.next();
-                boolean isUserInSameGroup = false;
-
-                for (ChildUserProjection childUserProjection : childUserProjections) {
-                    String nextcloudIdInBase = childUserProjection.getNextcloudId();
-                    String nextcloudIdInNextcloud = user.getJSONObject("value").getString("shareWith");
-                    if (nextcloudIdInBase.equals(nextcloudIdInNextcloud)) {
-                        isUserInSameGroup = true;
-                        break;
-                    }
-                }
-
-                if (!isUserInSameGroup) {
-                    iterator.remove();
-                }
-            }
-
-
-            ArrayList<String> attendees = new ArrayList<>();
-            for (int i = 0; i < jsonUsers.length(); i++) {
-                JSONObject user = jsonUsers.getJSONObject(i);
-                attendees.add(user.getString("shareWithDisplayNameUnique") + "/" + user.getString("label"));
-            }
-
-            return attendees;
+        //get all users related to the child
+        List<ChildUserProjection> childUserProjections = this.userService.getUsersRelatedToChild(SecurityContext.getChild().getChildId());
+        ArrayList<AttendeeDto> attendees = new ArrayList<>();
+        UserDto currentUser = SecurityContext.getUser();
+        if (currentUser == null) {
+            log.error("No user found in security context");
+            throw new IOException("No user found");
         }
+        log.info("Search attendees for child: {}", child.getChildId());
+
+        //Find users with nextcloudId
+        for(ChildUserProjection childUserProjection : childUserProjections) {
+            User userEntity = userRepository.findByIdUser(childUserProjection.getUserId());
+            if (userEntity == null) {
+                log.warn("User with id {} not found in database", childUserProjection.getUserId());
+                continue;
+            }
+            if (userEntity.getPerson().getEmail().equals(currentUser.getPerson().getEmail())) {
+                log.info("Skipping current user: {}", currentUser.getPerson().getEmail());
+                continue;
+            }else{
+                log.info("Adding user: {} to attendees", userEntity.getPerson().getEmail());
+                attendees.add(new AttendeeDto(userEntity.getEmail(),userEntity.getFirstAndLastName()));
+            }
+        }
+        return attendees;
     }
 
     public void deleteEvent(NextcloudChildContext context, String uid) throws IOException {

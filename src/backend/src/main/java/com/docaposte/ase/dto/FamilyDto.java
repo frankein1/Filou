@@ -21,12 +21,13 @@ public class FamilyDto {
     private String housingRight;
     private String relationCode;
     private String relationDescription;
-    private UserDto userDto;
+    private UserDto user;
     private LocalDate deceasedDate;
     private String deceasedDateString;
     private PersonDto person;
     private String outingRight;
-    private String parentalAuthority;
+    private String parentalAuthorityLabel;
+    private Boolean parentalAuthority;
     private String relationShip;
     private String lastEditDate;
     private Boolean sourceDepartment;

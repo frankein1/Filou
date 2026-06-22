@@ -37,9 +37,9 @@ export class DocaOauthSecurityService extends SecurityService {
     private cookieService: CookieService,
     private env: EnvService,
     private userService: UserService,
-    private loggerService : LoggerService,
+    private loggerService: LoggerService,
     private router: Router,
-    private navigationService : NavigationService
+    private navigationService: NavigationService
   ) {
     super();
   }
@@ -63,14 +63,17 @@ export class DocaOauthSecurityService extends SecurityService {
       issuer: this.env.issuer,
       postLogoutRedirectUri: this.env.postLogoutRedirectUri,
       useSilentRefresh: false,
-      customTokenParameters: ["refresh_expires_in"]
+      customTokenParameters: ["refresh_expires_in"],
       // ,requestAccessToken: true,
       // oidc: false
     });
 
-    this.oauthService.setStorage(localStorage);
+    this.oauthService.setStorage(sessionStorage);
     this.oauthService.clearHashAfterLogin = false;
     this.oauthService.setupAutomaticSilentRefresh();
+    this.oauthService.customQueryParams =  {
+      prompt: 'login'
+    }
   }
 
   public onErrorEvents(): Observable<OAuthEvent> {
@@ -131,7 +134,11 @@ export class DocaOauthSecurityService extends SecurityService {
   }
 
   public initCodeFlow(): void {
-    this.oauthService.initCodeFlow();
+    this.oauthService.initCodeFlow(undefined, {
+      customQueryParams: {
+        prompt: 'login'
+      }
+    });
   }
 
   public initLoginFlow(): void {
@@ -147,57 +154,67 @@ export class DocaOauthSecurityService extends SecurityService {
   }
 
   public getRefreshTokenExpiration(): number {
-     if(localStorage.getItem("refresh_expires_in")) {
-        const refreshExpiresIn = localStorage.getItem("refresh_expires_in") ;
-        const expiresInMilliSeconds = Number(refreshExpiresIn) * 1000;
-        const now = this.customDateTimeProvider.now();
-        return now + expiresInMilliSeconds;
-     };
-     return null;
+    if (sessionStorage.getItem("refresh_expires_in")) {
+      const refreshExpiresIn = sessionStorage.getItem("refresh_expires_in");
+      const expiresInMilliSeconds = Number(refreshExpiresIn) * 1000;
+      const now = this.customDateTimeProvider.now();
+      return now + expiresInMilliSeconds;
+    }
+    return null;
   }
 
   public getConnectedUser(): User {
-    if (localStorage.getItem("securityUser")) {
-      return JSON.parse(localStorage.getItem("securityUser"));
+    if (sessionStorage.getItem("securityUser")) {
+      return JSON.parse(sessionStorage.getItem("securityUser"));
     } else {
       return null;
     }
   }
 
-  public getAndLoadConnectedUser(isConnection: boolean = false): Observable<User> {
-    if (localStorage.getItem("securityUser")) {
+  public getAndLoadConnectedUser(
+    isConnection: boolean = false
+  ): Observable<User> {
+    if (sessionStorage.getItem("securityUser")) {
       this.loggerService.debug("Load user data from local storage");
-      return of(JSON.parse(localStorage.getItem("securityUser")));
+      return of(JSON.parse(sessionStorage.getItem("securityUser")));
     } else {
       return this.loadUser(isConnection);
     }
   }
 
   public isUserAuthenticated(): boolean {
-    return this.oauthService.hasValidIdToken() &&
-      this.oauthService.hasValidAccessToken();
+    return (
+      this.oauthService.hasValidIdToken() &&
+      this.oauthService.hasValidAccessToken()
+    );
   }
-
 
   public hasNextcloudTokenValid(): boolean {
     const user = this.getConnectedUser();
     const now = this.customDateTimeProvider.now();
-    return user && user.nextcloudToken && user.nextcloudTokenExpiresAt 
-        && user.nextcloudTokenExpiresAt > now/1000;
+    return (
+      user &&
+      user.nextcloudToken &&
+      user.nextcloudTokenExpiresAt &&
+      user.nextcloudTokenExpiresAt > now / 1000
+    );
   }
 
   public silentRefreshNextcloudToken() {
     const user = this.getConnectedUser();
     const now = this.customDateTimeProvider.now();
     //If Nextcloud token expires in less than 5 minutes, we refresh it
-    if(!user || !user.nextcloudTokenExpiresAt  
-      || user.nextcloudTokenExpiresAt > (now/1000 - 5*60)) {
-        this.silentRefreshUserInfo();
+    if (
+      !user ||
+      !user.nextcloudTokenExpiresAt ||
+      user.nextcloudTokenExpiresAt > now / 1000 - 5 * 60
+    ) {
+      this.silentRefreshUserInfo();
     }
   }
 
   public showHeaderMenu(): boolean {
-    return !!localStorage.getItem("securityUser");
+    return !!sessionStorage.getItem("securityUser");
   }
 
   public silentRefresh(): void {
@@ -215,7 +232,9 @@ export class DocaOauthSecurityService extends SecurityService {
         next: (userData) => {
           Object.assign(user, userData);
           this.storeUser(user);
-          this.loggerService.debug("After refresh Nextcloud token is now " + userData.nextcloudToken);
+          this.loggerService.debug(
+            "After refresh Nextcloud token is now " + userData.nextcloudToken
+          );
         },
         error: (error) => {
           console.error("Error while refreshing token", error);
@@ -224,10 +243,10 @@ export class DocaOauthSecurityService extends SecurityService {
       });
     }
   }
-  
+
   public clearSecurityUser(): void {
-    if (localStorage.getItem("securityUser")) {
-      localStorage.removeItem("securityUser");
+    if (sessionStorage.getItem("securityUser")) {
+      sessionStorage.removeItem("securityUser");
     }
   }
 
@@ -235,36 +254,43 @@ export class DocaOauthSecurityService extends SecurityService {
     this.oauthService.refreshToken().catch(() => this.logout());
   }
 
+  public buildLogoutUrl(): string {
+    const url = new URL(this.env.logoutEndpoint);
+    url.searchParams.set("post_logout_redirect_uri", this.env.postLogoutRedirectUri);
+    url.searchParams.set("client_id", this.env.clientId);
+    return url.toString();
+  }
+
   public logout(): void {
-    localStorage.removeItem("securityUser");
-    localStorage.removeItem("childId");
-    if (localStorage.getItem('id_token')) {
+    sessionStorage.removeItem("securityUser");
+    sessionStorage.removeItem("childId");
+    if (sessionStorage.getItem("id_token")) {
       this.oauthService.logOut();
     } else {
-      window.location.href = this.env.logoutEndpoint;
+      window.location.href = this.buildLogoutUrl();
     }
   }
 
   private loadUser(isConnection: boolean): Observable<User> {
     this.loggerService.debug("Really load user data from keycloak and backend");
-    return  this.userService.getUserInfo(isConnection).pipe(
-      tap(user => {
-         this.storeUser(user);
+    return this.userService.getUserInfo(isConnection).pipe(
+      tap((user) => {
+        this.storeUser(user);
       }),
-      catchError(error => {
+      catchError((error) => {
         this.loggerService.error("Error while loading user data", error);
         this.navigationService.absoluteNavigateTo(NavigationEnum.ERROR).then();
         throw error;
-    }));
+      })
+    );
   }
 
-  reloadUser() : Observable<User> {
+  reloadUser(): Observable<User> {
     this.clearSecurityUser();
     return this.getAndLoadConnectedUser(false);
   }
 
   storeUser(user: User) {
-    localStorage.setItem("securityUser", JSON.stringify(user));
+    sessionStorage.setItem("securityUser", JSON.stringify(user));
   }
-
 }

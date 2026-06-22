@@ -39,7 +39,13 @@ SPDX-License-Identifier: AGPL-3.0-only
                 <span class="comment">{{ eventDetails.comment }}</span>
             </div>
             <div *ngIf="eventDetails.link && !isCollapsed()">
-                <a href="{{ eventDetails.link }}" class="link">{{ eventDetails.link }}</a>
+                <app-link
+                        href="{{ eventDetails.link }}"
+                        text_to_show="{{ eventDetails.link }}"
+                        [leftLogo]="LinkLogo.LINK"
+                        [size]="LinkSize.MEDIUM"
+                        [variant]="LinkVariant.PRIMARY"
+                ></app-link>
             </div>
             <div *ngIf="!isCollapsed() && eventDetails.deletable"
                  class="action-buttons">
@@ -75,7 +81,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                 <ng-template #noRequired>
                     <span class="badge facultative">Facultatif</span>
                 </ng-template>
-                <span class="badge administratif">{{ eventDetails.category }}</span>
+                <app-tag text="{{eventDetails.category}}" [size]="TagSize.SMALL" [color]="tagDemarcheColor"></app-tag>
             </div>
             <div class="pt-4 pb-4 d-flex">
                 <h3 class="event-name">{{ eventDetails.eventName }}</h3>
@@ -94,7 +100,13 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <span class="comment">{{ eventDetails.comment }}</span>
                 </div>
                 <div *ngIf=" eventDetails.link && !collapsed">
-                    <a href="{{ eventDetails.link }}" class="link">{{ eventDetails.link }}</a>
+                    <app-link
+                            href="{{ eventDetails.link }}"
+                            text_to_show="{{ eventDetails.link }}"
+                            [leftLogo]="LinkLogo.LINK"
+                            [size]="LinkSize.MEDIUM"
+                            [variant]="LinkVariant.PRIMARY"
+                    ></app-link>
                 </div>
                 <div *ngIf="!collapsed && eventDetails.deletable"
                      class="action-buttons">
@@ -123,7 +135,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         </div>
         <div class="pb-3 ps-3 pe-3">
             <div class="d-flex">
-                <span class="badge administratif">{{ eventDetails.category }}</span>
+                <app-tag text="{{eventDetails.category}}" [size]="TagSize.SMALL" [color]="tagEventColor"></app-tag>
             </div>
             <div class="pt-4 pb-4 d-flex">
                 <h3 class="event-name">{{ eventDetails.eventName }}</h3>
@@ -143,7 +155,13 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <span class="comment">{{ eventDetails.comment }}</span>
                 </div>
                 <div *ngIf="eventDetails.link && !collapsed">
-                    <a href="{{ eventDetails.link }}" class="link">{{ eventDetails.link }}</a>
+                    <app-link
+                            href="{{ eventDetails.link }}"
+                            text_to_show="{{ eventDetails.link }}"
+                            [leftLogo]="LinkLogo.LINK"
+                            [size]="LinkSize.MEDIUM"
+                            [variant]="LinkVariant.PRIMARY"
+                    ></app-link>
                 </div>
                 <div *ngIf="!collapsed && eventDetails.deletable"
                      class="action-buttons">
@@ -192,7 +210,13 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <span class="comment">{{ eventDetails.comment }}</span>
                 </div>
                 <div *ngIf="eventDetails.link && !collapsed">
-                    <a href="{{ eventDetails.link }}" class="link">{{ eventDetails.link }}</a>
+                    <app-link
+                            href="{{ eventDetails.link }}"
+                            text_to_show="{{ eventDetails.link }}"
+                            [leftLogo]="LinkLogo.LINK"
+                            [size]="LinkSize.MEDIUM"
+                            [variant]="LinkVariant.PRIMARY"
+                    ></app-link>
                 </div>
                 <div *ngIf="!collapsed && eventDetails.deletable"
                      class="action-buttons">

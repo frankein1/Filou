@@ -5,7 +5,7 @@
 
 package com.docaposte.ase.csv.dto;
 
-import com.docaposte.ase.csv.BaseValidatorDates;
+import com.docaposte.ase.csv.validator.BaseValidatorDates;
 import com.docaposte.ase.dto.EventsRequestDto;
 import com.opencsv.bean.BeanField;
 import com.opencsv.exceptions.CsvValidationException;
@@ -148,7 +148,6 @@ public class DateRangeValidator extends BaseValidatorDates<Object>{
     }
 
     @Override
-    public void validate(String s, BeanField beanField) throws CsvValidationException {
-
-    }
+    @SuppressWarnings("rawtypes")
+    public void validate(String s, BeanField beanField) throws CsvValidationException {}
 }

@@ -6,6 +6,7 @@
 import {CommonModule, registerLocaleData} from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
 import { LOCALE_ID, NgModule } from '@angular/core';
+import {NgbDropdownModule} from "@ng-bootstrap/ng-bootstrap";
 import {SharedModule} from "../../shared/shared.module";
 import {ListChildFormComponent} from "../professional/list-child-form/list-child-form.component";
 import { AutonomieRoutingModule } from './autonomie-routing.module';
@@ -25,6 +26,9 @@ import {ThematicRecapComponent} from "../child/answer-form-edit/thematic-recap/t
 import {
     AnswerFormEditAnswerComponent
 } from "../child/answer-form-edit/answer-form-edit-answer/answer-form-edit-answer.component";
+import {TagComponent} from "../../shared/component/tag/tag.component";
+import {LinkComponent} from "../../shared/component/link/link.component";
+import {TableComponent} from "../../shared/component/table/table.component";
 registerLocaleData(localeFr);
 
 @NgModule({
@@ -48,7 +52,8 @@ registerLocaleData(localeFr);
         AutonomieRoutingModule,
         ReactiveFormsModule,
         TranslateModule,
-        RouterModule
+        RouterModule,
+        NgbDropdownModule
     ],
     providers: [
         { provide: LOCALE_ID, useValue: 'fr' }

@@ -1,0 +1,205 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+ <div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+     <div  class="title-container">
+        <img src="assets/images/commun/Shape.svg" height="25" width="25" alt="Description de l'image"
+            class="title-image">
+        <h1  id="headerTitleService" class="main-title" >
+            <span>{{structureName}}</span>
+            <span *ngIf="loaded && structures?.length == 0">Structures</span>
+        </h1>
+        
+    </div>
+</div>
+
+
+<div class="main-content container-fluid">
+    <div class="mt-5" *ngIf="loaded && structures?.length == 0">
+        Aucune structure n'est liée à votre compte utilisateur, merci de contacter un gestionnaire.
+    </div>
+    <div class="d-flex  align-items-center mb-3 flex-wrap">
+        <div class="d-flex align-items-center flex-wrap">
+            <div *ngIf="structures?.length > 1" class="d-flex align-items-center me-3 mb-2">
+                <label for="structureId" class="me-2 mb-0 fw-semibold">Structure </label>
+                <select [(ngModel)]="selectedStructure" name="structureId" id="structureId"
+                        class="form-select" (change)="structureChanged()" style="width: 200px;">
+                    <option *ngFor="let structure of structures" [ngValue]="structure">{{structure.name}}</option>
+                </select>
+            </div>
+
+            <div *ngIf="!isStructureUnit() && units?.length > 0" class="d-flex align-items-center me-3 mb-2">
+                <label for="unitId" class="me-2 mb-0 fw-semibold">Unité </label>
+                <select [(ngModel)]="selectedUnit" name="unitId" id="unitId"
+                        class="form-select" (change)="loadProfessionals()" style="width: 200px;">
+                    <option *ngFor="let unit of units" [ngValue]="unit">{{unit.name}}</option>
+                </select>
+            </div>
+
+            <button *ngIf="isAllowedToModifyStructure()" class="btn btn-primary d-flex align-items-center mb-2"
+                id="addStructureUnitButton" (click)="openAddStructureUnitModal(true)">
+                 <img alt="add icon" src="assets/images/structure/plus_white.svg" height="20" width="20" class="me-1">
+                Ajouter une unité
+            </button>
+        </div>
+    </div>
+   
+    <div *ngIf="selectedUnit"class="card card commun-style-card d-flex flex-column h-100" >
+        <div class="card-body">
+            <div class="d-flex">
+                <div class="d-flex p-2 flex-grow-1">
+                   <input class="form-control w-50" id="table-filtering-search" type="text" placeholder="Rechercher un professionnel" 
+                       (input)="applyFilter($event)" autocomplete="off"/>
+               </div>
+               <div class="d-flex  p-2 ms-auto">
+                   <button *ngIf="isUnitAdmin()" class="btn btn-secondary btn-sm d-flex me-2 " id="addProfessionalButton" 
+                            (click)="openAddProfessionalModal()">
+                       <img alt="add icon" src="assets/images/structure/plus.svg" id="ajoutIcon" height="20" width="20"
+                           class="me-1">
+                       {{'buttons.addProfessional' | translate}}
+                   </button>
+                   <button *ngIf="isUnit() && isUnitAdmin()" class="btn btn-secondary btn-sm d-flex me-2" id="addProfessionalButton" 
+                            (click)="openAddStructureUnitModal(false)">
+                       <img alt="add icon" src="assets/images/structure/icon-pen-colored.svg" id="ajoutIcon" height="20" width="20"
+                           class="me-1">
+                       Modifier l'unité
+                   </button>
+                   <button *ngIf="isUnit() && isAllowedToModifyUnit()" class="btn btn-secondary btn-sm  d-flex" id="addProfessionalButton" 
+                           (click)="openDeleteUnitModal()">
+                       <img alt="add icon" src="assets/images/structure/icon-trash-colored.svg" id="ajoutIcon" height="20" width="20"
+                           class="me-1">
+                       Supprimer l'unité
+                   </button>
+               </div>
+            </div>
+            <table class="custom-table mt-3" >
+                <thead>
+                <tr>
+                    <th>
+                        <span class="inline-header">Nom
+                            <a
+                                [attr.aria-label] = " 'trier la colonne nom par ordre croissant/décroissant' "
+                                style="cursor: pointer" (click)="sortBy('p.person.firstName')">
+                                <ng-container *ngTemplateOutlet="iconTemplate"></ng-container>
+                            </a>
+                        </span>
+                    </th>
+                    <th>
+                        <span class="inline-header">Fonction
+                            <a
+                                [attr.aria-label] = " 'trier la colonne fonction par ordre croissant/décroissant' "
+                                style="cursor: pointer" (click)="sortBy('profile.profileLabel')">
+                                <ng-container *ngTemplateOutlet="iconTemplate"></ng-container>
+                            </a>
+                        </span>
+                    </th>
+                    <th>
+                        <span class="inline-header">E-mail
+                            <a
+                                    [attr.aria-label] = " 'trier la colonne Email par odre crosisant/décroissant' "
+                                style="cursor: pointer" (click)="sortBy('p.person.email')">
+                                <ng-container *ngTemplateOutlet="iconTemplate"></ng-container>
+                            </a>
+                        </span>
+                    </th>
+                    <th>
+                        <span class="inline-header">Ville
+                            <a
+                                [attr.aria-label] = " 'trier la colonne ville par ordre croissant/décroissant' "
+                                style="cursor: pointer" (click)="sortBy('p.person.city')">
+                                <ng-container *ngTemplateOutlet="iconTemplate"></ng-container>
+                            </a>
+                        </span>
+                    </th>
+                    <th>
+                        <span class="inline-header">Enfants affiliés</span>
+                    </th>
+                    <th>
+                        <span class="inline-header"></span>
+                    </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let item of professionals; let i = index"
+                    [ngClass]="{'even-row': i % 2 === 0, 'odd-row': i % 2 !== 0}">
+                    <td>{{ getProfessionalName(item) }}</td>
+                    <td>{{ item.profileLabel }}</td>
+                    <td>{{ item.professionalEmail }}</td>
+                    <td><span *ngIf="isDisplayCityInfo(item)">{{ item.city}}</span></td>
+                    <td>{{ getChildrenNames(item) }}</td>
+                    <td>
+                        <button class="card-button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img alt="icon" id="remove-hobby-icon" class="icon-dots" src="assets/images/commun/icon-dots.svg" />
+                        </button>
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
+                            <li>
+                                <button id="btn_modifier" class="dropdown-item" (click)="updateProfessional(item)">
+                                    <i class="bi bi-pen-fill me-2"></i>
+                                    <span>Modifier</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button [disabled]="!canProBeDeleted(item)" id="btn_delete" class="dropdown-item" 
+                                        (click)="openDeleteProModal(item)">
+                                    <i class="bi bi-trash-fill me-2"></i>
+                                    <span>Supprimer</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav class="pagination-container mt-3" *ngIf="professionals.length > 0">
+            <div class="pagination-info">
+            <span class="elements">Éléments {{firstElement}} à {{secondElement}} sur {{totalElements}}</span>
+            </div>
+            <div class="pagination-controls">
+                <ul class="pagination-inline">
+                    <li class="page-item" [ngClass]="{ 'disabled': currentPage === 0 }">
+                        <a
+                            [attr.aria-label] = " 'aller à la page précédente' "
+                            class="page-link" href="#" (click)="prevPage($event)"  id="previousPage">
+                            <img src="assets/images/commun/arrow-left.svg" alt="Previous Page">
+                        </a>
+                    </li>
+
+                    <ng-container *ngFor="let page of getPaginationRange()">
+                        <li *ngIf="page === -1" class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        <li *ngIf="page !== -1" class="page-item"
+                            [ngClass]="{ 'active': currentPage === page-1 }">
+                            <a
+                            [attr.aria-label] = " 'aller à la page '+page"
+                            class="page-link" href="#" [id]="'page_' + page"
+                            (click)="navigateToPage(page, $event)">{{ page }}</a>
+                        </li>
+                    </ng-container>
+
+                    <li class="page-item" [ngClass]="{ 'disabled': currentPage === totalPages-1 }">
+                        <a
+                            [attr.aria-label]=" 'aller à la page suivante' "
+                            class="page-link" href="#"  (click)="nextPage($event)"  id="nextPage">
+                            <img src="assets/images/commun/arrow-right.svg" alt="Next Page">
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <div class="vague-right">
+                <img alt="Decorative image"
+                    src="assets/images/listChildren/line2.svg" />
+            </div>
+        </nav>
+    </div>
+</div>
+
+<ng-template #iconTemplate>
+    <img src="assets/images/commun/sort-icon.svg" alt="icon" width="17" height="16">
+</ng-template>

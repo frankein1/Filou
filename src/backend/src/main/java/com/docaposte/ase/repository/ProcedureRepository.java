@@ -26,4 +26,6 @@ public interface ProcedureRepository extends JpaRepository<Procedure, Long> {
     List<Procedure> findAllByChildAndStartDateGreaterThanEqualAndEndDateLessThanEqual(Child child,LocalDate startDate ,LocalDate endDate);
 
     void delete(Procedure procedure);
+
+    void deleteByChild(Child child);
 }

@@ -5,9 +5,11 @@
 
 package com.docaposte.ase.csv.dto;
 
-import com.docaposte.ase.csv.CsvIntegerValidator;
+import com.docaposte.ase.csv.strategy.TrimmedStringConverter;
+import com.docaposte.ase.csv.validator.CsvIntegerValidator;
 import com.docaposte.ase.util.CsvUtils;
 import com.opencsv.bean.CsvBindByName;
+import com.opencsv.bean.CsvCustomBindByName;
 import com.opencsv.bean.validators.PreAssignmentValidator;
 
 import jakarta.validation.constraints.NotBlank;
@@ -25,7 +27,8 @@ import lombok.NoArgsConstructor;
 public class StructureCsvDto{
 
     @Size(max = 100)
-    @CsvBindByName(column = "id_structure")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "id_structure", converter = TrimmedStringConverter.class)
     @NotBlank(message = "id_structure must not be null or empty")
     private String externalId;
 
@@ -70,7 +73,8 @@ public class StructureCsvDto{
     private String addressComplement2;
 
     @Size(max = 5)
-    @CsvBindByName(column = "code_postal")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "code_postal", converter = TrimmedStringConverter.class)
     private String postalCode;
 
     @Size(max = 100)
@@ -87,6 +91,7 @@ public class StructureCsvDto{
 
     @Size(max = 64)
     @Pattern(regexp = CsvUtils.EMAIL_REGEX_NULLABLE, message = CsvUtils.EMAIL_ERROR_MESSAGE)
-    @CsvBindByName(column = "email")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "email", converter = TrimmedStringConverter.class)
     private String email;
 }

@@ -35,4 +35,6 @@ public class AnswerFormDto {
     private Long proId;
     private Long childId;
     private String email;
+    private Instant sentDate;
+    private String senderName;
 }

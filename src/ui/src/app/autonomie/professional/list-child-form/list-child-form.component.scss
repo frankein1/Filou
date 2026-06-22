@@ -5,8 +5,11 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  */
 
-.add-date-button {
+.btn-options.dropdown-toggle::after {
+  display: none;
+}
 
+.add-date-button {
   display: flex;
   padding: 0.75rem 1rem 0.75rem 0.75rem;
   justify-content: center;
@@ -40,17 +43,13 @@
 .icon-search {
   padding-left: 1.562rem !important;
   background: url("/assets/images/profilEnfant/search.svg") no-repeat left;
-  
   background-position: 4px center;
 
-  
-  
   display: flex;
   align-items: center;
   flex: 1 0 0;
   border-radius: 10px;
   border: 1px solid #646464;
-  
   width: 348px;
   height: 40px;
   max-width: 200px;
@@ -58,11 +57,9 @@
 }
 
 
-
-
 .wait {
-  border: none; 
-  padding: 0.625rem; 
+  border: none; // Remove Bootstrap default borders
+  padding: 0.625rem; // Add your preferred padding
   
   font-family: Roboto;
   font-size: 0.875rem;
@@ -83,14 +80,12 @@
 }
 
 .custom-table {
-  
   border-collapse: collapse;
   width: 100%;
-
   th,
   td {
-    border: none; 
-    padding: 0.625rem; 
+    border: none; // Remove Bootstrap default borders
+    padding: 0.625rem; // Add your preferred padding
     
     font-family: Roboto;
     font-size: 0.875rem;
@@ -100,15 +95,14 @@
     
     letter-spacing: -0.07px;
     color: var(--color-neutral-content-medium, #646464);
-    text-align: center; 
-    max-width: max-content; 
-    width: auto; 
-    white-space: nowrap; 
+    text-align: center; // Center align the content
+    max-width: max-content; // Ensure the width is the size of the content
+    width: auto; // Allow the width to adjust based on content
+    white-space: nowrap; // Prevent content from wrapping
   }
 
-  
   .even-row {
-    background-color: #f7f5ee !important; 
+    background-color: #f7f5ee !important; // Light gray for even rows
     border-bottom: 1px solid #D6D2C4;
     
     border-top: 1px solid #D6D2C4;
@@ -116,9 +110,8 @@
 
   }
 
-  
   .odd-row {
-    background-color: #ffffff !important; 
+    background-color: #ffffff !important; // White for odd rows
     border-bottom: 1px solid #D6D2C4;
     
   }
@@ -142,9 +135,8 @@ nav.pagination-container {
     justify-content: center;
     align-items: center;
 
-    
     list-style: none;
-    gap: 8px; 
+    gap: 8px; // Adjust spacing between items
 
     .page-item {
       display: inline;
@@ -227,9 +219,8 @@ nav.pagination-container {
     justify-content: center;
     align-items: center;
 
-    
     list-style: none;
-    gap: 8px; 
+    gap: 8px; // Adjust spacing between items
 
     .page-item {
       display: inline;
@@ -325,14 +316,12 @@ nav.pagination-container {
   
 }
 
-
 $status-colors: (
   "Finalisé": #C4FEC3,
   "En_cours": #BAF5FF,
   "Non_commencé": #FFE0E0,
   "Pas_de_questionnaire": #D9D9D9
 );
-
 
 @mixin generate-status-classes($map) {
   @each $status, $color in $map {
@@ -347,7 +336,6 @@ $status-colors: (
     }
   }
 }
-
 
 @include generate-status-classes($status-colors);
 
@@ -417,15 +405,11 @@ $status-colors: (
 }
 
 .vague-right {
-  
-  
   transform: rotate(-5deg);
   position: absolute;
   right: -8px;
   bottom: -93px;
   z-index: 0;
-  
-  
 }
 
 ::ng-deep .table-responsive{
@@ -452,4 +436,18 @@ $status-colors: (
   flex-direction: column;
   justify-content: center;
   height: 100%;
+}
+
+
+.dropdown {
+  text-align: left;
+}
+
+.dropdown-menu {
+  position: absolute !important;
+  z-index: 1050;
+}
+
+.table-responsive {
+  overflow: visible !important;
 }

@@ -52,11 +52,11 @@ public class CsvDataController {
 
     @PreAuthorize("hasAnyAuthority('AUTONOMY_IMPORT')")
     @PostMapping("/import/autonomy")
-    public void readCsvAutonomy(@Valid @RequestParam("file") MultipartFile file,
+    public ResponseEntity<ReportCsvDto> readCsvAutonomy(@Valid @RequestParam("file") MultipartFile file,
                                 @RequestParam("codeDepartement") String codeDepartement)
             throws IOException, InterruptedException {
         permissionService.checkClientHasRightOnDepartment(SecurityContext.getSecurityUser().getClientId(), codeDepartement);
-        csvAutonomyService.readAutonomyCsv(file, codeDepartement);
+        return csvAutonomyService.readAutonomyCsv(file, codeDepartement);
     }
 
     @PreAuthorize("hasAnyAuthority('CSV_IMPORT')")

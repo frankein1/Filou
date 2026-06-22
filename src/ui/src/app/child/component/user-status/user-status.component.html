@@ -1,0 +1,38 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="mb-1">
+    <div *ngIf="displayName" class="card-item-style">
+        <strong class="card-value-style">
+            {{name}}
+        </strong>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <div *ngIf="userExists" class="center-inline">
+            <app-tag *ngIf="cguValidated" [size]="TagSize.SMALL" [color]="TagColor.GREEN2"
+                [logo]="TagLogo.CERTIFICATE" text="Validé">
+            </app-tag>
+            <app-tag *ngIf="!cguValidated" [size]="TagSize.SMALL" [color]="TagColor.MAUVE"
+                [logo]="TagLogo.EXCLAMATION" text="Créé">
+            </app-tag>
+        </div>
+        <div>
+            <div *ngIf="userExists && displayEmail" class="card-item-style">
+                <span>{{email}}</span>
+            </div>
+            <div *ngIf="!userExists" class="d-flex align-items-center gap-2">
+                <app-tag [size]="TagSize.SMALL" [color]="TagColor.RED" [logo]="TagLogo.X" text="Non Créé"></app-tag>
+                <div *ngIf="hasPermissionToCreate()">
+                    <app-link [size]="LinkSize.SMALL" [variant]="LinkVariant.PRIMARY" [rightLogo]="LinkLogo.RIGHT_ARROW"
+                        (click)="openCreateFamilyUserModal()" [attr.id]="'createUserModal-' + entityId"
+                        text_to_show="Créer le compte">
+                    </app-link>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

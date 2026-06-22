@@ -5,8 +5,11 @@
 
 package com.docaposte.ase.csv.dto;
 
-import com.docaposte.ase.csv.CsvLongValidator;
+import com.docaposte.ase.csv.strategy.CsvTrimmed;
+import com.docaposte.ase.csv.strategy.TrimmedStringConverter;
+import com.docaposte.ase.csv.validator.CsvLongValidator;
 import com.opencsv.bean.CsvBindByName;
+import com.opencsv.bean.CsvCustomBindByName;
 import com.opencsv.bean.CsvDate;
 import com.opencsv.bean.validators.PreAssignmentValidator;
 import jakarta.validation.constraints.NotBlank;
@@ -28,19 +31,23 @@ import java.time.LocalDate;
 public class PlacementCsvDto {
 
     @Size(max = 100)
-    @CsvBindByName(column = "id_placement")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "id_placement", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     @NotBlank(message = "id_placement must not be null or empty")
-    private String placementId; // Placement identifier
+    private String placementId;
 
     @Size(max = 100)
-    @CsvBindByName(column = "id_enfant")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "id_enfant", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     @NotBlank(message = "id_enfant must not be null or empty")
-    private String childExternalId; // Child identifier
+    private String childExternalId;
 
     @CsvBindByName(column = "type_event")
     @PreAssignmentValidator(validator = CsvLongValidator.class)
     @NotNull(message = "type_event must not be null or empty")
-    private Long categoryId; // Category identifier
+    private Long categoryId;
 
     @Size(max = 50)
     @CsvBindByName(column = "intitule_event")
@@ -59,22 +66,26 @@ public class PlacementCsvDto {
     private String placementDetail;
 
     @CsvBindByName(column = "description_event")
-    private String placementDescription; // Description of the placement
+    private String placementDescription;
 
     @CsvBindByName(column = "date_debut_event")
     @CsvDate("yyyy-MM-dd")
     @NotNull(message = "date_debut_event must not be null or empty")
-    private LocalDate placementStartDate; // Placement start date
+    private LocalDate placementStartDate;
 
     @CsvBindByName(column = "date_fin_event")
     @CsvDate("yyyy-MM-dd")
-    private LocalDate placementEndDate; // Placement end date
+    private LocalDate placementEndDate;
 
     @Size(max = 100)
-    @CsvBindByName(column = "id_professionnel")
-    private String professionalId; // Professional identifier
+    @CsvBindByName
+    @CsvCustomBindByName(column = "id_professionnel", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
+    private String professionalId;
 
     @Size(max = 100)
-    @CsvBindByName(column = "id_structure")
-    private String structureId; // Professional identifier
+    @CsvBindByName
+    @CsvCustomBindByName(column = "id_structure", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
+    private String structureId;
 }

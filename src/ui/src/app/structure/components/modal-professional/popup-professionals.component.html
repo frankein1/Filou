@@ -1,0 +1,191 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header" id="modal-header">
+    <div class="modal-left" id="modal-left">
+        <img alt="icon" class="modal-icon" id="modal-icon" src="assets/images/structure/iconAjout.svg" />
+        <div *ngIf="!editMode" class="titre-model" id="modal-title-add">{{'popupProfessional.titre' | translate}}</div>
+        <div *ngIf="editMode" class="titre-model" id="modal-title-update">{{'popupProfessional.titreEdit' | translate}}</div>
+    </div>
+    <button (click)="cancel()" class="modal-close" id="modal-close-btn">&times;</button>
+</div>
+
+<div class="modal-body" id="modal-body">
+    <div *ngIf="alreadyExisingProfessional" class="alert alert-warning mb-1 w-100">
+         <i class="fas fa-triangle-info me-2"></i>
+        <span>Le professionnel existe déjà, il sera associé à la structure.</span>
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-danger mb-1 w-100">
+         <i class="fas fa-triangle-exclamation me-2"></i>
+        <span >{{errorMessage}}</span>
+    </div>
+    <div *ngIf="!editMode && !errorMessage && !alreadyExisingProfessional" class="alert-box mb-1 w-100">
+        <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
+        <span class="alert-message">{{'popupProfessional.msgInfo' | translate}}</span>
+    </div>
+
+    <form [formGroup]="formGroup" id="educateur-form">
+        <!-- Informations personnelles -->
+        <div class="form-section">
+            <h4 class="text-black mt-2">{{'popupProfessional.informationsPersonnelles' | translate}}</h4>
+
+            <div class="row mb-3" id="informationsPersonnelles">
+                <div class="col-6 responsive-col" id="prenom-col">
+                    <div class="form-group" id="prenom-form-group">
+                        <label
+                            [ngStyle]="{'color': formGroup.get('professionalFirstName')?.invalid
+                                       && formGroup.get('professionalFirstName')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                            for="prenom">
+                            {{'popupProfessional.prenom' | translate}}
+                            <span class="align-text-bottom">.</span>
+                            <span class="obligatoire">{{ 'popupProfessional.required' | translate }}</span>
+                        </label>
+                        <input
+                            [class.is-invalid]="formGroup.get('professionalFirstName')?.invalid && formGroup.get('professionalFirstName')?.touched"
+                            class="form-control" formControlName="professionalFirstName" id="prenom" maxlength="50"
+                            placeholder="Saisissez le prénom" type="text" autocomplete="off"/>
+                        <div *ngIf="formGroup.get('professionalFirstName')?.invalid && formGroup.get('professionalFirstName')?.touched"
+                            class="invalid-feedback">
+                            <small *ngIf="formGroup.get('professionalFirstName')?.hasError('required')">
+                                {{ 'menuProfilEnfant.popupScolarite.invalidTextRequired' | translate }}
+                            </small>
+                            <small *ngIf="formGroup.get('professionalFirstName')?.hasError('maxlength')">
+                                {{ 'menuProfilEnfant.popupScolarite.invalidText50' | translate }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-6 responsive-col" id="nom-col">
+                    <div class="form-group" id="nom-form-group">
+                        <label
+                            [ngStyle]="{'color': formGroup.get('professionalLastName')?.invalid
+                                       && formGroup.get('professionalLastName')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                            for="nom">
+                            {{'popupProfessional.nom' | translate}}
+                            <span class="align-text-bottom">.</span>
+                            <span class="obligatoire">{{ 'popupProfessional.required' | translate }}</span>
+                        </label>
+                        <input
+                            [class.is-invalid]="formGroup.get('professionalLastName')?.invalid && formGroup.get('professionalLastName')?.touched"
+                            class="form-control" formControlName="professionalLastName" id="nom" maxlength="64"
+                            placeholder="Saisissez le nom" type="text" autocomplete="off"/>
+                        <div *ngIf="formGroup.get('professionalLastName')?.invalid && formGroup.get('professionalLastName')?.touched"
+                            class="invalid-feedback">
+                            <small *ngIf="formGroup.get('professionalLastName')?.hasError('required')">
+                                {{ 'menuProfilEnfant.popupScolarite.invalidTextRequired' | translate }}
+                            </small>
+                            <small *ngIf="formGroup.get('professionalLastName')?.hasError('maxlength')">
+                                {{ 'menuProfilEnfant.popupScolarite.invalidText64' | translate }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <!-- Email -->
+                <div class="col-6 responsive-col" id="email-col">
+                    <div class="form-group ">
+                        <label
+                            [ngStyle]="{'color': formGroup.get('professionalEmail')?.invalid
+                                        && formGroup.get('professionalEmail')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                            for="email">
+                            {{'popupProfessional.email' | translate}}
+                            <span class="align-text-bottom">.</span>
+                            <span class="obligatoire">{{ 'popupProfessional.required' | translate }}</span>
+                        </label>
+                        <input
+                            [class.is-invalid]="formGroup.get('professionalEmail')?.invalid && formGroup.get('professionalEmail')?.touched"
+                            [readonly]="editMode" class="form-control" formControlName="professionalEmail" id="email"
+                            (input)="emailChanged()" autocomplete="off"
+                            maxlength="64" placeholder="Ex : nael.poti@domaine.fr" type="email">
+                        <div *ngIf="formGroup.get('professionalEmail')?.invalid && formGroup.get('professionalEmail')?.touched"
+                            class="invalid-feedback">
+                            <small *ngIf="formGroup.get('professionalEmail')?.hasError('email')">
+                                {{ 'errors.email.invalid' | translate }}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                <!-- Profile -->
+                 <div class="col-6 responsive-col" id="profile-col">
+                    <div class="form-group ">
+                        <label
+                            [ngStyle]="{'color': formGroup.get('profileCode')?.invalid
+                                        && formGroup.get('profileCode')?.touched ? 'red' : 'rgb(100, 100, 100)'}"
+                            for="profileCode">Fonction
+                            <span class="align-text-bottom">.</span>
+                            <span class="obligatoire">{{ 'popupProfessional.required' | translate }}</span>
+                        </label>
+                        <div class="select-container">
+                            <select class="form-control" id="profileCode" formControlName="profileCode" name="profileCode"
+                                [class.is-invalid]="formGroup.get('profileCode')?.invalid && formGroup.get('profileCode')?.touched" 
+                                (focus)="isProfileOpen = true"
+                                (focusout)="isProfileOpen = false" 
+                                required aria-required="true">
+                                <option value="null" selected hidden>Sélectionnez le profil</option>
+                                <option *ngFor="let profile of profiles" [ngValue]="profile.code">
+                                    {{ profile.label }}
+                                </option>
+                            </select>
+                            <i class="fa-solid fa-chevron-down arrow-icon"
+                                [ngClass]="formGroup.get('profile')?.invalid ? 'p-4' : ''"
+                                [class.open]="!isProfileOpen"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+
+             <!-- Ville -->
+            <div  class="row mb-3 align-items-center" id="cityInfo">
+                <div id="managerRights" class="form-group col-6 responsive-col ">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" formControlName="droitsGestion" id="droitsGestion" role="switch"
+                            type="checkbox">
+                        <label class="form-check-label" for="droitsGestion">
+                            {{'popupProfessional.droitsGestion' | translate}}
+                        </label>
+                    </div>
+                </div>
+                <div *ngIf="isShowCity()" class="form-group col-6 responsive-col">
+                    <label for="city">
+                        {{'popupProfessional.city' | translate}}
+                        <span class="align-text-bottom">.</span>
+                        <span class="obligatoire">{{ 'popupProfessional.facultatif' | translate }}</span>
+                    </label>
+                    <input class="form-control" formControlName="city" id="city" maxlength="100"
+                        placeholder="Saisissez ville" type="text">
+                    <div *ngIf="formGroup.get('city')?.hasError('maxlength')" class="invalid-feedback"
+                        style="display: block">
+                        <small *ngIf="formGroup.get('city')?.hasError('maxlength')">
+                            {{ 'menuProfilEnfant.popupScolarite.invalidText100' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Children -->
+            <div class="row mt-1 ">
+                <h4 class="text-black mt-1">Placer les enfants dans le panneau de droite pour les lier au professionnel</h4>
+            </div>
+            <div class="row mt-2">
+                <app-picklist 
+                    [source]="children"
+                    [target]="selectedChildren"
+                    labelKey="name">
+                </app-picklist>
+            </div>
+        </div>
+    </form>
+</div>
+<div class="modal-footer">
+    <button (click)="cancel()" class="btn btn-tertiary" id="cancel-btn" type="button">{{'buttons.cancel' |
+        translate}}</button>
+    <button (click)="saveChanges()" [disabled]="!canSave()" class="btn btn-primary" id="save-btn"
+        type="button">Enregistrer</button>
+</div>

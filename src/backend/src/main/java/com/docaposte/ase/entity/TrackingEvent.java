@@ -7,6 +7,11 @@ package com.docaposte.ase.entity;
 
 import java.time.Instant;
 
+import org.hibernate.annotations.Type;
+
+import com.docaposte.ase.dto.TrackingEventData;
+
+import io.hypersistence.utils.hibernate.type.json.JsonBinaryType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -41,4 +46,8 @@ public class TrackingEvent {
     private Long idUser;
 
     private Long idChild;
+
+    @Type(JsonBinaryType.class)
+    @Column(columnDefinition = "jsonb")
+    private TrackingEventData data;
 }

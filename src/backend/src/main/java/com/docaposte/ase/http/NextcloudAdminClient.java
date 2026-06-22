@@ -7,8 +7,11 @@ package com.docaposte.ase.http;
 
 import java.util.Optional;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.*;
+
+import com.docaposte.ase.http.dto.QuotaBody;
 
 @FeignClient(name = "nextcloud-admin", url = "${app.nextcloud.url}", configuration = NextcloudAdminConfiguration.class, dismiss404 = true)
 public interface NextcloudAdminClient {
@@ -52,7 +55,7 @@ public interface NextcloudAdminClient {
                      @RequestParam("mappingId") String mappingId,
                      @RequestParam("manageAcl") Integer isAcl);
 
-    @GetMapping("/ocs/v2.php/cloud/users")
+    @PostMapping("/ocs/v2.php/cloud/users")
     void createUser(NextcloudUserDto nextcloudUserDto);
 
     @DeleteMapping("/ocs/v2.php/cloud/users/{userId}")
@@ -79,4 +82,11 @@ public interface NextcloudAdminClient {
 
     @DeleteMapping("/ocs/v2.php/cloud/users/{userId}/groups?groupid={nextcloudGroup}")
     void removeUserFromGroup(@PathVariable("userId") String userId, @PathVariable("nextcloudGroup") String nextcloudGroup);
+
+    // Set the quota for a group folder
+    @PostMapping("/apps/groupfolders/folders/{folderId}/quota")
+    String postFileQuota(
+            @PathVariable("folderId") Long folderId,
+            @RequestBody QuotaBody quotaBody
+    );
 }

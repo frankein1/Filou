@@ -5,55 +5,41 @@
 
 package com.docaposte.ase.service.mappers;
 
+import java.util.List;
+
 import com.docaposte.ase.dto.contacts.ContactDto;
 import com.docaposte.ase.dto.contacts.NeedTypeItemDto;
 import com.docaposte.ase.entity.contacts.Contact;
 import com.docaposte.ase.enums.EnumContactType;
 import com.docaposte.ase.util.PhoneNumberUtils;
 
-import java.util.List;
-
 public class ContactMapper {
+
     public static ContactDto toDto(Contact contact, List<NeedTypeItemDto> needTypes) {
-        if(EnumContactType.valueOf(contact.getContactType()) == EnumContactType.PERSON){
-            String contactName;
-            if(contact.getFirstName() == null || contact.getLastName() == null) {
-                contactName = contact.getDenomination();
-            } else {
-                contactName = contact.getLastName() + " " + contact.getFirstName();
-            }
-            return ContactDto.builder()
-                    .id(contact.getId())
-                    .contactType(EnumContactType.PERSON)
-                    .firstName(contact.getFirstName())
-                    .lastName(contact.getLastName())
-                    .contactName(contactName)
-                    .function(contact.getFunction())
-                    .reportingStructure(contact.getReportingStructure())
-                    .phoneNumber(PhoneNumberUtils.formatForTel(contact.getPhoneNumber()))
-                    .email(contact.getEmail())
-                    .category(contact.getCategory())
-                    .needTypes(needTypes)
-                    .isFavorite(contact.isFavorite())
-                    //if departement != null && ownerId == null => generic contact
-                    .generic(contact.getDepartment() != null && contact.getOwnerId() == null)
-                    .build();
+        EnumContactType type = EnumContactType.valueOf(contact.getContactType());
+        String contactName;
+        if(type == EnumContactType.ENTITY) {
+            contactName = contact.getDenomination();
+        } else {
+            contactName = contact.getLastName() + " " + contact.getFirstName();
         }
-        else if(EnumContactType.valueOf(contact.getContactType()) == EnumContactType.ENTITY){
-            return ContactDto.builder()
-                    .id(contact.getId())
-                    .contactType(EnumContactType.ENTITY)
-                    .contactName(contact.getDenomination())
-                    .denomination(contact.getDenomination())
-                    .category(contact.getCategory())
-                    .phoneNumber(PhoneNumberUtils.formatForTel(contact.getPhoneNumber()))
-                    .url(contact.getUrl())
-                    .needTypes(needTypes)
-                    .isFavorite(contact.isFavorite())
-                    .generic(contact.getDepartment() != null && contact.getOwnerId() == null)
-                    .build();
-        }
-        return null;
+        return ContactDto.builder()
+                .id(contact.getId())
+                .contactType(type)
+                .firstName(contact.getFirstName())
+                .lastName(contact.getLastName())
+                .contactName(contactName)
+                .function(contact.getFunction())
+                .denomination(contact.getDenomination())
+                .reportingStructure(contact.getReportingStructure())
+                .phoneNumber(PhoneNumberUtils.formatForTel(contact.getPhoneNumber()))
+                .email(contact.getEmail())
+                .category(contact.getCategory())
+                .url(contact.getUrl())
+                .needTypes(needTypes)
+                .isFavorite(contact.isFavorite())
+                .generic(contact.getDepartment() != null && contact.getPersonId() == null)
+                .build();
     }
 
     public static Contact toEntity(ContactDto dto) {

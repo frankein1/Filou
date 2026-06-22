@@ -57,6 +57,7 @@ public class Profile {
         return ProfileDto.builder()
                 .code(EnumProfile.valueOf(profileCode))
                 .label(profileLabel)
+                .type(profileType)
                 .profileCsvColumn(profileCsvColumn)
                 .build();
     }
@@ -68,5 +69,4 @@ public class Profile {
     public boolean isAdmin() {
         return EnumProfile.ADMIN == EnumUtils.getEnum(EnumProfile.class, profileCode);
     }
-
 }

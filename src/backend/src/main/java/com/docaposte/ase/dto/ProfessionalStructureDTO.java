@@ -5,7 +5,6 @@
 
 package com.docaposte.ase.dto;
 
-import com.docaposte.ase.enums.TypeStructure;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,6 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProfessionalStructureDTO {
+
     private Long professionalId;
     private String professionalFirstName;
     private String professionalLastName;
@@ -27,28 +27,29 @@ public class ProfessionalStructureDTO {
 
     private Long structureId;
     private String structureName;
-    private TypeStructure structureType;
     private String groupeVie;
     private String city;
     private boolean droitsGestion;
     private LocalDate startDate;
     private LocalDate endDate;
     private Boolean sourceDepartment;
-
+    private ProfileDto profile;
+    private String profileCode;
+    private String profileLabel;
     private Long userId;
 
     private List<ChildDto> children ;
 
     public ProfessionalStructureDTO(Long professionalId, String professionalFirstName,String professionalLastName, String professionalEmail,
-                                    Long structureId, String structureName, TypeStructure structureType, String groupeVie,String city,
-                                    LocalDate startDate, LocalDate endDate, Long userId, boolean manageRight, boolean sourceDepartment) {
+                                    Long structureId, String structureName, String groupeVie,String city,
+                                    LocalDate startDate, LocalDate endDate, Long userId, boolean manageRight,
+                                    boolean sourceDepartment, String profileCode, String profileLabel) {
         this.professionalId = professionalId;
         this.professionalLastName = professionalLastName;
         this.professionalFirstName = professionalFirstName;
         this.professionalEmail = professionalEmail;
         this.structureId = structureId;
         this.structureName = structureName;
-        this.structureType = structureType;
         this.city = city;
         this.groupeVie = groupeVie;
         this.startDate = startDate;
@@ -57,5 +58,7 @@ public class ProfessionalStructureDTO {
         this.userId = userId;
         this.droitsGestion = manageRight;
         this.sourceDepartment = sourceDepartment;
+        this.profileCode = profileCode;
+        this.profileLabel = profileLabel;
     }
 }

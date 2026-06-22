@@ -12,58 +12,52 @@ SPDX-License-Identifier: AGPL-3.0-only
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
-	<parent>
-		<groupId>org.springframework.boot</groupId>
-		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>3.4.2</version>
-		<relativePath />
-	</parent>
-
+	<groupId>com.docaposte.ase</groupId>
 	<artifactId>ase-backend</artifactId>
 	<description>ASE backend</description>
 	<version>1.0.0-SNAPSHOT</version>
 	<packaging>jar</packaging>
 
-	<licenses>
-		<license>
-			<name>GNU Affero General Public License v3.0</name>
-			<url>https://www.gnu.org/licenses/agpl-3.0.html</url>
-			<distribution>repo</distribution>
-		</license>
-	</licenses>
-	
+    <licenses>
+        <license>
+            <name>GNU Affero General Public License v3.0</name>
+            <url>https://www.gnu.org/licenses/agpl-3.0.html</url>
+            <distribution>repo</distribution>
+        </license>
+    </licenses>
+
 	<properties>
 		<!-- project -->
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<project.resources.sourceEncoding>UTF-8</project.resources.sourceEncoding>
-		<java.version>22</java.version>
+		<java.version>24</java.version>
+		<springframework.boot.version>3.5.0</springframework.boot.version>
 		<!-- dependencies -->
 		<commons-io.version>2.18.0</commons-io.version>
-		<lombok.version>1.18.34</lombok.version>
+		<lombok.version>1.18.38</lombok.version>
 		<postgresql.version>42.7.5</postgresql.version>
 
 		<!-- plugins -->
-		<maven.compiler.source>${java.version}</maven.compiler.source>
-		<maven.compiler.target>${java.version}</maven.compiler.target>
+		<maven.compiler.release>${java.version}</maven.compiler.release>
 		<dependency-check-maven.version>8.2.1</dependency-check-maven.version>
 		<!-- sonar -->
 		<sonar.language>java</sonar.language>
-		 <sonar.qualitygate.wait>true</sonar.qualitygate.wait>
+		<sonar.host.url>https://outils.docapost.tech/sonar</sonar.host.url>
+		<sonar.qualitygate.wait>true</sonar.qualitygate.wait>
 		<sonar.dependencyCheck.htmlReportPath>
 			./target/dependency-check-report.html
 		</sonar.dependencyCheck.htmlReportPath>
-		<jacoco.version>0.8.11</jacoco.version>
+		<jacoco.version>0.8.13</jacoco.version>
 		<sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
 		<sonar.jacoco.reportPaths>
 			${project.basedir}/../target/site/jacoco/jacoco.xml</sonar.jacoco.reportPaths>
-		<spring.cloud-version>2024.0.0</spring.cloud-version>
+		<spring.cloud-version>2025.0.0</spring.cloud-version>
 		<spring-boot-admin.version>3.3.3</spring-boot-admin.version>
-
+		<json.version>20231013</json.version>
 	</properties>
 
 	<dependencies>
-
 		<dependency>
 			<groupId>org.mnode.ical4j</groupId>
 			<artifactId>ical4j</artifactId>
@@ -207,7 +201,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-			<version>2.0.2</version>
+			<version>2.5.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.tika</groupId>
@@ -244,25 +238,30 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<version>1.9.0</version>
 		</dependency>
 		<dependency>
-			<groupId>org.ehcache</groupId>
-			<artifactId>ehcache</artifactId>
-			<classifier>jakarta</classifier>
-		</dependency>
-		<dependency>
 			<groupId>org.json</groupId>
 			<artifactId>json</artifactId>
-			<version>20231013</version>
 		</dependency>
 		<dependency>
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
+			<version>33.4.8-jre</version>
+		</dependency>
+
+		<!-- Apache POI - Word (.docx) export -->
+		<dependency>
+			<groupId>org.apache.poi</groupId>
+			<artifactId>poi-ooxml</artifactId>
+			<version>5.3.0</version>
 		</dependency>
 
 		<dependency>
 			<groupId>com.google.code.gson</groupId>
 			<artifactId>gson</artifactId>
 		</dependency>
-
+		<dependency>
+			<groupId>com.github.ben-manes.caffeine</groupId>
+			<artifactId>caffeine</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>io.jsonwebtoken</groupId>
 			<artifactId>jjwt-api</artifactId>
@@ -327,12 +326,10 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-core</artifactId>
-			<version>11.3.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.flywaydb</groupId>
 			<artifactId>flyway-database-postgresql</artifactId>
-			<version>11.3.0</version>
 		</dependency>
 		<dependency>
 			<groupId>de.codecentric</groupId>
@@ -348,7 +345,14 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<artifactId>json-simple</artifactId>
 			<version>1.1.1</version>
 		</dependency>
-
+		<dependency>
+			<groupId>org.apache.httpcomponents.client5</groupId>
+			<artifactId>httpclient5</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.httpcomponents.core5</groupId>
+			<artifactId>httpcore5</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-csv</artifactId>
@@ -357,12 +361,19 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<dependency>
 			<groupId>com.opencsv</groupId>
 			<artifactId>opencsv</artifactId>
-			<version>5.9</version>
+			<version>5.12.0</version>
 		</dependency>
-    </dependencies>
+	</dependencies>
 
 	<dependencyManagement>
 		<dependencies>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${springframework.boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
 			<dependency>
 				<groupId>org.springframework.cloud</groupId>
 				<artifactId>spring-cloud-dependencies</artifactId>
@@ -402,6 +413,32 @@ SPDX-License-Identifier: AGPL-3.0-only
 		<finalName>ase-backend</finalName>
 		<plugins>
 			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+				<version>2.43.0</version>
+
+				<configuration>
+					<java>
+						<includes>
+							<include>src/main/java/**/*.java</include>
+							<include>src/test/java/**/*.java</include>
+						</includes>
+						<licenseHeader>
+							<file>${project.basedir}/license-header.txt</file>
+							<delimiter>^package</delimiter>
+						</licenseHeader>
+					</java>
+				</configuration>
+
+				<executions>
+					<execution>
+						<goals>
+							<goal>apply</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
 				<groupId>org.jacoco</groupId>
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>${jacoco.version}</version>
@@ -435,9 +472,17 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<version>3.5.3</version>
 				<configuration>
 					<mainClass>com.docaposte.ase.Application</mainClass>
 				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>repackage</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -446,6 +491,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.14.0</version>
 				<configuration>
 					<source>${java.version}</source>
 					<target>${java.version}</target>
@@ -456,16 +502,26 @@ SPDX-License-Identifier: AGPL-3.0-only
 							<version>${lombok.version}</version>
 						</path>
 					</annotationProcessorPaths>
+					<compilerArgs>
+						<arg>-Xlint:deprecation</arg>
+						<arg>-parameters</arg>
+					</compilerArgs>
 				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
+				<version>3.2.5</version>
 				<dependencies>
+					<dependency>
+						<groupId>org.junit.platform</groupId>
+						<artifactId>junit-platform-engine</artifactId>
+						<version>1.12.2</version>
+					</dependency>
 					<dependency>
 						<groupId>org.junit.jupiter</groupId>
 						<artifactId>junit-jupiter-engine</artifactId>
-						<version>5.8.2</version>
+						<version>5.12.2</version>
 					</dependency>
 				</dependencies>
 			</plugin>

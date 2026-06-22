@@ -5,8 +5,10 @@
 
 package com.docaposte.ase.service;
 
+import java.util.Arrays;
 import java.util.List;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +27,7 @@ import lombok.AllArgsConstructor;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class ChildProfessionalService {
 
     private ChildProfessionalRepository childProfessionalRepository;
@@ -37,14 +40,20 @@ public class ChildProfessionalService {
         return childProfessionalRepository.findByChildIdAndProfessionalId(childId, proId);
     }
 
-    public List<ChildProfessional> findAllByProfessionalIdAndChildId(Long proId, Long childId){
-        return childProfessionalRepository.findAllByProfessionalIdAndChildId(proId, childId);
+    public ChildProfessional findByProfessionalIdAndChildId(Long proId, Long childId){
+        return childProfessionalRepository.findByProfessionalIdAndChildId(proId, childId);
     }
 
     @Modifying
     @Transactional
     public void deleteByProfessionalId(Long proId) {
         childProfessionalRepository.deleteByProfessionalId(proId);
+    }
+
+    @Modifying
+    @Transactional
+    public void deleteByProIdAndSourceDepartment(Long proId, boolean sourceDepartment) {
+        childProfessionalRepository.deleteByProfessionalIdAndSourceDepartment(proId, sourceDepartment);
     }
 
     public List<ChildProfessional> findByProfessionalId(Long proId) {
@@ -75,6 +84,10 @@ public class ChildProfessionalService {
         return childProfessionalRepository.findAllBySourceDepartmentAndChildDepartment(sourceDepartment, department);
     }
 
+    public List<ChildProfessional> findAllByChildDepartment(Department department) {
+        return childProfessionalRepository.findAllByChildDepartment(department);
+    }
+
     public void deleteMappings(Department department, List<ChildMappingDto> mappingsToDelete) {
         mappingsToDelete.forEach(mapping ->
             childProfessionalRepository.findByChildDepartmentAndChildExternalIdAndProfessionalExternalId(
@@ -98,6 +111,27 @@ public class ChildProfessionalService {
         ChildProfessional childPro = childProfessionalRepository.findByChildIdAndProfessionalId(childId, professional.getId());
         if (childPro != null) {
             childProfessionalRepository.delete(childPro);
+        }
+    }
+
+    public void delete(ChildProfessional childProfessional) {
+        childProfessionalRepository.delete(childProfessional);
+    }
+
+    public List<ChildProfessional> findChildrenByProfessionalAndStructure(Long id, Long structureId) {
+        return childProfessionalRepository.findChildrenByProfessionalAndStructure(id, structureId);
+    }
+
+    public List<ChildProfessional> findByProfessionalIdAndSourceDepartment(Long proId, boolean sourceDepartment) {
+        return childProfessionalRepository.findByProfessionalIdAndSourceDepartment(proId, sourceDepartment);
+    }
+
+    public void createChildPro(Child child, Professional pro, boolean sourceDepartment) {
+        if(findByProfessionalIdAndChildId(pro.getId(), child.getChildId()) == null){
+            log.info("Creating link child professional, child={} - pro={}", child.getChildId(), pro.getId());
+            childProfessionalRepository.save(new ChildProfessional(child.getChildId(), pro.getId(), sourceDepartment));
+        } else {
+            log.info("Link already existing between child={} and pro={}", child.getChildId(), pro.getId());
         }
     }
 }

@@ -1,0 +1,97 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-header">
+    <div class="modal-left">
+        <img alt="icon" id="modalIcon" class="modal-icon" src="assets/images/profilEnfant/vault.svg" />
+        <div id="modalTitle" class="titre-model">{{ 'menuProfilEnfant.popupCreateVault.title' | translate }} {{ customChildDto.childName }}</div>
+    </div>
+    <button (click)="cancel()" class="modal-close" id="modalClose">&times;</button>
+</div>
+
+<div class="modal-body" id="modalBody">
+    <form [formGroup]="newVaultForm">
+        <div class="row">
+            <div class="col">
+                <label for="vault_firstName">{{ 'menuProfilEnfant.popupCreateVault.firstName' | translate }}</label>
+                <input id="vault_firstName" formControlName="firstName" class="form-control"
+                       type="text" maxlength="255"
+                        [class.is-invalid]="errorFirstName"
+                       (input)="clearErrorMessage()" />
+                 <small *ngIf="errorFirstName">
+                    <span *ngIf="errorFirstName" class="text-danger">{{errorFirstName}}</span>
+                 </small>
+            </div>
+            <div class="col">
+                <label for="vault_lastName">{{ 'menuProfilEnfant.popupCreateVault.lastName' | translate }}</label>
+                <input id="vault_lastName" formControlName="lastName" class="form-control"
+                       type="text" maxlength="255"
+                       [class.is-invalid]="errorLastName"
+                       (input)="clearErrorMessage()" />
+                <small *ngIf="errorLastName">
+                    <span class="text-danger">{{errorLastName}}</span>
+                </small>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col">
+                <div class="form-group">
+                    <label for="dateOfBirth">{{ 'menuProfilEnfant.popupCreateVault.dateOfBirth' | translate }}</label>
+                    <input id="dateOfBirth" formControlName="dateOfBirth" class="form-control disabled"
+                           type="date" maxlength="255"
+                           [class.is-invalid]="newVaultForm.get('dateOfBirth')?.invalid && newVaultForm.get('dateOfBirth')?.touched"
+                           disabled
+                           (input)="clearErrorMessage()" />
+                    <div class="invalid-feedback" *ngIf="newVaultForm.get('dateOfBirth')?.invalid && newVaultForm.get('dateOfBirth')?.touched">
+                        <small *ngIf="newVaultForm.get('dateOfBirth')?.hasError('required')">
+                            {{ 'errors.dateOfBirth.required' | translate }}
+                        </small>
+                        <small *ngIf="newVaultForm.get('dateOfBirth')?.hasError('maxlength')">
+                            {{ 'errors.name.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-group">
+                    <label for="phoneNumber">{{ 'menuProfilEnfant.popupCreateVault.phoneNumber' | translate }}</label>
+                    <input id="phoneNumber" formControlName="phoneNumber" class="form-control"
+                           type="text" maxlength="255"
+                           [class.is-invalid]="newVaultForm.get('phoneNumber')?.invalid && newVaultForm.get('phoneNumber')?.touched"
+                           disabled
+                           (input)="clearErrorMessage()" />
+                    <div class="invalid-feedback" *ngIf="newVaultForm.get('phoneNumber')?.invalid && newVaultForm.get('phoneNumber')?.touched">
+                        <small *ngIf="newVaultForm.get('phoneNumber')?.hasError('required')">
+                            {{ 'errors.phoneNumber.required' | translate }}
+                        </small>
+                        <small *ngIf="newVaultForm.get('phoneNumber')?.hasError('maxlength')">
+                            {{ 'errors.name.maxLength' | translate }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group">
+                <label for="email">{{ 'menuProfilEnfant.popupCreateUser.email' | translate }}</label>
+                <input id="email" formControlName="email" placeholder="nicolas.dupont@domaine.fr" class="form-control"
+                       type="email" maxlength="255" disable />
+            </div>
+            <div *ngIf="isError">
+                <small class="errorMessage">
+                    {{errorMessage}}
+                </small>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="modal-footer" id="modalFooter">
+    <button (click)="cancel()" class="btn btn-tertiary" type="button" id="btnCancel">{{'buttons.cancel' | translate}}</button>
+    <button (click)="saveChanges()" class="btn btn-primary" [disabled]="!canSave()"
+            type="button" id="btnSave">{{'menuProfilEnfant.popupCreateVault.createButton' | translate}}</button>
+</div>

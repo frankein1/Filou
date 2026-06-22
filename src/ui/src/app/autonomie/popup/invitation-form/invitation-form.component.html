@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only
     <div class="modal-header">
         <div class="align-items-center">
             <img alt="icon" id="modalIcon" class="modal-icon me-2" src="assets/images/autonomie/iconTitle.svg" />
-            <div class="titre-model" id="modalIcon">Inviter à remplir un nouveau questionnaire d'auto-évaluation</div>
+            <div class="titre-model" id="modalTitle">Inviter à remplir un nouveau questionnaire d'auto-évaluation</div>
         </div>
         <button (click)="cancel()" class="modal-close btn-close" id="modalClose"></button>
     </div>
@@ -82,7 +82,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                             </label>
                             <input class="form-check-input cursor-pointer" type="checkbox" (change)="checkAll()"
                                 id="allThematicInput" [checked]="allChecked" >
-                            <label class="form-check-label title-bold cursor-pointer" for="label-select-all" id="allThematicLabel">
+                            <label class="form-check-label title-bold cursor-pointer" for="allThematicInput" id="allThematicLabel">
                                 Tout sélectionner
                             </label>
                         </div>
@@ -94,7 +94,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
                     <div *ngIf="autonomyData.thematicList.length > 0">
                         <div *ngFor="let thematic of autonomyData.thematicList; let i = index;"
-                            class="form-check-inline checkbox-border d-inline-flex">
+                            class="form-check-inline checkbox-input-container d-inline-flex">
                             <input class="form-check-input cursor-pointer" type="checkbox" [value]="thematic.thematicId"
                                 (change)="onClickThematic(thematic)" id="thematic-label-{{ i }}" [checked]="thematic.checked">
                             <label class="form-check-label cursor-pointer" for="thematic-label-{{ i }}">

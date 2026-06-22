@@ -10,6 +10,7 @@ import {TranslateService} from "@ngx-translate/core";
 import {NgbModal} from "@ng-bootstrap/ng-bootstrap";
 import {ContactService} from "../../service/contact.service";
 import {ContactTypeEnum, FilterEnum, NeedEntityTypeEnum} from "../../model/contacts-enums";
+import {TagColor, TagSize} from "../../../shared/constants/tag.enum";
 
 @Component({
   selector: 'app-contact-card',
@@ -91,10 +92,9 @@ export class ContactCardComponent {
   protected readonly NeedEntityTypeEnum = NeedEntityTypeEnum;
 
   getTagText() {
-    if(this.contact.contactType === ContactTypeEnum.ENTITY ){
+    if(this.contact.url){
         return this.translateKey('contact.tags.link');
-    }
-    else if(this.contact.contactType === ContactTypeEnum.PERSON){
+    } else {
         return this.translateKey('contact.tags.contact');
     }
   }
@@ -110,6 +110,25 @@ export class ContactCardComponent {
         const randomIndex = Math.floor(Math.random() * needType.length);
         const randomNeedType = needType[randomIndex];
         return randomNeedType.value;
+    }
+  }
+
+  protected readonly TagSize = TagSize;
+
+  getTagColorFromCategory(category: string) {
+    switch (category){
+      case 'ASE':
+        return TagColor.PURPLE;
+      case 'HEALTH':
+        return TagColor.GREEN1;
+      case 'SCHOOLING':
+        return TagColor.PINK;
+      case 'UTILS':
+        return TagColor.RED;
+      case 'ADMINISTRATIVE':
+        return TagColor.BLUE;
+      default:
+          return TagColor.ORANGE;
     }
   }
 }

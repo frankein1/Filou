@@ -16,6 +16,7 @@ import { ProfileService } from 'src/app/profile/service/profile.service';
 import { ProfileData } from 'src/app/profile/dto/profile.interface';
 import { SouvenirComponent } from '../../souvenir.component';
 import { Router } from '@angular/router';
+import {TagColor, TagSize} from "../../../shared/constants/tag.enum";
 
 @Component({
   selector: "app-souvenir-list",
@@ -120,6 +121,10 @@ export class SouvenirListComponent implements OnInit {
   getMonthName(dateString : string) {
     const options: Intl.DateTimeFormatOptions = { month: 'long' };
     const formatter = new Intl.DateTimeFormat('fr-FR', options);
-    return formatter.format(new Date(dateString)); 
+    const month = formatter.format(new Date(dateString));
+    return month.charAt(0).toUpperCase() + month.slice(1);
   }
+
+    protected readonly TagColor = TagColor;
+  protected readonly TagSize = TagSize;
 }

@@ -5,14 +5,10 @@
 
 package com.docaposte.ase.service;
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
+import com.docaposte.ase.enums.*;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.springframework.stereotype.Service;
 
@@ -38,10 +34,6 @@ import com.docaposte.ase.entity.PermissionGroup;
 import com.docaposte.ase.entity.PermissionUserOverride;
 import com.docaposte.ase.entity.Profile;
 import com.docaposte.ase.entity.User;
-import com.docaposte.ase.enums.EnumPermissionLevel;
-import com.docaposte.ase.enums.EnumPermissionType;
-import com.docaposte.ase.enums.EnumProfile;
-import com.docaposte.ase.enums.PermissionOverrideType;
 import com.docaposte.ase.exceptions.groupFolders.BadRequestArgumentsException;
 import com.docaposte.ase.repository.ChildRepository;
 import com.docaposte.ase.repository.DepartmentRepository;
@@ -83,6 +75,7 @@ public class PermissionService {
         Map<Long, List<ChildUserProjection>> mapChildIdProjection =
                 userRepository.getUsersRelatedToChildrenList(mapChildId.keySet())
                 .stream()
+                .filter(projection -> projection.getUserProfileType() != EnumProfileType.PROFESSIONAL)
                 .collect(Collectors.groupingBy(ChildUserProjection::getChildId));
 
         List<PermissionGroupDto> visiblePermissionGroups =  getVisiblePermissionGroups();
@@ -264,7 +257,7 @@ public class PermissionService {
         }
     }
 
-    public List<PermissionGroupDto> getGroupsFromPermissionCodes(List<String> permissionsCode) {
+    public List<PermissionGroupDto> getGroupsFromPermissionCodes(Set<String> permissionsCode) {
         return permissionRepository.
                 getPermissionGroupsFromPermissionsCode(permissionsCode)
                 .stream()
@@ -398,4 +391,15 @@ public class PermissionService {
         return sb.toString();
     }
 
+    public PermissionUserOverride findByUserAndPermission(User user, Permission permission) {
+        return permissionUserOverrideRepository.findByUserAndPermission(user, permission);
+    }
+
+    public void save(PermissionUserOverride permOverride) {
+        permissionUserOverrideRepository.save(permOverride);
+    }
+
+    public void delete(PermissionUserOverride override) {
+        permissionUserOverrideRepository.delete(override);
+    }
 }

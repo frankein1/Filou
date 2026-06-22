@@ -1,0 +1,47 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div *ngIf="type === LinkType.LINK" class="link-container">
+    <img  *ngIf="leftLogo !== LinkLogo.NONE"
+          alt=""
+         id="left-logo"
+         src="assets/images/commun/{{leftLogo}}.svg"/>
+
+    <a *ngIf="href !== null"
+       aria-label="aller vers l'url {{href}}"
+       id="url"
+       class="{{getClassFromSize()}} {{getClassFromVariant()}}"
+       href="{{href}}">
+        {{text_to_show}}
+    </a>
+
+    <a *ngIf="customRouterLink !== null"
+       aria-label="aller vers l'url interne {{customRouterLink}} "
+       id="url"
+       class="{{getClassFromSize()}} {{getClassFromVariant()}}"
+       routerLink="{{customRouterLink}}">
+        {{text_to_show}}
+    </a>
+
+    <a *ngIf="customRouterLink === null && href === null"
+       id="action-link"
+       class="{{getClassFromSize()}} {{getClassFromVariant()}}">
+        {{text_to_show}}
+    </a>
+
+    <img *ngIf="rightLogo !== LinkLogo.NONE"
+         alt=""
+         id="right-logo"
+         src="assets/images/commun/{{rightLogo}}.svg"/>
+</div>
+
+<div *ngIf="type === LinkType.ACCESS_LINK">
+    <a aria-label="aller vers l'url {{href}}" id="access_url" class="access-link-container" href="{{href}}" target="{{externalLink ? '_blank' : '_self'}}">
+        <div>{{text_to_show}}</div>
+        <img alt="" src="assets/images/forms/square_arrow_up_right.svg" class="image-icon">
+    </a>
+</div>

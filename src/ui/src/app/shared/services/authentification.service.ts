@@ -11,36 +11,33 @@ import { UserProfile, User } from '../models/user';
 import { NavigationEnum } from '../constants/navigation.enum';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class AuthentificationService {
- 
-  user: User;
 
-  constructor(private securityService: SecurityService) {
-  }
+  constructor(private securityService: SecurityService) {}
 
   userHasPermission(permission: string): boolean {
-    const userJson = localStorage.getItem('securityUser');
+    const userJson = sessionStorage.getItem("securityUser");
     if (!userJson) {
       return false;
     }
-    this.user = JSON.parse(userJson) as User;
-    return this.user.permissions.includes(permission);
+    const user = JSON.parse(userJson) as User;
+    return user.permissions.includes(permission);
   }
 
   userHasAnyPermission(permissions: string[]): boolean {
-    const userJson = localStorage.getItem('securityUser');
+    const userJson = sessionStorage.getItem("securityUser");
     if (!userJson) {
       return false;
     }
-    this.user = JSON.parse(userJson) as User;
-    return permissions.some(p => this.user.permissions.includes(p));
+    const user = JSON.parse(userJson) as User;
+    return permissions.some((p) => user.permissions.includes(p));
   }
 
-  isUserWithProfile(profileCode: string, user? : User): boolean {
+  isUserWithProfile(profileCode: string, user?: User): boolean {
     if (user) {
-        return user.profile.code === profileCode;
+      return user.profile.code === profileCode;
     } else {
       const user = this.securityService.getConnectedUser();
       if (!user) {
@@ -50,28 +47,9 @@ export class AuthentificationService {
     }
   }
 
-  hasPermissionToNavigate(permissionGroup: string) : boolean{
+  hasPermissionToNavigate(permissionGroup: string): boolean {
     const user = this.securityService.getConnectedUser();
     return this.hasPermissionGroup(user, permissionGroup);
-  }
-
-  isRoleManagerAndTypeStructure(type : string) : boolean{
-    const userJson = localStorage.getItem('securityUser');
-    if (!userJson) {
-      return false;
-    }
-    this.user = JSON.parse(userJson) as User;
-    return this.user.profile.code == UserProfile.ManagerStructure && this.user.structureType == type;
-  }
-
-  isTypeStructure(type : string) : boolean{
-    const userJson = localStorage.getItem('securityUser');
-    if (!userJson) {
-      return false;
-    }
-    this.user = JSON.parse(userJson) as User;
-    
-    return this.user.structureType == type;
   }
 
 
@@ -80,34 +58,47 @@ export class AuthentificationService {
   }
 
   getCurrentUser(): Observable<User> {
-    return of(JSON.parse(localStorage.getItem('securityUser')));
+    return of(JSON.parse(sessionStorage.getItem("securityUser")));
   }
 
   updateCurrentUser() {
     this.securityService.silentRefresh();
   }
 
-  get userCode(): string {
-    const userJson = localStorage.getItem('securityUser');
-    if (!userJson) {
-      return null;
-    }
-    this.user = JSON.parse(userJson) as User;
-    return this.user.profile.code;
-  }
-
-   getFirstGrantedChildPage(user: User) : NavigationEnum{
+  getFirstGrantedPageChildSelected(user: User): NavigationEnum {
     if (this.hasPermissionGroup(user, "CHILD_HOME")) {
       return NavigationEnum.HOME;
-    } else  if (this.hasPermissionGroup(user, "CHILD_PROFILE")) {
+    } else if (this.hasPermissionGroup(user, "CHILD_PROFILE")) {
       return NavigationEnum.PROFILE;
-    } else  if (this.hasPermissionGroup(user, "DOCUMENT")) {
+    } else if (this.hasPermissionGroup(user, "DOCUMENT")) {
       return NavigationEnum.DOCUMENT;
-    } else  if (this.hasPermissionGroup(user, "SOUVENIR")) {
+    } else if (this.hasPermissionGroup(user, "SOUVENIR")) {
       return NavigationEnum.SOUVENIRS;
-    } else  if (this.hasPermissionGroup(user, "AGENDA")) {
+    } else if (this.hasPermissionGroup(user, "AGENDA")) {
       return NavigationEnum.AGENDA;
+    } else if (this.hasPermissionGroup(user, "AUTONOMY")) {
+      return NavigationEnum.AUTONOMY;
+    } else if (this.hasPermissionGroup(user, "NOTIFICATIONS")) {
+      return NavigationEnum.NOTIFICATION;
+    } else {
+      return NavigationEnum.ERROR;
     }
   }
 
+  getFirstGrantedPage(user: User): NavigationEnum {
+    if (this.hasPermissionGroup(user, "STRUCTURE") 
+        && (user.structures?.length > 0 || user.profile.code === UserProfile.ManagerStructure)) {
+      return NavigationEnum.ORGANISATION;
+    } else if (this.hasPermissionGroup(user, "CHILD_LIST")) {
+      return NavigationEnum.CHILD_LIST;
+    } else if (this.hasPermissionGroup(user, "AUTONOMY")) {
+      return NavigationEnum.AUTONOMY;
+    } else if (this.hasPermissionGroup(user, "NOTIFICATIONS")) {
+      return NavigationEnum.NOTIFICATION;
+    } else if (this.hasPermissionGroup(user, "STRUCTURE")) {
+      return NavigationEnum.ORGANISATION;
+    } else {
+      return NavigationEnum.ERROR;
+    }
+  }
 }

@@ -30,6 +30,7 @@ public class DocumentCategory {
     private String categoryCode;
     private String categoryLabel;
     private Boolean visible;
+    private Boolean sendToVault;
     private String permissionCode;
 
 

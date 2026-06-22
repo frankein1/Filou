@@ -25,15 +25,19 @@ SPDX-License-Identifier: AGPL-3.0-only
                 <div
                         [ngClass]="{ 'thematic-active thematic-active-text': currentThematicSheet === thematic }"
                         (click)="selectThematic(thematic)"
-                        class="thematic-element"
+                        class="thematic-element cursor-pointer"
                         *ngFor="let thematic of formToShow?.thematicSheets"
                         [attr.id]="'thematic-' + thematic.id"
                 >
                     <div class="d-flex flex-row gap-2 align-items-center">
                         <span>{{ thematic?.title }}</span>
-                        <span *ngIf="thematic?.scoreRatio !== undefined && thematic?.scoreRatio !== null" class="thematic-ratio">
-                            {{ thematic?.scoreRatio + '%' }}
-                        </span>
+                        <app-tag *ngIf="thematic?.scoreRatio !== undefined && thematic?.scoreRatio !== null"
+                                 class="clickable-tag"
+                                 (click)="showPercentageTuto(); $event.stopImmediatePropagation()"
+                                 text="{{ thematic?.scoreRatio + '%' }}"
+                                 [color]="TagColor.PURPLE"
+                                 [size]="TagSize.SMALL"
+                        ></app-tag>
                     </div>
                 </div>
                 <div *ngIf="userHasPermission('AUTONOMY_ANSWER_COMMENT_EDIT')"
@@ -41,16 +45,20 @@ SPDX-License-Identifier: AGPL-3.0-only
                      class="thematic-element"
                      [ngClass]="{ 'thematic-active thematic-active-text': syntheseClicked }">
                         <span>Synthèse</span>
-                        <span class="thematic-ratio"
-                              *ngIf="formToShow?.avgUserScore !== null && formToShow?.avgUserScore !== undefined"> {{ formToShow?.avgUserScore + "%" }}
-                        </span>
+                    <app-tag *ngIf="formToShow?.avgUserScore !== null && formToShow?.avgUserScore !== undefined"
+                             (click)="showPercentageFinalTuto(); $event.stopImmediatePropagation()"
+                             class="clickable-tag"
+                             text="{{ formToShow?.avgUserScore + '%' }}"
+                             [color]="TagColor.PURPLE"
+                             [size]="TagSize.SMALL"
+                    ></app-tag>
                 </div>
             </div>
             <div class="thematic-list-mobile">
                 <div class="dropdown-container" [ngClass]="{ 'open': isDropdownOpen }">
                     <button class="dropdown-button" (click)="toggleDropdown()">
                         {{ selectString }}
-                        <img class="arrow" src="assets/images/forms/chevron_down.svg">
+                        <img alt="déployer la liste des fiches thématiques" class="arrow" src="assets/images/forms/chevron_down.svg">
                     </button>
 
                     <div class="dropdown-list" *ngIf="isDropdownOpen">
@@ -61,9 +69,13 @@ SPDX-License-Identifier: AGPL-3.0-only
                              <span class="dropdown-item-text">
                             {{ thematic?.title}}
                             </span>
-                            <span *ngIf="thematic?.scoreRatio !== undefined && thematic?.scoreRatio !== null" class="thematic-ratio">
-                            {{ thematic?.scoreRatio + '%' }}
-                            </span>
+                            <app-tag *ngIf="thematic?.scoreRatio !== undefined && thematic?.scoreRatio !== null"
+                                     (click)="showPercentageTuto(); $event.stopImmediatePropagation()"
+                                     class="clickable-tag"
+                                     text="{{ thematic?.scoreRatio + '%'  }}"
+                                     [color]="TagColor.PURPLE"
+                                     [size]="TagSize.SMALL"
+                            ></app-tag>
                         </div>
                         <div class="dropdown-item"
                              *ngIf="isDropdownOpen && userHasPermission('AUTONOMY_ANSWER_COMMENT_EDIT')"
@@ -71,9 +83,13 @@ SPDX-License-Identifier: AGPL-3.0-only
                              [ngClass]="{ 'thematic-selected': syntheseClicked }"
                         >
                             <span>Synthèse</span>
-                            <span class="thematic-ratio"
-                                  *ngIf="formToShow?.avgUserScore !== null && formToShow?.avgUserScore !== undefined"
-                            > {{ formToShow?.avgUserScore + "%" }}</span>
+                            <app-tag *ngIf="formToShow?.avgUserScore !== null && formToShow?.avgUserScore !== undefined"
+                                     class="clickable-tag"
+                                     (click)="showPercentageFinalTuto(); $event.stopImmediatePropagation()"
+                                     text="{{ formToShow?.avgUserScore + '%' }}"
+                                     [color]="TagColor.PURPLE"
+                                     [size]="TagSize.SMALL"
+                            ></app-tag>
                         </div>
                     </div>
                 </div>
@@ -82,14 +98,24 @@ SPDX-License-Identifier: AGPL-3.0-only
         <div class="edition-container" *ngIf="!syntheseClicked">
             <div *ngIf="!syntheseClicked"
                  [ngClass]="{ 'left-column-main-container': syntheseClicked === false }"
+                 class="thematic-answers-container"
                  id="thematic-answers-container"
             >
-                <h2 id="thematic-title" class="thematic-title">{{currentThematicSheet?.title}}</h2>
-                <div class="question-container" *ngFor="let questionAnswered of currentQuestionList; let i = index" [ngClass]="{'subQuestion': questionAnswered?.isSubQuestion}">
-                    <h3>{{i+1}}. {{currentQuestionList[i]?.question}}</h3>
-                    <div class="answer-container">
-                        <!--<p *ngIf="getAnswersFromQuestionId(questionAnswered.id).length === 0">Pas de réponse</p>-->
-                        <p *ngFor="let answer of getAnswersFromQuestionId(questionAnswered.id)">{{answer.answerText}}</p>
+                <div class="edition-header">
+                    <h2 id="thematic-title" class="thematic-title">{{currentThematicSheet?.title}}</h2>
+                    <app-tag *ngIf="currentThematicSheet !== undefined && currentThematicSheet?.scoreRatio !== null && currentThematicSheet?.scoreRatio !== undefined"
+                             text="{{ currentThematicSheet?.scoreRatio + '% d`autonomie' }}"
+                             [color]="TagColor.PURPLE"
+                             [size]="TagSize.SMALL"
+                    ></app-tag>
+                </div>
+                <div class="question-list-container">
+                    <div class="question-container" *ngFor="let questionAnswered of currentQuestionList; let i = index" [ngClass]="{'subQuestion': questionAnswered?.isSubQuestion}">
+                        <h3>{{i+1}}. {{currentQuestionList[i]?.question}}</h3>
+                        <div class="answer-container">
+                            <!--<p *ngIf="getAnswersFromQuestionId(questionAnswered.id).length === 0">Pas de réponse</p>-->
+                            <p *ngFor="let answer of getAnswersFromQuestionId(questionAnswered.id)">{{answer.answerText}}</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -132,12 +158,12 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <button class="btn btn-secondary" id="button-previous-thematic-pro"
                             (click)="onPreviousThematic()" [disabled]="currentThematicSheet !== null">Précédent</button>
                     <button class="btn btn-secondary" id="button-next-thematic-pro"
-                           (click)="onNextThematic()" [disabled]="true">Suivant</button>
+                            (click)="onNextThematic()" [disabled]="true">Suivant</button>
                 </div>
             </div>
         </div>
     </div>
-    <div class="footer-container" *ngIf="router.url.includes('/autonomie/voir')">
+    <div class="footer-container" *ngIf="router.url.includes('/autonomie/voir') && userHasPermission('AUTONOMY_ANSWER_COMMENT_EDIT')">
         <button id="button-save" class="btn btn-primary" (click)="saveCommentsAndLeave()">Enregistrer et quitter</button>
     </div>
 </div>

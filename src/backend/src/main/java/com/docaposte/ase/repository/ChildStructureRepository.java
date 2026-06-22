@@ -29,7 +29,7 @@ public interface ChildStructureRepository extends JpaRepository<ChildStructure, 
     @Query("""
         SELECT c
         FROM ChildStructure cs
-        JOIN Child c ON cs.childId = c.id
+        JOIN Child c ON cs.childId = c.childId
         WHERE cs.structureId = :structureId""")
     List<Child> findChildrenByStructureId(@Param("structureId") Long structureId);
 

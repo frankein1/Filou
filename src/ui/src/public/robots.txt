@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lefil.lamanufacture-dcdc.fr/sitemap.xml

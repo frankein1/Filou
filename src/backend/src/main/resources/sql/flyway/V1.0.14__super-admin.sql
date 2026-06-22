@@ -3,7 +3,7 @@
 --
 -- SPDX-License-Identifier: AGPL-3.0-only
 
-INSERT INTO profile (profile_id_ext,profile_label,profile_code,sort_order,profile_type) 
+INSERT INTO profile (profile_id_ext,profile_label,profile_code,sort_order,profile_type)
 VALUES
   (-1,'Admin','ADMIN',NULL,'PROFESSIONAL');
  

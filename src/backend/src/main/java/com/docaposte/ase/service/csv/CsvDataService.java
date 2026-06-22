@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -42,7 +43,9 @@ import com.docaposte.ase.csv.dto.StructureCsvDto;
 import com.docaposte.ase.entity.Department;
 import com.docaposte.ase.enums.EnumCsvFileType;
 import com.docaposte.ase.repository.DepartmentRepository;
+import com.docaposte.ase.util.CommonUtils;
 import com.docaposte.ase.util.CsvUtils;
+import com.docaposte.ase.util.DataProcessingLocker;
 import com.opencsv.bean.CsvToBeanBuilder;
 import com.opencsv.enums.CSVReaderNullFieldIndicator;
 import com.opencsv.exceptions.CsvConstraintViolationException;
@@ -53,6 +56,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -80,12 +84,17 @@ public class CsvDataService{
     @Value("${app.import-csv.thread-pool-size}")
     Integer threadPoolSize;
 
+    @Getter
+    DataProcessingLocker dataProcessingLocker = new DataProcessingLocker();
+
     @PostConstruct
     public void init() {
         threadPool = Executors.newFixedThreadPool(threadPoolSize);
     }
 
-    public synchronized List<ReportCsvDto> readCsv(MultipartFile file, String keycloakClientId) throws IOException, ParseException {
+    public synchronized List<ReportCsvDto> readCsv(MultipartFile file, String keycloakClientId)
+            throws IOException, ParseException {
+        dataProcessingLocker.lock();
         log.info("Starting User CSV Import");
         List<ReportCsvDto> listReport = new ArrayList<>();
         Department department = null;
@@ -94,57 +103,72 @@ public class CsvDataService{
             Map<String, byte[]> listFiles = CsvUtils.extractZipFile(file.getBytes());
             log.info("Start processing ZIP content with following files : {}", listFiles.keySet());
 
-            //First need to check all files exists
-            Stream.of(EnumCsvFileType.values()).forEach(fileType -> getFileByCategory(fileType.getFilePrefix(), listFiles));
+            // First need to check all files exists
+            Stream.of(EnumCsvFileType.values())
+                    .forEach(fileType -> getFileByCategory(fileType.getFilePrefix(), listFiles));
 
-            //Second need to check all files department
+            // Second need to check all files department
             department = getAndCheckDepartment(listFiles, keycloakClientId);
 
-            // Children files
+            // Parsing step
+            // Professional file
+            Entry<String, byte[]> fileProfessionals = getFileByCategory(EnumCsvFileType.PROFESSIONAL.getFilePrefix(),
+                    listFiles);
+            ParsingCsvResultDto<LineNumberDto<ProfessionalCsvDto>> parseResultProfessionals = processFile(
+                    fileProfessionals.getKey(), fileProfessionals.getValue(), ProfessionalCsvDto.class, listReport);
+
+            // Family file
+            Entry<String, byte[]> fileFamilies = getFileByCategory(EnumCsvFileType.FAMILY.getFilePrefix(), listFiles);
+            ParsingCsvResultDto<LineNumberDto<FamilyCsvDto>> parseResultFamilies = processFile(fileFamilies.getKey(),
+                    fileFamilies.getValue(), FamilyCsvDto.class, listReport);
+
+            // Children file
             Entry<String, byte[]> fileChildren = getFileByCategory(EnumCsvFileType.CHILDREN.getFilePrefix(), listFiles);
-            ParsingCsvResultDto<LineNumberDto<ChildCsvDto>> parseResultChildren =
-                    processFile(fileChildren.getKey(), fileChildren.getValue(), ChildCsvDto.class, listReport);
+            ParsingCsvResultDto<LineNumberDto<ChildCsvDto>> parseResultChildren = processFile(fileChildren.getKey(),
+                    fileChildren.getValue(), ChildCsvDto.class, listReport);
+
+            // Structure file
+            Entry<String, byte[]> fileStructure = getFileByCategory(EnumCsvFileType.STRUCTURE.getFilePrefix(),
+                    listFiles);
+            ParsingCsvResultDto<LineNumberDto<StructureCsvDto>> parseResultStructure = processFile(
+                    fileStructure.getKey(), fileStructure.getValue(), StructureCsvDto.class, listReport);
+
+            // Mapping file
+            Entry<String, byte[]> fileMapping = getFileByCategory(EnumCsvFileType.MAPPING.getFilePrefix(), listFiles);
+            ParsingCsvResultDto<LineNumberDto<MappingCsvDto>> parseResultMapping = processFile(fileMapping.getKey(),
+                    fileMapping.getValue(), MappingCsvDto.class, listReport);
+
+            // Placement file
+            Entry<String, byte[]> fileEvent = getFileByCategory(EnumCsvFileType.EVENT.getFilePrefix(), listFiles);
+            ParsingCsvResultDto<LineNumberDto<PlacementCsvDto>> parseResultEvent = processFile(fileEvent.getKey(),
+                    fileEvent.getValue(), PlacementCsvDto.class, listReport);
+
+            // Validation step
+            emailAllowListValidation(parseResultFamilies, parseResultProfessionals, parseResultStructure, department);
+
+            // Process step
+            // Children file
             csvChildService.createOrUpdateChildren(parseResultChildren, department, threadPool);
 
-            // Mapping files parsing
-            Entry<String, byte[]> fileMapping = getFileByCategory(EnumCsvFileType.MAPPING.getFilePrefix(), listFiles);
-            ParsingCsvResultDto<LineNumberDto<MappingCsvDto>> parseResultMapping =
-                    processFile(fileMapping.getKey(),
-                            fileMapping.getValue(), MappingCsvDto.class, listReport);
+            // Family file
+            csvFamilyService.createOrUpdateFamilies(parseResultFamilies, parseResultMapping.getData(), department,
+                    threadPool);
 
-            // Family files
-            Entry<String, byte[]> fileFamilies = getFileByCategory(EnumCsvFileType.FAMILY.getFilePrefix(), listFiles);
-            ParsingCsvResultDto<LineNumberDto<FamilyCsvDto>> parseResultFamilies =
-                    processFile(fileFamilies.getKey(), fileFamilies.getValue(), FamilyCsvDto.class, listReport);
-            csvFamilyService.createOrUpdateFamilies(parseResultFamilies, parseResultMapping.getData()
-                    , department, threadPool);
-
-            // Professional files
-            Entry<String, byte[]> fileProfessionals = getFileByCategory(EnumCsvFileType.PROFESSIONAL.getFilePrefix(), listFiles);
-            ParsingCsvResultDto<LineNumberDto<ProfessionalCsvDto>> parseResultProfessionals =
-                    processFile(fileProfessionals.getKey(),
-                            fileProfessionals.getValue(), ProfessionalCsvDto.class, listReport);
+            // Professional file
             csvProfessionalService.createOrUpdateProfessionals(parseResultProfessionals, department, threadPool);
 
-            // Structure files
-            Entry<String, byte[]> fileStructure = getFileByCategory(EnumCsvFileType.STRUCTURE.getFilePrefix(), listFiles);
-            ParsingCsvResultDto<LineNumberDto<StructureCsvDto>> parseResultStructure =
-                    processFile(fileStructure.getKey(),
-                            fileStructure.getValue(), StructureCsvDto.class, listReport);
-            csvStructureService.createOrUpdateStructure(parseResultStructure, department, threadPool);
+            // Structure file
+            csvStructureService.createOrUpdateStructure(parseResultStructure, department);
 
-            // Mapping files processing
+            // Mapping file
             csvMappingService.createOrUpdateMapping(fileMapping.getKey(), parseResultMapping, department);
 
-            // Placement files
-            Entry<String, byte[]> fileEvent = getFileByCategory(EnumCsvFileType.EVENT.getFilePrefix(), listFiles);
-            ParsingCsvResultDto<LineNumberDto<PlacementCsvDto>> parseResultEvent =
-                    processFile(fileEvent.getKey(),
-                            fileEvent.getValue(), PlacementCsvDto.class, listReport);
+            // Placement file
             csvPlacementService.createOrUpdatePlacement(parseResultEvent, department);
 
             return listReport;
         } finally {
+            dataProcessingLocker.release();
             try {
                 long processTime = (System.currentTimeMillis() - startTime);
                 csvFileContentService.saveFile(file, listReport, department, processTime);
@@ -153,6 +177,17 @@ public class CsvDataService{
                 log.error("Error while storing CSV file in database", e);
             }
         }
+    }
+
+    private void emailAllowListValidation(ParsingCsvResultDto<LineNumberDto<FamilyCsvDto>> parseResultFamilies,
+            ParsingCsvResultDto<LineNumberDto<ProfessionalCsvDto>> parseResultProfessionals,
+            ParsingCsvResultDto<LineNumberDto<StructureCsvDto>> parseResultStructure, Department department) {
+        List<String> allEmailsList = parseResultFamilies.getData().stream().map(e -> e.getData().getEmail()).collect(Collectors.toList());
+        allEmailsList.addAll(parseResultProfessionals.getData().stream().map(e -> e.getData().getEmail()).toList());
+        allEmailsList.addAll(parseResultStructure.getData().stream().map(e -> e.getData().getEmail()).toList());
+        allEmailsList.forEach(email -> {
+            CommonUtils.checkEmailAllowList(email, department.toDto());
+        });
     }
 
     private Entry<String, byte[]> getFileByCategory(String fileCategoy, Map<String, byte[]> listFiles) {
@@ -215,8 +250,9 @@ public class CsvDataService{
                 new CsvToBeanBuilder<T>(reader)
                         .withType(type)
                         .withVerifier(this::validateLine)
+                        .withFilter(this::skipEmptyLine)
                         .withSeparator(CSV_SEPARATOR)
-                        .withFieldAsNull(CSVReaderNullFieldIndicator.EMPTY_SEPARATORS)
+                        .withFieldAsNull(CSVReaderNullFieldIndicator.BOTH)
                         .withExceptionHandler(e -> processError(e, fileName, reportCSV.getErrors()))
                         .build()
                         .parse()
@@ -233,6 +269,11 @@ public class CsvDataService{
         gatherReportErrors(reportCSV);
 
         return result;
+    }
+
+    public boolean skipEmptyLine(String[] line) {
+        return Arrays.stream(line)
+                .anyMatch(cell -> cell != null && !cell.trim().isEmpty());
     }
 
     private void gatherReportErrors(ReportCsvDto reportCSV) {

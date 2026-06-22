@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import com.docaposte.ase.exception.ProfileWihoutPermissionException;
 import org.json.simple.parser.ParseException;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -28,11 +27,16 @@ import com.docaposte.ase.config.security.SecurityContext;
 import com.docaposte.ase.csv.dto.UserCreatedDto;
 import com.docaposte.ase.dto.ChildProfileDto;
 import com.docaposte.ase.dto.ChildUserDto;
+import com.docaposte.ase.dto.VaultClientDto;
+import com.docaposte.ase.dto.VaultStatusDto;
 import com.docaposte.ase.enums.EnumChildrenDisplayType;
+import com.docaposte.ase.enums.EnumTrackingEvent;
 import com.docaposte.ase.exception.KeycloakException;
+import com.docaposte.ase.exception.ProfileWihoutPermissionException;
 import com.docaposte.ase.service.ChildService;
 import com.docaposte.ase.service.NextcloudUpdateService;
 import com.docaposte.ase.service.PermissionService;
+import com.docaposte.ase.service.TrackingEventService;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.RequiredArgsConstructor;
@@ -47,17 +51,16 @@ public class ChildController {
     private final ChildService childService;
     private final NextcloudUpdateService nextcloudUpdateService;
     private final PermissionService permissionService;
-
+    private final TrackingEventService trackingEventService;
 
     @PreAuthorize("hasAnyAuthority('CHILD_CREATE')")
     @PostMapping("/create-user")
-    @Track(code = "CREATE_CHILD_ACCOUNT", change = true)
-    public ResponseEntity<UserCreatedDto> addUser(@RequestBody ChildUserDto childDto) throws KeycloakException, ParseException, IOException,
+    public void addUser(@RequestBody ChildUserDto childDto) throws KeycloakException, ParseException, IOException,
             ProfileWihoutPermissionException {
         permissionService.checkUserHasRightsOnChild(Objects.requireNonNull(SecurityContext.getUser()).getIdUser(), childDto.getChildId());
-        UserCreatedDto userCreatedDto = childService.createUser(childDto);
+        childService.createUser(childDto);
         nextcloudUpdateService.doAsyncChildUpdate(childDto.getChildId());
-        return new ResponseEntity<>(userCreatedDto, HttpStatus.OK);
+        trackingEventService.createAsync(EnumTrackingEvent.CREATE_CHILD_ACCOUNT, childDto.getChildId());
     }
 
     @GetMapping("/profile")
@@ -72,5 +75,21 @@ public class ChildController {
     public ResponseEntity<Map<EnumChildrenDisplayType, Page<List<Object>>>> list(@RequestParam int page, @RequestParam int size) {
         Map<EnumChildrenDisplayType, Page<List<Object>>> dto = childService.getChildrenData(page, size);
         return new ResponseEntity<>(dto, HttpStatus.OK);
+    }
+
+    @PreAuthorize("hasAnyAuthority('VAULT_EDIT')")
+    @PostMapping("/create-vault")
+    @Track(code = "CREATE_VAULT")
+    public void createVault(@RequestBody  VaultClientDto vaultClientToCreate) throws Exception {
+        permissionService.checkUserHasRightsOnChild(Objects.requireNonNull(SecurityContext.getUser()).getIdUser(), vaultClientToCreate.getChildId());
+        childService.createVault(vaultClientToCreate);
+    }
+
+    @PreAuthorize("hasAnyAuthority('VAULT_VIEW')")
+    @GetMapping("/vault-status")
+    public ResponseEntity<VaultStatusDto> getVaultStatus(@RequestParam String childId) {
+        permissionService.checkUserHasRightsOnChild(Objects.requireNonNull(SecurityContext.getUser()).getIdUser(), childId);
+        VaultStatusDto vaultStatus = childService.getVaultStatus(childId);
+        return new ResponseEntity<>(vaultStatus, HttpStatus.OK);
     }
 }

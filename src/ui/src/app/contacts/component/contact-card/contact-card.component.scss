@@ -61,7 +61,6 @@ $type-colors: (
         "UTILS": #FFB0B0
 );
 
-
 @mixin generate-type-classes($map) {
   @each $type, $color in $map {
     .type-#{$type} {
@@ -70,14 +69,12 @@ $type-colors: (
   }
 }
 
-
 @include generate-type-classes($type-colors);
 
 .title-style-card {
   font-size: 1rem;
   font-weight: bold;
   color: #333;
-  
 }
 
 .info-block {

@@ -5,14 +5,14 @@
 
 package com.docaposte.ase.dto.contacts;
 
+import java.util.List;
+
 import com.docaposte.ase.enums.EnumContactType;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
-import java.util.Map;
 
 @Data
 @Builder

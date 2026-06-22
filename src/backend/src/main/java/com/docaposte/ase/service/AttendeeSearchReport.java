@@ -5,6 +5,7 @@
 
 package com.docaposte.ase.service;
 
+
 import com.github.sardine.model.Multistatus;
 import com.github.sardine.report.SardineReport;
 

@@ -34,6 +34,7 @@ export interface Contact {
     workPhone: string;
     email: string;
     //IN "NEED SECTION -> "other enum"
+    //TODO : add enum to manage need_type
     generic: boolean
     needTypes: NeedTypeItemDto[] ;
     needTypeToShow: string;

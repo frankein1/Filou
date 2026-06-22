@@ -38,6 +38,7 @@ export class AnswerFormEditComponent {
     answerToSend: AnswerFormDto;
 
     private canScroll = true; //Scroll flag
+    protected loadDone = false; //Flag to check if the component has loaded
 
     //Swipe variables for mobile version
     private touchStartY = 0;
@@ -92,6 +93,9 @@ export class AnswerFormEditComponent {
                     // swipe event listener for mobile
                     document.addEventListener("touchstart", (event) => this.handleTouchStart(event));
                     document.addEventListener("touchend", (event) => this.handleTouchEnd(event));
+
+                    //loadDone
+                    this.loadDone = true;
                 });
             }
         }

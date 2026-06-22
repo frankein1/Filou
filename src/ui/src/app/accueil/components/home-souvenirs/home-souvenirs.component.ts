@@ -6,7 +6,8 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { DocumentService } from '../../../shared/services/document.service';
 import { DocumentDto } from 'src/app/shared/models/document-dto';
-import { User } from 'src/app/shared/models/user';
+import { ProfileType, User } from 'src/app/shared/models/user';
+import { ChildService } from 'src/app/child/service/child.service';
 
 @Component({
   selector: 'app-home-souvenirs',
@@ -19,7 +20,8 @@ export class HomeSouvenirsComponent implements OnInit {
   @Input() user: User;
   noRightMessage: string = '';
 
-  constructor(private documentService: DocumentService) {
+  constructor(private documentService: DocumentService,
+              private childService: ChildService) {
   }
 
   ngOnInit(): void {
@@ -46,8 +48,7 @@ export class HomeSouvenirsComponent implements OnInit {
   }
 
   buildMessage(){
-    const codes = ['YOUNG', 'YOUNG_ADULT'];
-    this.noRightMessage = codes.some(code => this.user.profile.code.includes(code)) ?
+    this.noRightMessage = this.childService.isRoleChild(this.user) ?
       "Pour accéder à cette partie, contacte ton référent" :
       "Pour accéder à cette partie, contactez le référent de l'enfant";
   }

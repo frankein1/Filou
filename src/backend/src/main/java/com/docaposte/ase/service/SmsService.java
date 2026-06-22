@@ -8,6 +8,7 @@ package com.docaposte.ase.service;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -48,6 +49,7 @@ public class SmsService {
             log.warn("SMS notification not sent because some parameters are missing, person id : " + person.getId());
             return false;
         }
+        log.info("Preparing to send SMS to person id {}", person.getId());
         String phoneNumber = getPhoneNumber(person);
         if (phoneNumber != null) {
             List<String> whiteList = List.of(whilteListArray);
@@ -70,8 +72,7 @@ public class SmsService {
 
 
     private String getPhoneNumber(Person person) {
-        List<String> phoneNumbers = List.of(person.getMobilePhone(), person.getWorkPhone(), person.getPhone());
-        return phoneNumbers.stream()
+        return Stream.of(person.getMobilePhone(), person.getWorkPhone(), person.getPhone())
                 .map(PhoneNumberUtils::getValidMobileNumber)
                 .filter(Objects::nonNull)
                 .findFirst()

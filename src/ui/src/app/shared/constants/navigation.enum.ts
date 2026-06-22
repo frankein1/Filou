@@ -7,6 +7,8 @@ export enum NavigationEnum {
     ROOT=('/'),
     CGU=('validation-cgu'),
     HOME=('/accueil'),
+    CHILD_LIST=('/enfants'),
+    MENTIONS_LEGALES=('/mentions-legales'),
 
     ADMIN=('/admin'),
     ADMIN_PERMISSIONS=('/admin/permissions'),
@@ -50,11 +52,8 @@ export enum NavigationEnum {
     PERMISSIONS=('/permissions'),
     NOTIFICATION=('/notification'),
 
-    ORGANISATION=('/organisation'),
-    ORGANISATION_SERVICE=('/organisation/service'),
-    ORGANISATION_STRUCTURE=('/organisation/structure'),
-    ORGANISATION_SELECTION=('/organisation/selection'),
-    ORGANISATION_STRUCTURE_ENCADRENTS=('/organisation/structure/list-encadrents'),
-    ORGANISATION_ASSIST_FAMILY=('/organisation/service/list-assist-fami'),
+    RESOURCE=('/ressources'),
+    ORGANISATION=('/structure'),
+    ORGANISATION_PROFESSIONALS=('/structure/professionals'),
     ERROR=('/error')
 }

@@ -7,8 +7,8 @@ import {Injectable} from "@angular/core";
 import {HttpClient, HttpParams} from "@angular/common/http";
 import {EnvService} from "../../shared/services/env.service";
 import {DateInput, EventInput} from "@fullcalendar/core";
-import {BehaviorSubject} from "rxjs";
-import {EditEventDto} from "../../shared/models/all-agenda-dto";
+import {BehaviorSubject, Observable} from "rxjs";
+import {AttendeeDto, EditEventDto} from "../../shared/models/all-agenda-dto";
 
 @Injectable({
     providedIn: 'root'
@@ -68,8 +68,8 @@ export class AgendaService {
         return this.http.post<EditEventDto>(this.baseUrl + "/add",event);
     }
 
-    searchAttendees() {
-        return this.http.get(this.baseUrl + '/searchAttendees');
+    searchAttendees(): Observable<AttendeeDto[]> {
+        return this.http.get<AttendeeDto[]>(this.baseUrl + '/searchAttendees');
     }
 
     toLocalIsoString(date: any): string {

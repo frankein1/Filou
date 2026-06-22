@@ -125,15 +125,12 @@ public class EventService {
         eventResponseDto.setChildId(requestDto.getChildId());
 
         List<Event> events;
-        List<Procedure> procedures;
         List<Placement> placements;
         List<Education> educations;
 
         if (!requestDto.getTypeEvent().isEmpty()) {
             events = requestDto.getTypeEvent()
                     .contains(EnumTypeEvent.EVENT.getTypeEvent()) ? getEvents(requestDto, child) : new ArrayList<>();
-            procedures = requestDto.getTypeEvent()
-                    .contains(EnumTypeEvent.PROCEDURE.getTypeEvent()) ? getProcedures(requestDto, child) : new ArrayList<>();
             placements = requestDto.getTypeEvent()
                     .contains(EnumTypeEvent.PLACEMENT.getTypeEvent()) ? getPlacements(requestDto, child) : new ArrayList<>();
             educations = requestDto.getTypeEvent()
@@ -141,7 +138,6 @@ public class EventService {
 
         } else {
             events = getEvents(requestDto, child);
-            procedures = getProcedures(requestDto, child);
             placements = getPlacements(requestDto, child);
             educations = educationService.findAllByChild(child);
         }
@@ -161,8 +157,6 @@ public class EventService {
                     LocalDate startDate;
                     if (item instanceof Event event) {
                         startDate = event.getStartDate();
-                    } else if (item instanceof Procedure procedure) {
-                        startDate = procedure.getStartDate();
                     } else if (item instanceof Placement placement) {
                         startDate = placement.getPlacementStartDate();
                     } else {
@@ -171,7 +165,7 @@ public class EventService {
                         int startYear = Integer.parseInt(years[0]);
                         startDate = LocalDate.of(startYear, 9, 1);
                     }
-                    return CommonUtils.calculateAge(child.getDateOfBirth().getYear(),startDate.getYear());
+                    return CommonUtils.calculateAge(child.getDateOfBirth().getYear(), startDate.getYear());
                 }));
 
         List<EventsByAgeDto> eventsByAgeList = itemsByAgeString.entrySet().stream()
@@ -183,8 +177,6 @@ public class EventService {
                     List<ProcessRespDto> itemDetails = itemsForAgeString.stream().map(item -> {
                         if (item instanceof Event event) {
                             return mapListEventToDetails(event);
-                        } else if (item instanceof Procedure procedure) {
-                            return mapListProcedureToDetails(procedure);
                         } else if (item instanceof Placement placement) {
                             return mapListPlacementToDetails(placement);
                         } else {
@@ -200,21 +192,27 @@ public class EventService {
                                     .descriptionEvent(null)
                                     .build();
                         }
-                    }).toList();
+                    })
+                            .sorted(
+                                    Comparator.comparing(
+                                        ProcessRespDto::getStartDate,
+                                        Comparator.nullsFirst(Comparator.naturalOrder())
+                                    ).reversed()
+                                )
+                            .toList();
 
                     return new EventsByAgeDto(ageString, year, itemDetails);
                 })
                 .sorted(Comparator.comparing(EventsByAgeDto::getAgeString))
                 .collect(Collectors.toList());
 
-        eventResponseDto.setEventsByAge(eventsByAgeList);
 
         eventResponseDto.setProceduresToCome(mapListProcedureToCome(getProceduresToCome(child)
                 .stream().sorted(Comparator.comparing(Procedure::getStartDate))
                 .collect(Collectors.toList())));
 
         eventResponseDto.setEventsByAge(
-                eventResponseDto.getEventsByAge().stream()
+                eventsByAgeList.stream()
                         .sorted(Comparator.comparing(EventsByAgeDto::getYear).reversed())
                         .collect(Collectors.toList()));
 
@@ -232,19 +230,6 @@ public class EventService {
             return findAllByChildAndEndDateLessThanEqual(child, dto.getEndDate());
         } else {
             return findAllByChild(child);
-        }
-    }
-
-    private List<Procedure> getProcedures(EventsRequestDto dto, Child child) {
-
-        if (dto.getStartDate() != null && dto.getEndDate() != null) {
-            return procedureRepository.findAllByChildAndStartDateGreaterThanEqualAndEndDateLessThanEqual(child, dto.getStartDate(), dto.getEndDate());
-        } else if (dto.getStartDate() != null) {
-            return procedureRepository.findAllByChildAndStartDateGreaterThanEqual(child, dto.getStartDate());
-        } else if (dto.getEndDate() != null) {
-            return procedureRepository.findAllByChildAndEndDateLessThanEqual(child, dto.getEndDate());
-        } else {
-            return procedureRepository.findAllByChild(child);
         }
     }
 
@@ -281,26 +266,6 @@ public class EventService {
                 .place(event.getPlace())
                 .typeEvent(EnumTypeEvent.EVENT.getTypeEvent())
                 .dateMessage(buildDateMessage(event.getStartDate(), event.getEndDate()))
-                .uniqueId(UUID.randomUUID().toString())
-                .isDeletable(true)
-                .detailEvent(null)
-                .descriptionEvent(null)
-                .build();
-    }
-
-
-    private ProcessRespDto mapListProcedureToDetails(Procedure procedure) {
-        return ProcessRespDto.builder()
-                .eventId(procedure.getProcedureId())
-                .eventName(procedure.getProcedureTitle())
-                .startDate(procedure.getStartDate())
-                .endDate(procedure.getEndDate())
-                .category(procedure.getCategory().getCategoriesLabel())
-                .comment(procedure.getEventDescription())
-                .link(procedure.getLinkUrl())
-                .isRequired(procedure.isRequired())
-                .typeEvent(EnumTypeEvent.PROCEDURE.getTypeEvent())
-                .dateMessage(buildDateMessage(procedure.getStartDate(), procedure.getEndDate()))
                 .uniqueId(UUID.randomUUID().toString())
                 .isDeletable(true)
                 .detailEvent(null)
@@ -369,9 +334,8 @@ public class EventService {
             var professional = placement.getProfessional();
             return "Chez " + professional.getFirstAndLastName();
         } else if (placement.getStructure() != null) {
-            return structureService.findById(placement.getStructure().getId())
-                    .map(Structure::getStructureName)
-                    .orElse("");
+            Structure structure = structureService.findById(placement.getStructure().getId());
+            return structure != null ? structure.getStructureName() : "";
         } else {
             return "";
         }

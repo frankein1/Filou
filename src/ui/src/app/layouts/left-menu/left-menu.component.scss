@@ -20,6 +20,22 @@
 
 .menu-content {
   flex-grow: 1;
+  position: relative;
+}
+
+.options-div{
+  max-height: 75%;
+  overflow: auto;
+  z-index: 10;
+  position: relative;
+  background-color: $color-primary;
+}
+
+.bottom-left-icon {
+  position: absolute;
+  bottom: 0;
+  z-index: 1;
+  padding-right: 1rem;
 }
 
 .left-menu-style .nav-link {
@@ -37,36 +53,22 @@
   background-color: $color-neutral-medium;
 }
 
-#back-to-children-btn{
-  height: 10%;
-}
-
 #mobile-header-row{
-  height: 10%;
+  height: 5%;
 }
 
 .header-profil{
-  height: 10%;
+  max-height: 10%;
   margin: 0.5rem;
 }
 
-.options-div{
-  height: 65%;
-  overflow: auto;
-}
 
-@media (min-height: 900px) {
-  .options-div{
-    height: 80%;
+@media (max-width: 1439px) {
+  .left-menu-style{
+   height: 110%;
+    margin-top: 0;
   }
 }
-
-.bottom-left-icon {
-  height: 20%;
-}
-
-
-
 @media (min-width: 1440px) {
   .bottom-left-icon img {
     width: 100%;
@@ -115,10 +117,13 @@
 }
 
 .menu-responsive{
-  height: 80%;
-  max-width: -webkit-fill-available;
+  height: 100%;
 }
 
+
+#bottom-left-icon{
+  max-height: 10%;
+}
 
 .icon {
   transition: opacity 0.3s ease-in-out;
@@ -127,9 +132,10 @@
 }
 
 .btn-close-menu {
+  display: flex;
+  justify-content: end;
   top: 0;
   right: 0;
-  padding: 0.5rem;
   cursor: pointer;
   color: white;
   font-size: 1.5rem;

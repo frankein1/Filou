@@ -14,21 +14,20 @@ SPDX-License-Identifier: AGPL-3.0-only
     </div>
 </div>
 <div class="choice-answer" *ngIf="allInfoAnswer.question.questionType === 'MULTIPLE_CHOICE'">
-    <div class="multiple-answer-option" *ngFor="let answer of allInfoAnswer.question.answers; let i = index">
-        <input type="checkbox" id="option{{i}}-{{radioGroupName}}" name="option{{i}}-{{radioGroupName}}" value="{{answer.id}}"
-               [checked]="isAnswerChecked(answer)"
-               (change)="onMultipleChoicesChange($event, answer)">
-        <label class="answer-label" for="option{{i}}-{{radioGroupName}}">{{answer.answerText}}</label>
+    <div class="answer-option cursor-pointer" *ngFor="let answer of allInfoAnswer.question.answers; let i = index"
+         (click)="toggleMultipleChoice(answer)">
+        <input class="form-check-input" type="checkbox" id="option{{i}}-{{radioGroupName}}" name="option{{i}}-{{radioGroupName}}"
+               [checked]="isAnswerChecked(answer)">
+        <label class="answer-label cursor-pointer">{{answer.answerText}}</label>
     </div>
 </div>
 <div class="choice-answer" *ngIf="allInfoAnswer.question.questionType === 'SINGLE_CHOICE'">
-    <div class="unique-answer-option" *ngFor="let answer of allInfoAnswer.question.answers; let i = index">
-        <input type="radio" id="option{{i}}-{{radioGroupName}}"
+    <div class="answer-option cursor-pointer" *ngFor="let answer of allInfoAnswer.question.answers; let i = index"
+         (click)="selectUniqueChoice(answer)">
+        <input class="form-check-input" type="radio" id="option{{i}}-{{radioGroupName}}"
                [name]="radioGroupName"
-               value="{{answer.id}}"
-               (change)="onUniqueChoiceChange($event, answer)"
                [checked]="isAnswerChecked(answer)">
-        <label id="label-{{i}}-{{radioGroupName}}" class="answer-label" for="option{{i}}-{{radioGroupName}}">{{answer.answerText}}</label>
+        <label id="label-{{i}}-{{radioGroupName}}" class="answer-label cursor-pointer">{{answer.answerText}}</label>
     </div>
 </div>
 <div class="free-text-answer" *ngIf="allInfoAnswer.question.questionType === 'TEXT'" >

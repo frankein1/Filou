@@ -44,6 +44,9 @@ import {FamilleModalComponent} from "../component/famille/popup/famille-modal/fa
 import { EditEventModalComponent } from '../component/life-path/popup/edit-event-modal/edit-event-modal.component';
 import { ProfileHeaderComponent } from '../component/header/profile-header.component';
 import {LifePathEventCardComponent} from "../component/life-path/life-path-event-card/life-path-event-card.component";
+import {TagComponent} from "../../shared/component/tag/tag.component";
+import {LinkComponent} from "../../shared/component/link/link.component";
+import {VerticalTabComponent} from "../../shared/component/vertical-tab/vertical-tab.component";
 registerLocaleData(localeFr);
 
 @NgModule({

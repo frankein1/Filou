@@ -5,9 +5,12 @@
 
 package com.docaposte.ase.csv.dto;
 
-import com.docaposte.ase.csv.CsvLongValidator;
+import com.docaposte.ase.csv.strategy.CsvTrimmed;
+import com.docaposte.ase.csv.strategy.TrimmedStringConverter;
+import com.docaposte.ase.csv.validator.CsvLongValidator;
 import com.docaposte.ase.util.CsvUtils;
 import com.opencsv.bean.CsvBindByName;
+import com.opencsv.bean.CsvCustomBindByName;
 import com.opencsv.bean.validators.PreAssignmentValidator;
 
 import jakarta.validation.constraints.NotBlank;
@@ -26,31 +29,40 @@ import lombok.NoArgsConstructor;
 public class ProfessionalCsvDto{
 
     @Size(max = 100)
-    @CsvBindByName(column = "identifiant_pro")
+    @CsvBindByName
+    @CsvCustomBindByName(column = "identifiant_pro", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
     @NotBlank(message = "identifiant_pro must not be null or empty")
     private String externalId;
 
     @Size(max = 50)
     @CsvBindByName(column = "prenom")
     @NotBlank(message = "prenom must not be null or empty")
+    @Pattern(regexp = CsvUtils.NAME_REGEX, message = "prenom " + CsvUtils.NAME_ERROR_MESSAGE)
     private String firstName;
 
     @Size(max = 64)
     @CsvBindByName(column = "nom")
     @NotBlank(message = "nom must not be null or empty")
+    @Pattern(regexp = CsvUtils.NAME_REGEX, message = "nom " + CsvUtils.NAME_ERROR_MESSAGE)
     private String lastName;
 
     @Pattern(regexp = CsvUtils.PHONE_REGEX, message = "telephone_fixe " + CsvUtils.PHONE_ERROR_MESSAGE)
-    @CsvBindByName(column = "telephone_fixe")
+    @CsvCustomBindByName(column = "telephone_fixe", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
+    @CsvBindByName
     private String phone;
 
     @Pattern(regexp = CsvUtils.PHONE_REGEX, message = "telephone_mobile " + CsvUtils.PHONE_ERROR_MESSAGE)
-    @CsvBindByName(column = "telephone_mobile")
+    @CsvCustomBindByName(column = "telephone_mobile", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
+    @CsvBindByName
     private String mobilePhone;
 
     @Pattern(regexp = CsvUtils.EMAIL_REGEX, message = CsvUtils.EMAIL_ERROR_MESSAGE)
-    @CsvBindByName(column = "email")
-    @NotBlank(message = "email must not be null or empty")
+    @CsvCustomBindByName(column = "email", converter = TrimmedStringConverter.class)
+    @CsvTrimmed
+    @CsvBindByName
     private String email;
 
     @Size(max = 500)

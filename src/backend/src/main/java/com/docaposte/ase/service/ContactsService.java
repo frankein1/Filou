@@ -5,12 +5,29 @@
 
 package com.docaposte.ase.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
 import com.docaposte.ase.config.security.SecurityContext;
 import com.docaposte.ase.dto.ChildDto;
-import com.docaposte.ase.dto.contacts.ContactDto;
 import com.docaposte.ase.dto.UserDto;
+import com.docaposte.ase.dto.contacts.ContactDto;
 import com.docaposte.ase.dto.contacts.NeedTypeItemDto;
-import com.docaposte.ase.entity.*;
+import com.docaposte.ase.entity.Child;
+import com.docaposte.ase.entity.ChildProfessional;
+import com.docaposte.ase.entity.Department;
+import com.docaposte.ase.entity.Education;
+import com.docaposte.ase.entity.Health;
+import com.docaposte.ase.entity.Hobbies;
+import com.docaposte.ase.entity.Professional;
 import com.docaposte.ase.entity.contacts.Contact;
 import com.docaposte.ase.entity.contacts.ContactsNeedType;
 import com.docaposte.ase.entity.contacts.NeedType;
@@ -18,27 +35,26 @@ import com.docaposte.ase.enums.EnumContactCategory;
 import com.docaposte.ase.enums.EnumContactType;
 import com.docaposte.ase.enums.EnumProfile;
 import com.docaposte.ase.enums.contacts.EnumNeedType;
-import com.docaposte.ase.repository.*;
+import com.docaposte.ase.repository.ChildProfessionalRepository;
+import com.docaposte.ase.repository.ChildRepository;
+import com.docaposte.ase.repository.ContactsNeedTypeRepository;
+import com.docaposte.ase.repository.ContactsRepository;
+import com.docaposte.ase.repository.DepartmentRepository;
+import com.docaposte.ase.repository.NeedTypeRepository;
 import com.docaposte.ase.service.mappers.ContactMapper;
 import com.docaposte.ase.util.PhoneNumberUtils;
-import com.fasterxml.jackson.core.JsonProcessingException;
+
 import jakarta.transaction.Transactional;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
-
-import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Slf4j
 public class ContactsService {
     private final ChildRepository childRepository;
     private final ContactsRepository contactsRepository;
     private final ChildProfessionalRepository childProfessionalRepository;
-
     private final ProfessionalService professionalService;
     private final EducationService educationService;
     private final HealthService healthService;
@@ -46,6 +62,9 @@ public class ContactsService {
     private final DepartmentRepository departmentRepository;
     private final NeedTypeRepository needTypeRepository;
     private final ContactsNeedTypeRepository contactsNeedTypeRepository;
+
+    @Value("${app.default-department-code}")
+    private String defaultDepartmentCode;
 
     @Transactional
     public List<ContactDto> generateContactsForCurrentChild() {
@@ -113,7 +132,7 @@ public class ContactsService {
         Department childDep = child.getDepartment();
         contacts.addAll(getGenericContactForDepartment(childDep));
         //get generic contacts for generic department
-        Department genericDep = departmentRepository.findByCode("00");
+        Department genericDep = departmentRepository.findByCode(defaultDepartmentCode);
         contacts.addAll(getGenericContactForDepartment(genericDep));
         return contacts;
     }
@@ -141,7 +160,7 @@ public class ContactsService {
             log.error("Department is null");
             throw new RuntimeException("Bad department");
         }
-        List<Contact> genericContacts = contactsRepository.findByDepartmentAndOwnerIdIsNull(department);
+        List<Contact> genericContacts = contactsRepository.findByDepartmentAndPersonIdIsNull(department);
         List<ContactDto> contactDtosToSend = new ArrayList<>();
         if(genericContacts == null || genericContacts.isEmpty()){
             log.error("No generic contacts found for department: {}", department.getCode());
@@ -182,7 +201,7 @@ public class ContactsService {
         if (child == null) {
             throw new IllegalArgumentException("No child found with id: " + userDto.getChildId());
         }
-        List<Contact> customContacts =  new ArrayList<>(this.contactsRepository.findByOwnerId(child.getPerson().getId()));
+        List<Contact> customContacts =  new ArrayList<>(this.contactsRepository.findByPersonId(child.getPerson().getId()));
         List<ContactDto> contactDtosToSend = new ArrayList<>();
         for(Contact contact : customContacts){
             contactDtosToSend.add(ContactMapper.toDto(contact, getNeedTypeForContact(contact)));
@@ -227,7 +246,7 @@ public class ContactsService {
             if (child == null) {
                 throw new IllegalArgumentException("No child found with id: " + childId);
             }
-            contactToCreate.setOwnerId(child.getPerson().getId());
+            contactToCreate.setPersonId(child.getPerson().getId());
             Contact contactInDB = this.contactsRepository.save(contactToCreate);
             //save the need types
             updateNeedType(contactInDB, contactDto);
@@ -259,6 +278,7 @@ public class ContactsService {
         contactFromDB.setUrl(contactFromUI.getUrl());
         contactFromDB.setFavorite(contactFromUI.getIsFavorite());
 
+        //TODO: UPDATE NEED_TYPE WITH NEW STRUCTURE
         updateNeedType(contactFromDB, contactFromUI);
     }
 
@@ -346,8 +366,8 @@ public class ContactsService {
     private boolean canEditContact(Contact contact, Long ownerId) {
         //combote contact.getOwnerId() != null && contact.getDepartment() == null -> not a generic contact
         //check if the owner is the current child
-        return contact.getOwnerId() != null && contact.getDepartment() == null
-                && contact.getOwnerId().equals(Objects.requireNonNull(ownerId));
+        return contact.getPersonId() != null && contact.getDepartment() == null
+                && contact.getPersonId().equals(Objects.requireNonNull(ownerId));
     }
 
     public List<NeedTypeItemDto> getNeedTypeList() {

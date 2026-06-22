@@ -35,6 +35,7 @@ export class AdminService {
   }
 
   searchChild(name: string, childAssociationOnly: boolean): Observable<ChildLine[]> {
+    console.log(" seearch " + childAssociationOnly);
     return this.http.post<ChildLine[]>(`${this.URI}/child/search`, { "name" : name, "childAssociationOnly": childAssociationOnly });
   }
 

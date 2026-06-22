@@ -8,6 +8,10 @@ package com.docaposte.ase.http;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 
+import javax.net.ssl.HostnameVerifier;
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLSocketFactory;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 
@@ -34,12 +38,14 @@ public class NextcloudUserConfiguration {
 
     @Bean
     public Client feignClientUser() {
+        SSLSocketFactory sslSocketFactory = (SSLSocketFactory) SSLSocketFactory.getDefault();
+        HostnameVerifier hostnameVerifier = HttpsURLConnection.getDefaultHostnameVerifier();
+
         if (proxyEnabled) {
-            return new Client.Proxied(null, null,
-                    new Proxy(Proxy.Type.HTTP,
-                            new InetSocketAddress(proxyHost, proxyPort)));
+            Proxy proxy = new Proxy(Proxy.Type.HTTP, new InetSocketAddress(proxyHost, proxyPort));
+            return new Client.Proxied(sslSocketFactory, hostnameVerifier, proxy);
         } else {
-            return new Client.Default(null, null);
+            return new Client.Default(sslSocketFactory, hostnameVerifier);
         }
     }
 

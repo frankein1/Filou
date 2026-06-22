@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
     <div class="title-container">
         <img src="assets/images/commun/Shape.svg" height="25" width="25" alt="Description de l'image"
-             class="title-image">
+            class="title-image">
         <h1 id="headerTitle" class="main-title">Enfants</h1>
     </div>
     <div class="card-body" *ngIf="hasPermission('CHILD_CREATE') ">
@@ -18,13 +18,13 @@ SPDX-License-Identifier: AGPL-3.0-only
             <div class="alert-box">
                 <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
                 <span class="alert-message">
-                    Les enfants marqués d'un "i" n'ont pas de compte.Veuillez leur créer un
+                    Les enfants avec le badge "Non Créé" n'ont pas de compte. Veuillez leur créer un
                     compte pour qu'ils puissent accèder à la plateforme.
                 </span>
             </div>
         </div>
     </div>
-    <div *ngIf="!isDisplayTable && childrensData.length == 0" class="container-fluid">
+    <div *ngIf="isPageLoaded && !isDisplayTable && childrensData.length === 0" class="container-fluid">
         <div class="alert-box">
             <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
             <span class="alert-message">
@@ -39,7 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                 <i class="bi bi-search"></i>
             </span>
             <input id="input_search" type="text" class="form-control me-2 ps-5" placeholder="Rechercher un enfant"
-                 name="filter" (input)="searchChildCard($event.target.value)">
+                name="filter" (input)="searchChildCard($event.target.value)">
         </div>
     </div>
 </div>
@@ -52,394 +52,118 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <div class="content">
                         <div class="row row-cols-1 row-cols-md-3 g-4">
                             <div *ngFor="let child of childsToShow" class="col mb-4">
-                                <div class="card commun-style-card d-flex flex-column h-100 p-3">
-                                    <div class="d-flex align-items-center">
-                                        <img alt="Decorative image" class="responsive-img me-2"
-                                             src="assets/images/profilEnfant/Profile.svg" />
-                                        <div class="title-style-card" id="child-name">
-                                            {{ child.childName }}
-                                        </div>
-                                    </div>
-
-                                    <div class="text-section mt-4">
-                                        <div class="card-item-style" id="dateOfBirthLabel">Date de naissance</div>
-                                        <strong class="card-value-style" id="dateOfBirthValue">{{child.age}}</strong>
-                                    </div>
-
-                                    <div class="card-body p-0 mt-3 flex-grow-1">
-                                        @if(child.childPlacement !== null && child.childPlacement.length > 0){
-                                            <div *ngFor="let event of child.childPlacement; let i = index">
-                                                <div class="text-section mb-2">
-                                                    <div class="card-item-style">Prise en charge #{{ i + 1 }}</div>
-                                                    <strong class="card-value-style">{{ event.location }} - {{
-                                                            event.educatorName }}</strong>
-                                                </div>
-                                            </div>
-                                        }
-
-                                        <div class="text-section mb-2">
-                                            <div class="card-item-style" id="parent-section-referent">Parent(s)</div>
-                                            @if(child.parentsName !== ""){
-                                                <strong class="card-value-style">
-                                                    {{ child.parentsName }}</strong>
-                                            }@else{
-                                                <strong class="card-value-style">-</strong>
-                                            }
-                                        </div>
-                                        <div class="text-section mb-2">
-                                            <div class="card-item-style">Fratrie</div>
-                                            <ng-container *ngIf="child.siblingsName !== '' else noSiblings">
-                                                <strong class="card-value-style"
-                                                        [ngClass]="{'fratrie-collapsed': child.collapsed, 'fratrie-expanded': !child.collapsed}">
-                                                    {{ child.collapsed ? getTruncatedSiblings(child.siblingsName) :
-                                                    child.siblingsName }}
-
-                                                    <!-- Show +N if truncated and toggle button to expand -->
-                                                    <ng-container
-                                                            *ngIf="child.collapsed && hasMoreSiblings(child.siblingsName)">
-                                                        <span class="additional-siblings-btn"
-                                                              (click)="toggleCollapse(child)">
-                                                            +{{ additionalSiblings(child.siblingsName) }}
-                                                        </span>
-                                                    </ng-container>
-
-                                                    <!-- Show 'Voir moins' to collapse if expanded -->
-                                                    <ng-container *ngIf="!child.collapsed">
-                                                        <span class="additional-siblings-btn"
-                                                              (click)="toggleCollapse(child)">
-                                                            Voir moins
-                                                        </span>
-                                                    </ng-container>
-                                                </strong>
-                                            </ng-container>
-                                            <ng-template #noSiblings>
-                                                <strong class="card-value-style">-</strong>
-                                            </ng-template>
-                                        </div>
-                                        <div *ngIf="hasPermission('CHILD_CREATE')" class="text-section mb-2">
-                                            <div class="card-item-style">Statut du compte enfant</div>
-                                            <div *ngIf="child.userExists; else UserNotExists">
-                                                <span class="child-created badge-user created"
-                                                      [attr.id]="'user-created-' + child.childId">Créé</span>
-                                            </div>
-                                            <div class="card-item-style">
-                                                <span *ngIf="child.emailUser !== ''">{{child.emailUser}}</span>
-                                            </div>
-                                            <ng-template #UserNotExists>
-                                                <div class="center-inline">
-                                                    <span class="child-not-created badge-user to-create"
-                                                          [attr.id]="'user-Not-created-' + child.childId">Non créé </span>
-                                                    <button class="btn-link"
-                                                            (click)="openCreateUserModal(child.childId, child.childName)"
-                                                            [attr.id]="'createUserModal-' + child.childId">
-                                                        Créer le compte
-                                                        <img src="/assets/images/listChildren/chevron.svg" alt="Arrow"
-                                                             class="arrow-right">
-                                                    </button>
-                                                </div>
-                                            </ng-template>
-                                        </div>
-                                    </div>
-                                    <div class="align-vh">
-                                        <button class="btn btn-secondary align-v"
-                                                (click)="selectChild(child.childId, child.childName)"
-                                                [attr.id]="'access-space-' + child.childId">
-                                            <span>Accéder à l'espace</span>
-                                            <img alt="edit icon" class="ms-2"
-                                                 src="assets/images/listChildren/arrow.svg">
-                                        </button>
-                                    </div>
-                                </div>
+                                <app-child-pro-card
+                                        [child]="child"
+                                        [canShowCreateVault]="canShowCreateVault(child)"
+                                        [canShowVaultInformations]="canShowVaultInformations(child)"
+                                        (createVaultEmitter)="openCreateVaultModal($event)"
+                                        (selectChildEmitter)="selectChild($event.childId, $event.childName)"
+                                        (createChildEmitter)="openCreateChildAccountModal($event)"
+                                        (createFamilyEmitter)="openCreateFamilyAccountModal(child.childId, $event)"
+                                >
+                                </app-child-pro-card>
                             </div>
-                        </div>
                     </div>
                 </div>
-
+            </div>
                 <div *ngIf="isDisplayCardFamily">
                     <div class="content">
                         <div class="row">
-                            <div *ngFor="let family of childsToShow" class="col-lg-4 col-md-6 col-sm-12 mb-4">
-                                <div class="card commun-style-card d-flex flex-column h-100 p-3">
-                                    <div class="d-flex align-items-center">
-                                        <img alt="Decorative image" class="responsive-img me-2"
-                                             src="assets/images/profilEnfant/Profile.svg" />
-                                        <div class="title-style-card">
-                                            {{ family.childName }}
-                                        </div>
-                                    </div>
-                                    <div class="card-body p-0 mt-3 flex-grow-1">
-                                        <div class="text-section mb-2">
-                                            <div class="card-item-style">Référent(s) ASE</div>
-                                            @if(family.referentsName !== ""){
-                                                <strong class="card-value-style">
-                                                    {{ family.referentsName }}</strong>
-                                            }@else{
-                                                <strong class="card-value-style">-</strong>
-                                            }
-                                        </div>
-                                        @if(profileType !== "FAMILY"){
-                                            <div class="text-section mb-2">
-                                                <div class="card-item-style" id="parent-section-family">Parent(s)</div>
-                                                @if(family.parentsName !== ""){
-                                                    <strong class="card-value-style">
-                                                        {{ family.parentsName }}</strong>
-                                                }@else{
-                                                    <strong class="card-value-style">-</strong>
-                                                }
-                                            </div>
-                                        }
-                                        <div class="text-section mb-2">
-                                            <div class="card-item-style" id="fratrie-section-family">Fratrie</div>
-                                            @if(family.siblingsNames !== ""){
-                                                <strong class="card-value-style"
-                                                        [ngClass]="{'collapsed': isCollapsed && hasMoreSiblings(family.siblingsNames)}">
-                                                    {{ family.siblingsNames }}</strong>
-                                                <span *ngIf="hasMoreSiblings(family.siblingsNames) && isCollapsed">...+{{
-                                                        additionalSiblings(family.siblingsNames) }}</span>
-                                            }@else{
-                                                <strong class="card-value-style">-</strong>
-                                            }
-                                        </div>
-                                    </div>
-                                    <div class="align-vh">
-                                        <button class="btn btn-secondary"
-                                                (click)="selectChild(family.childId, family.childName)"
-                                                [attr.id]="'access-space-' + family.childId">
-                                            <span>Accéder à l'espace</span>
-                                            <img alt="edit icon" class="ms-2"
-                                                 src="assets/images/listChildren/arrow.svg">
-                                        </button>
-                                    </div>
-                                </div>
+                            <div *ngFor="let familyElement of childsToShow" class="col-lg-4 col-md-6 col-sm-12 mb-4">
+                                <app-family-card
+                                        [familyElement]="familyElement"
+
+                                        (createUserSignal)="openCreateChildAccountModal($event)"
+                                        (selectChildSignal)="selectChild($event.childId, $event.childName)"
+                                >
+                                </app-family-card>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                <div *ngIf="isDisplayTable">
-                    <div class="container my-5">
-
-                        <div class="row">
-                            <div class="col">
-                                <!-- table -->
-                                <div class="card card commun-style-card d-flex flex-column h-100">
-                                    <div class="d-flex justify-content-between align-items-center mt-2 mb-2 table-header">
-                                        <div class="position-relative input-container">
-                                            <input id="searchEvent"
-                                                   class="form-control icon-search input-search-bar text-search-bar mt-2"
-                                                   placeholder="Rechercher un enfant" type="text" maxlength="255"
-                                                   [(ngModel)]="searchQuery"
-                                                   (input)="searchChild($event.target.value)" />
-                                            <button *ngIf="searchQuery" class="clear-btn" (click)="clearSearch()">
-                                                &times;
-                                            </button>
-                                        </div>
-                                    </div>
-
-                                    <div class="table-responsive">
-                                        <table class="custom-table">
-                                            <thead>
-                                            <tr>
-                                                <th>
-                                                        <span class="inline-header">
-                                                            Enfants
-                                                            <a (click)="sortBy('childName')" class="cursor-pointer">
-                                                                <ng-container
-                                                                        *ngTemplateOutlet="iconTemplate"></ng-container>
-                                                            </a>
-                                                        </span>
-                                                </th>
-                                                <th>
-                                                        <span class="inline-header">
-                                                            Lieu de prise en charge
-                                                            <a (click)="sortBy('typeOfCare')" class="cursor-pointer">
-                                                                <ng-container
-                                                                        *ngTemplateOutlet="iconTemplate"></ng-container>
-                                                            </a>
-                                                        </span>
-                                                </th>
-                                                <th>
-                                                        <span class="inline-header">
-                                                            Type de prise en charge
-                                                            <a (click)="sortBy('location')" class="cursor-pointer">
-                                                                <ng-container
-                                                                        *ngTemplateOutlet="iconTemplate"></ng-container>
-                                                            </a>
-                                                        </span>
-                                                </th>
-                                                <th>
-                                                        <span class="inline-header">
-                                                            {{actorType}}
-                                                            <a (click)="sortBy('referentsName')" class="cursor-pointer">
-                                                                <ng-container
-                                                                        *ngTemplateOutlet="iconTemplate"></ng-container>
-                                                            </a>
-                                                        </span>
-                                                </th>
-                                                <th>
-                                                        <span class="inline-header">
-                                                            Ville
-                                                            <a (click)="sortBy('city')" class="cursor-pointer">
-                                                                <ng-container
-                                                                        *ngTemplateOutlet="iconTemplate"></ng-container>
-                                                            </a>
-                                                        </span>
-                                                </th>
-                                                <th>
-                                                        <span class="inline-header">
-                                                            Fratrie
-                                                            <a (click)="sortBy('siblingsNumber')" class="cursor-pointer">
-                                                                <ng-container
-                                                                        *ngTemplateOutlet="iconTemplate"></ng-container>
-                                                            </a>
-                                                        </span>
-                                                </th>
-                                                <th>
-                                                </th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            <tr *ngFor="let item of childsToShow; let i = index"
-                                                [ngClass]="{'even-row': i % 2 === 0, 'odd-row': i % 2 !== 0}">
-                                                <td
-                                                        [ngClass]="{'even-row': i % 2 === 0, 'odd-row': i % 2 !== 0}">
-                                                        <span
-                                                                *ngIf="!item.userExists && hasPermission('CHILD_CREATE')"
-                                                                class="alert-icon"><i
-                                                                class="fas fa-info-circle"></i></span>{{
-                                                        item.childName
-                                                    }}<br>
-                                                    <div *ngIf="!item.userExists">
-                                                        <div>
-                                                            <button class="btn-link"
-                                                                    *ngIf="hasPermission('CHILD_CREATE')"
-                                                                    (click)="openCreateUserModal(item.childId, item.childName)"
-                                                                    [attr.id]="'createUserModal-' + item.childId">
-                                                                Créer le compte
-                                                                <img src="/assets/images/listChildren/chevron.svg"
-                                                                     alt="Arrow" class="arrow-right">
-                                                            </button>
-                                                            <!-- <span class="arrow-right"></span> -->
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td>
-
-                                                    <ng-container *ngIf="item.placement.length > 0; else wait">
-                                                        <ng-container *ngFor="let placement of item.placement">
-                                                            {{ placement.location }}<br>
-                                                        </ng-container>
-                                                    </ng-container>
-                                                    <ng-template #wait>
-                                                        En attente
-                                                    </ng-template>
-
-
-                                                </td>
-                                                <td><ng-container *ngIf="item.placement.length > 0; else wait">
-                                                    <ng-container *ngFor="let placement of item.placement">
-                                                        {{ placement.typeOfCare }}<br>
-                                                    </ng-container>
-                                                </ng-container>
-                                                    <ng-template #wait>
-                                                        En attente
-                                                    </ng-template>
-                                                </td>
-                                                <td>
-                                                    <ng-container
-                                                            *ngFor="let referent of item.referentsName.split(','); let last = last">
-                                                        {{ referent.trim() }}<span *ngIf="!last"><br /></span>
-                                                    </ng-container>
-
-                                                </td>
-                                                <td>{{ item.city }}</td>
-                                                <td>{{ item.siblingsNumber }}</td>
-                                                <td>
-                                                    <svg class="arrow cursor-pointer" width="16" height="16"
-                                                         viewBox="0 0 16 16" [id]="'profile_' + i" fill="none"
-                                                         tabindex="0" xmlns="http://www.w3.org/2000/svg"
-                                                         (click)="selectChild(item.childId, item.childName)">
-                                                        <path
-                                                                d="M11.3334 0C10.9652 0 10.6667 0.298477 10.6667 0.666667C10.6667 1.03486 10.9652 1.33333 11.3334 1.33333H13.7239L8.52862 6.5286C8.26827 6.78895 8.26827 7.21106 8.52862 7.4714C8.78897 7.73175 9.21108 7.73175 9.47143 7.4714L14.6667 2.27614V4.66667C14.6667 5.03486 14.9652 5.33333 15.3334 5.33333C15.7015 5.33333 16 5.03486 16 4.66667V0.666667C16 0.298477 15.7015 0 15.3334 0H11.3334Z"
-                                                                fill="#2F2F34" />
-                                                        <path
-                                                                d="M9.6348 3.33333C9.704 3.33333 9.7718 3.33333 9.83816 3.33344L8.50493 4.66667H3.73336C3.21854 4.66667 2.88598 4.66759 2.63644 4.69462C2.39936 4.72031 2.31749 4.763 2.27483 4.79399C2.21824 4.83511 2.16847 4.88488 2.12735 4.94148C2.09635 4.98414 2.05366 5.06601 2.02798 5.30308C2.00094 5.55263 2.00002 5.88519 2.00002 6.4V12.2667C2.00002 12.7815 2.00094 13.114 2.02798 13.3636C2.05366 13.6007 2.09635 13.6825 2.12735 13.7252C2.16847 13.7818 2.21824 13.8316 2.27483 13.8727C2.31749 13.9037 2.39936 13.9464 2.63644 13.9721C2.88598 13.9991 3.21854 14 3.73336 14H9.60002C10.1148 14 10.4474 13.9991 10.6969 13.9721C10.934 13.9464 11.0159 13.9037 11.0585 13.8727C11.1151 13.8316 11.1649 13.7818 11.206 13.7252C11.237 13.6825 11.2797 13.6007 11.3054 13.3636C11.3324 13.114 11.3334 12.7815 11.3334 12.2667V7.4951L12.6666 6.16187C12.6667 6.22826 12.6667 6.2961 12.6667 6.36534V12.3013C12.6667 12.7717 12.6667 13.1773 12.631 13.5072C12.593 13.8577 12.5084 14.2011 12.2847 14.5089C12.1614 14.6787 12.0121 14.828 11.8423 14.9514C11.5344 15.175 11.1911 15.2597 10.8406 15.2976C10.5106 15.3334 10.1051 15.3334 9.63471 15.3333H3.69871C3.22836 15.3334 2.82277 15.3334 2.49282 15.2976C2.1423 15.2597 1.79895 15.175 1.49112 14.9514C1.32133 14.828 1.17202 14.6787 1.04866 14.5089C0.825005 14.2011 0.740376 13.8577 0.7024 13.5072C0.666652 13.1773 0.666669 12.7717 0.666688 12.3014V6.36537C0.666669 5.89503 0.666652 5.48942 0.7024 5.15946C0.740376 4.80895 0.825005 4.4656 1.04866 4.15777C1.17202 3.98798 1.32133 3.83866 1.49112 3.7153C1.79895 3.49165 2.1423 3.40702 2.49282 3.36905C2.82278 3.3333 3.22833 3.33331 3.69869 3.33333H9.6348Z"
-                                                                fill="#2F2F34" />
-                                                    </svg>
-                                                </td>
-                                            </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-                                    <nav class="pagination-container">
-                                        <div *ngIf="totalChildren > 0" class="pagination-info">
-                                            <span class="elements">Éléments {{firstElement}} à {{secondElement}} sur
-                                                {{totalChildren}}</span>
-                                        </div>
-                                        <div class="pagination-controls">
-                                            <ul class="pagination-inline">
-                                                <li class="page-item" [ngClass]="{ 'disabled': currentPage === 1 }">
-                                                    <a class="page-link" href="#" (click)="prevPage($event)"
-                                                       id="previousPage">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20"
-                                                             viewBox="0 0 21 20" fill="none">
-                                                            <path fill-rule="evenodd" clip-rule="evenodd"
-                                                                  d="M12.9643 3.99408C13.2897 4.31951 13.2897 4.84715 12.9643 5.17259L8.13684 10L12.9643 14.8274C13.2897 15.1528 13.2897 15.6805 12.9643 16.0059C12.6388 16.3314 12.1112 16.3314 11.7857 16.0059L6.36908 10.5893C6.04364 10.2638 6.04364 9.73618 6.36908 9.41074L11.7857 3.99408C12.1112 3.66864 12.6388 3.66864 12.9643 3.99408Z"
-                                                                  fill="#8C8C8C" />
-                                                        </svg>
-                                                    </a>
-                                                </li>
-
-                                                <ng-container *ngFor="let page of paginationRange">
-                                                    <li *ngIf="page === -1" class="page-item disabled">
-                                                        <span class="page-link">...</span>
-                                                    </li>
-                                                    <li *ngIf="page !== -1" class="page-item"
-                                                        [ngClass]="{ 'active': currentPage === page }">
-                                                        <a class="page-link" href="#" [id]="'page_' + page"
-                                                           (click)="navigateToPage(page, $event)">{{ page }}</a>
-                                                    </li>
-                                                </ng-container>
-
-                                                <li class="page-item"
-                                                    [ngClass]="{ 'disabled': currentPage === totalPages }">
-                                                    <a class="page-link" href="#" (click)="nextPage($event)"
-                                                       id="nextPage">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" width="21" height="20"
-                                                             viewBox="0 0 21 20" fill="none">
-                                                            <path fill-rule="evenodd" clip-rule="evenodd"
-                                                                  d="M8.03583 3.99408C8.36126 3.66864 8.8889 3.66864 9.21434 3.99408L14.631 9.41074C14.9564 9.73618 14.9564 10.2638 14.631 10.5893L9.21434 16.0059C8.8889 16.3314 8.36126 16.3314 8.03583 16.0059C7.71039 15.6805 7.71039 15.1528 8.03583 14.8274L12.8632 10L8.03583 5.17259C7.71039 4.84715 7.71039 4.31951 8.03583 3.99408Z"
-                                                                  fill="#646464" />
-                                                        </svg>
-                                                    </a>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                        <div class="vague-right desktop-only">
-                                            <img alt="Decorative image" class="style-line-tab"
-                                                 src="assets/images/listChildren/line2.svg" />
-                                        </div>
-                                    </nav>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <app-table
+                        *ngIf="isDisplayTable && tableInformations !== null"
+                        [tableContent]="tableInformations"
+                        [searchingBy]="['child','city']"
+                        [enablePagination]="true"
+                        [enableSearch]="true"
+                        [itemPerPage]="10"
+                ></app-table>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Templates -->
 
-<ng-template #iconTemplate>
-    <svg xmlns="http://www.w3.org/2000/svg" width="17" height="16" viewBox="0 0 17 16" fill="none">
-        <path
-                d="M8.95159 0.843429C8.69621 0.607716 8.30259 0.607735 8.04723 0.843471L3.71422 4.84347C3.44368 5.09322 3.42683 5.51499 3.67657 5.78553C3.92632 6.05607 4.34809 6.07292 4.61863 5.82317L8.49948 2.24059L12.3811 5.82322C12.6517 6.07294 13.0734 6.05604 13.3231 5.78548C13.5729 5.51492 13.556 5.09315 13.2854 4.84343L8.95159 0.843429Z"
-                fill="#62626F" />
-        <path
-                d="M4.61878 10.1768C4.34824 9.92705 3.92647 9.94392 3.67673 10.2145C3.42699 10.485 3.44385 10.9068 3.71439 11.1565L8.04756 15.1565C8.30293 15.3922 8.69655 15.3923 8.95193 15.1565L13.2856 11.1565C13.5561 10.9068 13.573 10.485 13.3233 10.2145C13.0736 9.94393 12.6518 9.92704 12.3813 10.1768L8.49978 13.7594L4.61878 10.1768Z"
-                fill="#62626F" />
-    </svg>
+<ng-template #childNameCell let-cell="cell">
+    <div class="d-flex flex-column gap-3">
+        <div  class="d-flex flex-column icon-gap">
+            <span>{{ cell.value.childName }}</span>
+            <app-user-status 
+                [child]="cell.value"
+                [displayName]="false"
+                [displayEmail]="false"
+                (createUserAccountEmitter)="openCreateChildAccountModal(cell.value)">
+            </app-user-status>
+        </div>
+    </div>
+</ng-template>
+
+<ng-template #parentsCell let-cell="cell">
+    <div class="d-flex flex-column gap-3">
+        <div *ngFor="let value of cell.value.parents" class="d-flex flex-column icon-gap">
+            <span>{{ value.person.firstName }} {{ value.person.lastName }}</span>
+            <app-user-status 
+                [family]="value"
+                [displayName]="false"
+                [displayEmail]="false"
+                (createUserAccountEmitter)="openCreateFamilyAccountModal(cell.value.childId, $event)">
+            </app-user-status>
+        </div>
+    </div>
+</ng-template>
+
+<ng-template #placementLocationCell let-cell="cell">
+    <div *ngIf="cell.value.length > 0;else noPlacementLocation" >
+        <div *ngFor="let value of cell.value" class="d-flex icon-gap align-items-center">
+            <img class="icon-size" *ngIf="getLocationOfCare(value.location) === ProChildTableLocation.ASS_FAM" src="assets/images/listChildren/Family-Assistant.svg">
+            <img class="icon-size" *ngIf="getLocationOfCare(value.location) === ProChildTableLocation.STRUCT" src="assets/images/listChildren/Structure.svg">
+            <img class="icon-size" *ngIf="getLocationOfCare(value.location) === ProChildTableLocation.FAMILY" src="assets/images/listChildren/Family.svg">
+            <img class="icon-size" *ngIf="getLocationOfCare(value.location) === ProChildTableLocation.INTERNAT" src="assets/images/listChildren/Internat.svg">
+            <img class="icon-size" *ngIf="getLocationOfCare(value.location) === ProChildTableLocation.MEDIC_SOC" src="assets/images/listChildren/Medic-Social.svg">
+            <img class="icon-size" *ngIf="getLocationOfCare(value.location) === ProChildTableLocation.ACCOMODATION" src="assets/images/listChildren/Appartment.svg">
+            {{ value.location }}
+        </div>
+    </div>
+    <ng-template #noPlacementLocation>
+        <div class="d-flex icon-gap align-items-center">
+            <img class="icon-size" src="assets/images/listChildren/Waiting.svg">
+            <span class="no-data">En attente</span>
+        </div>
+    </ng-template>
+</ng-template>
+<ng-template #placementTypeOfCareCell let-cell="cell">
+    <div class="d-flex flex-column">
+        <p *ngFor="let obj of getDistinctTypeOfCare(cell.value)">
+            {{obj}}
+        </p>
+        <div *ngIf="getDistinctTypeOfCare(cell.value).length === 0">
+            <p class="no-data">En attente</p>
+        </div>
+    </div>
+</ng-template>
+<ng-template #selectChildCell let-cell="cell" let-rowIndex="rowIndex">
+    <button (click)="this.selectChild(cell.value.childId, cell.value.childName)" title="Sélectionner l'enfant" class="btn select-child-button">
+        <svg class="arrow" width="16" height="16"
+             viewBox="0 0 16 16" [id]="'profile_' + rowIndex" fill="none"
+             tabindex="0" xmlns="http://www.w3.org/2000/svg">
+            >
+            <path
+                    d="M11.3334 0C10.9652 0 10.6667 0.298477 10.6667 0.666667C10.6667 1.03486 10.9652 1.33333 11.3334 1.33333H13.7239L8.52862 6.5286C8.26827 6.78895 8.26827 7.21106 8.52862 7.4714C8.78897 7.73175 9.21108 7.73175 9.47143 7.4714L14.6667 2.27614V4.66667C14.6667 5.03486 14.9652 5.33333 15.3334 5.33333C15.7015 5.33333 16 5.03486 16 4.66667V0.666667C16 0.298477 15.7015 0 15.3334 0H11.3334Z"
+                    fill="#2F2F34" />
+            <path
+                    d="M9.6348 3.33333C9.704 3.33333 9.7718 3.33333 9.83816 3.33344L8.50493 4.66667H3.73336C3.21854 4.66667 2.88598 4.66759 2.63644 4.69462C2.39936 4.72031 2.31749 4.763 2.27483 4.79399C2.21824 4.83511 2.16847 4.88488 2.12735 4.94148C2.09635 4.98414 2.05366 5.06601 2.02798 5.30308C2.00094 5.55263 2.00002 5.88519 2.00002 6.4V12.2667C2.00002 12.7815 2.00094 13.114 2.02798 13.3636C2.05366 13.6007 2.09635 13.6825 2.12735 13.7252C2.16847 13.7818 2.21824 13.8316 2.27483 13.8727C2.31749 13.9037 2.39936 13.9464 2.63644 13.9721C2.88598 13.9991 3.21854 14 3.73336 14H9.60002C10.1148 14 10.4474 13.9991 10.6969 13.9721C10.934 13.9464 11.0159 13.9037 11.0585 13.8727C11.1151 13.8316 11.1649 13.7818 11.206 13.7252C11.237 13.6825 11.2797 13.6007 11.3054 13.3636C11.3324 13.114 11.3334 12.7815 11.3334 12.2667V7.4951L12.6666 6.16187C12.6667 6.22826 12.6667 6.2961 12.6667 6.36534V12.3013C12.6667 12.7717 12.6667 13.1773 12.631 13.5072C12.593 13.8577 12.5084 14.2011 12.2847 14.5089C12.1614 14.6787 12.0121 14.828 11.8423 14.9514C11.5344 15.175 11.1911 15.2597 10.8406 15.2976C10.5106 15.3334 10.1051 15.3334 9.63471 15.3333H3.69871C3.22836 15.3334 2.82277 15.3334 2.49282 15.2976C2.1423 15.2597 1.79895 15.175 1.49112 14.9514C1.32133 14.828 1.17202 14.6787 1.04866 14.5089C0.825005 14.2011 0.740376 13.8577 0.7024 13.5072C0.666652 13.1773 0.666669 12.7815 0.666688 12.3014V6.36537C0.666669 5.89503 0.666652 5.48942 0.7024 5.15946C0.740376 4.80895 0.825005 4.4656 1.04866 4.15777C1.17202 3.98798 1.32133 3.83866 1.49112 3.7153C1.79895 3.49165 2.1423 3.40702 2.49282 3.36905C2.82278 3.3333 3.22833 3.33331 3.69869 3.33333H9.6348Z"
+                    fill="#2F2F34" />
+        </svg>
+    </button>
 </ng-template>

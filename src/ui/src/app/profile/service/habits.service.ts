@@ -24,9 +24,8 @@ export class HabitsService {
     this.URI = `${this.env.apiUrl}/life-habits`;
   }
 
-  public getHabits(childId: string): Observable<Habits> {
-    const params = new HttpParams().set('childId', childId);
-    return this.http.get<Habits>(`${this.URI}/list`, { params });
+  public getHabits(): Observable<Habits> {
+    return this.http.get<Habits>(`${this.URI}/list`);
   }
 
   public putHygiene(habits: Habits): Observable<Habits> {

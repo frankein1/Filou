@@ -1,0 +1,102 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="main-header container-fluid" id="main-header">
+    <app-header-image></app-header-image>
+
+    <div class="title-container">
+        <img src="assets/images/commun/Shape.svg" height="25" width="25" alt="Description de l'image"
+            class="title-image">
+        <h1 id="headerTitle" class="main-title">Ressources</h1>
+    </div>
+
+    <div class="container-fluid my-3 ps-0 pt-5">
+        <div class="row">
+            <div class="col-12 col-lg-6">
+                <span class="txt-heading-small-strong fs-3">Documents</span>
+                <div class="documents-column">
+                     <a *ngIf="isProfessionalUser()"
+                        href="assets/pdf/resources/professional/LeFil-Presentation_Professionnels.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Présentation Professionnels">
+                        <i class="fas fa-file-pdf"></i> Présentation pour les professionnels
+                    </a>
+                    <a href="assets/pdf/resources/LeFil-Fiche_pratique_Comment_se_connecter_pour_la_premiere_fois.pdf"
+                        target="_blank" class="document-link" appTrackClick="Ressource PDF - Fiche pratique Connexion">
+                        <i class="fas fa-file-pdf"></i> Fiche pratique - Comment se connecter pour la première fois
+                    </a>
+                    <a href="assets/pdf/resources/LeFil-Comment_ajouter_le_Fil_sur_sa_page_d_accueil.pdf"
+                        target="_blank" class="document-link"
+                        appTrackClick="Ressource PDF - Fiche pratique Page d'accueil">
+                        <i class="fas fa-file-pdf"></i> Fiche pratique - Comment ajouter Le Fil sur sa page d'accueil
+                    </a>
+                    <a href="assets/pdf/resources/LeFil-Ensemble_tirons_le_Fil_des_idees_recues.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Tirons le Fil des idées reçues">
+                        <i class="fas fa-file-pdf"></i> Ensemble tirons Le Fil des idées reçues
+                    </a>
+                    <a *ngIf="isChildUser()" href="assets/pdf/resources/child/LeFil-Presentation_Jeunes.pdf"
+                        target="_blank" class="document-link" appTrackClick="Ressource PDF - Présentation Jeunes">
+                        <i class="fas fa-file-pdf"></i> Présentation pour les jeunes
+                    </a>
+                    <a *ngIf="isProfessionalUser()"
+                        href="assets/pdf/resources/professional/LeFil-Fiche_Pratique_Comment_Reinitialiser_Mon_Mot_De_Passe.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Réinitialiser mon mot de passe">
+                        <i class="fas fa-file-pdf"></i> Fiche pratique - Comment réinitialiser mon mot de passe
+                    </a>
+                    <a *ngIf="isProfessionalUser()"
+                        href="assets/pdf/resources/professional/LeFil-Fiche_Pratique_Comment_Activer_Le_Compte_Dun_Jeune.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Activer le compte d'un jeune">
+                        <i class="fas fa-file-pdf"></i> Fiche pratique - Comment activer le compte d'un jeune
+                    </a>
+                    <a *ngIf="isProfessionalUser()"
+                        href="assets/pdf/resources/professional/LeFil-Fiche_Pratique_Comment_Creer_Un_Album_Photo.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Créer un album photo">
+                        <i class="fas fa-file-pdf"></i> Fiche pratique - Comment créer un album photo
+                    </a>
+                    <a *ngIf="isProfessionalUser()"
+                        href="assets/pdf/resources/professional/LeFil-Fiche_Pratique_Comment_Deposer_Un_Document_Sur_Le_Fil.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Déposer un document sur le Fil">
+                        <i class="fas fa-file-pdf"></i> Fiche pratique - Comment déposer un document sur le Fil
+                    </a>
+                     <a *ngIf="isProfessionalUser()"
+                        href="assets/pdf/resources/professional/LeFil-Fiche_Pratique_Comment_Completer_La_Fiche_Habitudes_De_Vie.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Compléter la fiche Habitudes de vie">
+                        <i class="fas fa-file-pdf"></i> Fiche pratique - Comment compléter la fiche Habitudes de vie
+                    </a>
+                    <a *ngIf="isProfessionalUser()"
+                        href="assets/pdf/resources/professional/LeFil-Fiche_Pratique_Comment_Gerer_Ma_Structure.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Gérer ma structure">
+                        <i class="fas fa-file-pdf"></i> Fiche pratique - Comment gérer ma structure collective
+                    </a>
+                    <a *ngIf="isProfessionalUser()"
+                        href="assets/pdf/resources/professional/LeFil-Fiche_Pratique_Comment_Modifier_Les_Droits_De_Lentourage_De_Lenfant.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Modifier les droits de l'entourage de l'enfant">
+                        <i class="fas fa-file-pdf"></i> Fiche pratique - Comment modifier les droits de l'entourage de l'enfant
+                    </a>
+                    <a *ngIf="isProfessionalUser()"
+                        href="assets/pdf/resources/professional/LeFil-La_Foire_aux_questions.pdf" target="_blank"
+                        class="document-link" appTrackClick="Ressource PDF - Foire aux questions">
+                        <i class="fas fa-file-pdf"></i> La Foire aux questions
+                    </a>
+                </div>
+
+                <div *ngIf="isChildUser() || isProfessionalUser()" class="mt-5">
+                    <span class="txt-heading-small-strong fs-3">Vidéos</span>
+                </div>
+                <div class="documents-column">
+                    <a *ngIf="isProfessionalUser()" href="https://youtu.be/waMu_Krc5rg" target="_blank"
+                        class="document-link" appTrackClick="Ressource Vidéo - Présentation Professionnels">
+                        <i class="fas fa-video"></i> Présentation pour les professionnels
+                    </a>
+                    <a *ngIf="isChildUser()" href="https://youtu.be/nO2AXyWTTNE" target="_blank" class="document-link"
+                        appTrackClick="Ressource Vidéo - Présentation Jeunes">
+                        <i class="fas fa-video"></i> Présentation pour les jeunes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

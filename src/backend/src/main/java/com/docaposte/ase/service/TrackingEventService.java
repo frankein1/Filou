@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import com.docaposte.ase.config.security.SecurityContext;
 import com.docaposte.ase.dto.ChildDto;
+import com.docaposte.ase.dto.TrackingEventData;
 import com.docaposte.ase.dto.UserDto;
 import com.docaposte.ase.entity.TrackingEvent;
 import com.docaposte.ase.enums.EnumTrackingEvent;
@@ -29,12 +30,23 @@ public class TrackingEventService {
     private final TrackingEventRepository trackingEventRepository;
     private ExecutorService executor = Executors.newSingleThreadExecutor();
 
+    public void createAsync(EnumTrackingEvent code, Long chilId) {
+        try {
+            UserDto user = SecurityContext.getUser();
+            executor.execute(() -> {
+                create(code.name(), user, chilId);
+            });
+        } catch (Exception e) {
+            log.error("Error saving tracking error", e);
+        }
+    }
+
     public void createAsync(EnumTrackingEvent code) {
         try {
             UserDto user = SecurityContext.getUser();
             ChildDto child = SecurityContext.getChild();
             executor.execute(() -> {
-                create(code.name(), user, child);
+                create(code.name(), user, child, null);
             });
         } catch (Exception e) {
             log.error("Error saving tracking error", e);
@@ -42,27 +54,47 @@ public class TrackingEventService {
     }
 
     public void create(EnumTrackingEvent code) {
-        create(code.name());
+        create(code.name(), null, SecurityContext.getChild());
     }
 
     public void create(EnumTrackingEvent code, UserDto user, ChildDto child) {
-        create(code.name(), user, child);
+        create(code.name(), user, child, null);
+    }
+
+    public void createWithData(EnumTrackingEvent event, TrackingEventData trackingEventData, ChildDto child) {
+        create(event.name(), trackingEventData, child);
     }
 
     public void create(String code) {
+        create(code, null, SecurityContext.getChild());
+    }
+
+    public void create(String code, TrackingEventData trackingEventData, ChildDto child) {
         try {
-            create(code, SecurityContext.getUser(), SecurityContext.getChild());
+            create(code, SecurityContext.getUser(), child, trackingEventData);
         } catch (Exception e) {
             log.error("Error saving tracking error", e);
         }
     }
 
-    public void create(String code, UserDto user, ChildDto child) {
+    public void create(String code, UserDto user, Long childId) {
+        Long userId = user == null ? null : user.getIdUser();
+        create(code, userId, childId, null);
+    }
+
+    public void create(String code, UserDto user, ChildDto child, TrackingEventData trackingEventData) {
+        Long userId = user == null ? null : user.getIdUser();
+        Long childId = child == null ? null : child.getChildId();
+        create(code, userId, childId, trackingEventData);
+    }
+
+    public void create(String code, Long userId, Long childId, TrackingEventData trackingEventData) {
         try {
             TrackingEvent trackingError =  TrackingEvent.builder()
-                    .idUser(user == null ? null : user.getIdUser())
-                    .idChild(child == null ? null : child.getChildId())
+                    .idUser(userId)
+                    .idChild(childId)
                     .code(code)
+                    .data(trackingEventData)
                     .createdDate(Instant.now())
                     .build();
             trackingEventRepository.save(trackingError);
@@ -70,5 +102,6 @@ public class TrackingEventService {
             log.error("Error saving tracking error", e);
         }
     }
+
 
 }

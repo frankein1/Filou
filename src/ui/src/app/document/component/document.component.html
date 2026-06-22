@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                         [(ngModel)]="filterText" name="filter">
                 </div>
             </div>
-            <div *ngIf="docCategoriesOrder.length > 0" class="d-flex gap-2 flex-wrap">
+            <div *ngIf="docCategoriesOrder.length > 0" class="d-flex gap-2 flex-wrap categories-container">
                 <button *ngFor="let category of docCategoriesOrder"
                         [id]="'anchor_' + category" class="btn btn-anchor folder-{{getCategoryId(category)}}"
                         (click)="scrollTo('container_' + category)"
@@ -51,7 +51,7 @@ SPDX-License-Identifier: AGPL-3.0-only
             <button id="btn_import_{{folder.name}}"
                     *ngIf="isWriteable(folder) && hasCategoryEditPermission(folder)" 
                     class="btn btn-secondary d-flex align-items-center desktop-only" 
-                    href="#" (click)="openUploadPopupEmptyDoc(folder, false)">
+                    href="#" (click)="openUploadPopupEmptyDoc(folder)">
                 <img  alt="add-document" src="assets/images/document/icon-plus.svg"/>
                 <span>Importer un document</span>
             </button>
@@ -97,7 +97,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                                         </button>
                                     </li>
                                     <li *ngIf="isDeletable(doc) && hasCategoryDeletePermission(folder)">
-                                        <button id="btn_delete_{{ doc.name }}"  class="dropdown-item align-v"  (click)="deleteFolder(doc)">
+                                        <button id="btn_delete_{{ doc.name }}"  class="dropdown-item align-v"  (click)="openDeleteConfirmation(doc)">
                                             <img alt="replace" src="assets/images/document/icon-delete.svg"/>
                                             <span class="ms-2">Supprimer</span>
                                         </button>
@@ -128,16 +128,30 @@ SPDX-License-Identifier: AGPL-3.0-only
             </div>
         </div>
         <div class="col d-flex justify-content-center align-items-center">
-            <button id="see_all_{{folder.name}}" class="btn btn-link" href="javascript:void(0)" *ngIf="!folder.displayAll && listPermittedDocuments(folder)?.length > 4"
-                (click)="diplayAllDocuments(folder)">Voir tout</button>
-            <button id="see_less_{{folder.name}}" class="btn btn-link" href="javascript:void(0)" *ngIf="folder.displayAll"
-                (click)="diplayFewDocuments(folder)">Voir moins</button>
+            <app-link
+                    id="see_all_{{folder.name}}"
+                    *ngIf="!folder.displayAll && listPermittedDocuments(folder)?.length > 4"
+
+                    text_to_show="Voir tout"
+                    [variant]="LinkVariant.PRIMARY"
+                    [size]="LinkSize.MEDIUM"
+                    (click)="diplayAllDocuments(folder)"
+            />
+            <app-link
+                    id="see_less_{{folder.name}}"
+                    *ngIf="folder.displayAll"
+
+                    text_to_show="Voir moins"
+                    [variant]="LinkVariant.PRIMARY"
+                    [size]="LinkSize.MEDIUM"
+                    (click)="diplayFewDocuments(folder)"
+            />
         </div>
         <div class="align-vh pt-4">
             <button id="btn_import_{{folder.name}}_mobile"
                     *ngIf="isWriteable(folder) && hasCategoryEditPermission(folder)" 
                     class="btn btn-secondary w-100 mobile-only"
-                    href="#" (click)="openUploadPopupEmptyDoc(folder, false)">
+                    href="#" (click)="openUploadPopupEmptyDoc(folder)">
                 <img  alt="add-document" src="assets/images/document/icon-plus.svg"/>
                 <span>Importer un document</span>
             </button>

@@ -18,10 +18,12 @@ constructor(private envService: EnvService) { }
 
   enableDebug(): void {
     this.isDebugEnabled = true;
+    console.log('Debugging enable');
   }
 
   disableDebug(): void {
     this.isDebugEnabled = false;
+    console.log('Debugging disabled');
   }
 
   debug(message: string, ...optionalParams: any[]): void {

@@ -5,6 +5,8 @@
 
 package com.docaposte.ase.dto;
 
+import java.util.List;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +20,8 @@ public class DepartmentDto {
     private String code;
     private String name;
     private Boolean enabled;
-    private Long permissionDepartementId;
+    private Long permissionDepartmentId;
+    private List<String> emailAllowList;
+    private Integer autonomyMinimumAge;
 
 }

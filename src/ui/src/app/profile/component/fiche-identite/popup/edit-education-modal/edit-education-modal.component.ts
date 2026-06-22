@@ -9,24 +9,40 @@ import { FormArray, FormBuilder, FormGroup, Validators } from "@angular/forms";
 import { EducationService } from "../../../../service/education.service";
 import { ToastService } from "../../../../../shared/services/toast.service";
 import { TranslateService } from "@ngx-translate/core";
+import {VerticalTab, VerticalTabElement} from "../../../../../shared/component/vertical-tab/vertical-tab-dto";
 
 @Component({
   selector: 'app-edit-education-modal',
   templateUrl: './edit-education-modal.component.html',
   styleUrl: './edit-education-modal.component.scss'
 })
-export class EditEducationModalComponent implements OnInit {
+export class EditEducationModalComponent implements OnInit, VerticalTab {
   @Input() educations: any[];
-  @Input() classes: String[];
-  @Input() professions: String[];
+  @Input() classes: string[];
+  @Input() professions: string[];
   anneesScolaires: string[] = [];
-  activeTab: string = 'etablissement';
   educationForm: FormGroup;
   selectedMemberIndex: number = 0;
   selectedYear: string = '';
   modifiedEducations: any = {};
   isClassOptionsOpen: boolean = false;
   @ViewChild('optionInput') optionInput: ElementRef;
+
+  //TAB MANAGER
+  get genTabsVerticalTabs(): VerticalTabElement[]{
+    return [
+      { label: this.translate.instant('menuProfilEnfant.popupScolarite.etablissment'), value: 'etablissement' },
+      { label: this.translate.instant('menuProfilEnfant.popupScolarite.presolaire'), value: 'periscolaire', disabled: !this.isEtablissementValid() },
+      { label: this.translate.instant('menuProfilEnfant.popupScolarite.membreetab'), value: 'membres', disabled: !this.isEtablissementValid() },
+    ];
+  }
+  tabs: VerticalTabElement[];
+
+  activeTab: VerticalTabElement;
+
+  onTabChange($event: VerticalTabElement) {
+    this.activeTab = $event;
+  }
 
   constructor(public activeModal: NgbActiveModal, private fb: FormBuilder, private educationService: EducationService,
     private toastService: ToastService, private translate: TranslateService) {
@@ -50,12 +66,15 @@ export class EditEducationModalComponent implements OnInit {
     this.anneesScolaires = Array.from(new Set(this.educations.map(education => education.anneeScolaire)));
     if (this.anneesScolaires.length > 0) {
       this.onYearChange(this.anneesScolaires[0]);
+    } else {
+      this.selectedMemberIndex = -1;
     }
- 
-    this.educations.forEach((education) => {
-      if (!education.members || education.members.length === 0) {
-        this.selectedMemberIndex = -1
-      }
+
+    this.tabs = this.genTabsVerticalTabs;
+    this.activeTab = this.tabs.length > 0 ? this.tabs[0] : null;
+    //subscribe to changes to update accessible tabs
+    this.educationForm.valueChanges.subscribe(() => {
+      this.tabs = this.genTabsVerticalTabs;
     });
   }
   get membersArray(): FormArray {
@@ -98,8 +117,10 @@ export class EditEducationModalComponent implements OnInit {
     this.selectedYear = selectedYear;
     const selectedEducation = this.educations.find(education => education.anneeScolaire === selectedYear);
     if (selectedEducation) {
-      if (!selectedEducation.members || selectedEducation.members.length === 0) {
-        this.addMember();
+      if (selectedEducation.members && selectedEducation.members.length > 0) {
+        this.selectedMemberIndex = 0;
+      } else {
+        this.selectedMemberIndex = -1;
       }
       this.educationForm.patchValue({
         etablissement: selectedEducation.etablissement || '',
@@ -146,10 +167,6 @@ export class EditEducationModalComponent implements OnInit {
     selectedDays.forEach(day => formArray.push(this.fb.control(day)));
   }
 
-  setActiveTab(tab: string) {
-    this.activeTab = tab;
-  }
-
   toggleButton(type: 'cantine' | 'study', dayIndex: number) {
     const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi'];
     const day = days[dayIndex];
@@ -180,7 +197,7 @@ export class EditEducationModalComponent implements OnInit {
     });
 
     const modifiedEducationsArray = Object.values(this.modifiedEducations);
-    const childId = localStorage.getItem('childId');
+    const childId = sessionStorage.getItem('childId');
     this.educationService.putEducation(Number(childId), modifiedEducationsArray).subscribe({
       next: response => {
         this.activeModal.close(modifiedEducationsArray);

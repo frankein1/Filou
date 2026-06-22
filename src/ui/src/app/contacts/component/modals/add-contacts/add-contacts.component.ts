@@ -17,6 +17,7 @@ import {Contact, NeedTypeItemDto} from "../../../model/contacts.iterface";
 import {ToastService} from "../../../../shared/services/toast.service";
 import {ContactService} from "../../../service/contact.service";
 import {NgSelectComponent} from "@ng-select/ng-select";
+import { requiredNotBlankValidator } from 'src/app/shared/validators/notBlankValidator';
 @Component({
   selector: 'app-add-contacts',
   templateUrl: './add-contacts.component.html',
@@ -138,8 +139,8 @@ export class AddContactsComponent implements OnInit {
 
     private initForms() {
         this.contactForm = this.fb.group({
-            firstName: [null, [Validators.required]],
-            lastName: [null, [Validators.required]],
+            firstName: [null, [requiredNotBlankValidator()]],
+            lastName: [null, [requiredNotBlankValidator()]],
             function: [null, [Validators.required]],
             structure: [null],
             phoneNumber: [null, [Validators.required, this.frenchPhoneValidator()]],
@@ -150,7 +151,7 @@ export class AddContactsComponent implements OnInit {
         });
 
         this.entityForm = this.fb.group({
-            denomination: [null, [Validators.required]],
+            denomination: [null, [requiredNotBlankValidator()]],
             category: [null, [Validators.required]],
             phoneNumber: [null, [this.frenchPhoneValidator()]],
             url: [null, [Validators.required]],

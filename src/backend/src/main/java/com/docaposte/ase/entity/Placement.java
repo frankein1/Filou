@@ -25,7 +25,7 @@ public class Placement {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "placement_seq_gen")
-    @SequenceGenerator(name = "placement_seq_gen", sequenceName = "placement_id_seq", allocationSize = 1)
+    @SequenceGenerator(name = "placement_seq_gen", sequenceName = "placement_id_seq", allocationSize = 100)
     @Column(name = "id", length = 100)
     private Long id;
 

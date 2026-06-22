@@ -75,6 +75,9 @@ public class SecurityConfiguration {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET,
+                                servletPath + "/auth/**",
+                                servletPath + "/test/**",
+                                servletPath + "/cache/**",
                                 servletPath + "/api-docs/**",
                                 "/actuator/**",
                                 "/actuator",

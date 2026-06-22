@@ -25,8 +25,8 @@ public class Contact {
     @Column(name = "id")
     private Long id;
 
-    @Column(name = "id_owner")
-    private Long ownerId;
+    @Column(name = "id_person")
+    private Long personId;
 
     @ManyToOne
     @JoinColumn(name = "departmentid")
@@ -67,4 +67,5 @@ public class Contact {
 
     @Column(name = "external_id")
     private String externalId;
+
 }

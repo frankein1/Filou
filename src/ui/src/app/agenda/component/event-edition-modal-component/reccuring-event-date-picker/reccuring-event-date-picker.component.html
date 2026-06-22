@@ -1,0 +1,70 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div [formGroup]="recurringForm" class="m-auto freq-container">
+    <ng-container *ngIf="frequency === Frequency.WEEKLY">
+        <div class="form-group mb-1">
+            <label class="font-weight-bold">Repeat on</label>
+        </div>
+
+        <div class="weekly-days e mb-2" formArrayName="onWeekday">
+            <label class="btn-primary" ngbButtonLabel>
+                <input type="checkbox" formControlName="0" ngbButton> Mon
+            </label>
+            <label class="btn-primary" ngbButtonLabel>
+                <input type="checkbox" formControlName="1" ngbButton> Tue
+            </label>
+            <label class="btn-primary" ngbButtonLabel>
+                <input type="checkbox" formControlName="2" ngbButton> Wed
+            </label>
+            <label class="btn-primary" ngbButtonLabel>
+                <input type="checkbox" formControlName="3" ngbButton> Thu
+            </label>
+            <label class="btn-primary" ngbButtonLabel>
+                <input type="checkbox" formControlName="4" ngbButton> Fri
+            </label>
+            <label class="btn-primary" ngbButtonLabel>
+                <input type="checkbox" formControlName="5" ngbButton> Sat
+            </label>
+            <label class="btn-primary" ngbButtonLabel>
+                <input type="checkbox" formControlName="6" ngbButton> Sun
+            </label>
+        </div>
+    </ng-container>
+    <ng-container *ngIf="frequency === Frequency.MONTHLY">
+        <div class="form-group">
+            <label class="font-weight-bold" for="onMonthday">On monthday</label>
+            <div class="input-group" style="width: 250px;">
+                <input
+                        id="onMonthday"
+                        class="form-control"
+                        placeholder="yyyy-mm-dd"
+                        name="dp"
+                        formControlName="onMonthday"
+                        ngbDatepicker
+                        #d="ngbDatepicker"
+                >
+                <div class="input-group-append">
+                    <button
+                            type="button"
+                            class="btn btn-outline-secondary calendar"
+                            (click)="d.toggle()"
+                    ></button>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+    <div *ngIf="frequency !== null" class="form-group">
+        <div class="form-control-plaintext">
+            <p class="font-weight-bold">Number of occurrences: {{ dates.length }}</p>
+            <p class="font-weight-bold">Dates</p>
+            <span class="d-inline-block date-text" *ngFor="let date of dates">
+                {{ date | date:'yyyy-MM-dd' }}
+            </span>
+        </div>
+    </div>
+</div>

@@ -8,6 +8,7 @@ package com.docaposte.ase.service;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.docaposte.ase.entity.*;
 import com.docaposte.ase.entity.forms.*;
 import com.docaposte.ase.exceptions.groupFolders.BadRequestArgumentsException;
 import com.docaposte.ase.repository.*;
@@ -15,12 +16,8 @@ import org.json.simple.parser.ParseException;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import com.docaposte.ase.entity.Child;
-import com.docaposte.ase.entity.Department;
-import com.docaposte.ase.entity.Family;
-import com.docaposte.ase.entity.Person;
-import com.docaposte.ase.entity.Professional;
-import com.docaposte.ase.entity.User;
+import com.docaposte.ase.dto.NextcloudUpdateStatus;
+import com.docaposte.ase.dto.PathFolderDto;
 import com.docaposte.ase.service.nextcloud.NextcloudUserService;
 
 import jakarta.transaction.Transactional;
@@ -56,6 +53,7 @@ public class TestDataService {
     private final PermissionUserOverrideRepository permissionUserOverrideRepository;
     private final ThematicFormRepository thematicFormRepository;
     private final TrackingErrorRepository trackingErrorRepository;
+    private final ContactsRepository contactsRepository;
     private final TrackingRequestRepository trackingRequestRepository;
     private final TrackingEventRepository trackingEventRepository;
     private final DepartmentService departmentService;
@@ -71,6 +69,8 @@ public class TestDataService {
     private final QuestionRepository questionRepository;
     private final AnswerRepository answerRepository;
     private final QuestionsGroupRepository questionsGroupRepository;
+    private final ProcedureRepository procedureRepository;
+    private final StructureRepository structureRepository;
 
     @Transactional
     public void deleteByDepartment(String departmentCode) {
@@ -84,7 +84,21 @@ public class TestDataService {
 
         deletePersonsByDepartment(departmentCode);
 
+        deleteStructuresByDepartment(departmentCode);
+
         log.info("Process deleting users by department is over");
+    }
+
+    private void deleteStructuresByDepartment(String departmentCode) {
+        Department dep =  departmentService.findByCode(departmentCode);
+        if (dep != null) {
+            List<Structure> structures = structureRepository.findByDepartment(dep);
+            structures.stream()
+                    .filter(s -> s.getParentStructureId() != null)
+                    .forEach(structureRepository::delete);
+            structures.stream()
+                    .forEach(structureRepository::delete);
+        }
     }
 
     private void deletePersonsByDepartment(String departmentCode) {
@@ -109,7 +123,14 @@ public class TestDataService {
     }
 
     private void deleteChild(Child child) {
+        try {
+            nextcloudUserService.deleteGroupFolder(PathFolderDto.builder().path(child.getNextcloudGroup()).build());
+            nextcloudUserService.deleteGroupUser(child.getNextcloudGroup());
+        } catch (Exception e) {
+            log.error("Error deleting group folder for child {}", child.getChildId(), e);
+        }
         log.info("Deleting child " + child.getExternalId() + " dep=" + child.getDepartment().getCode());
+        procedureRepository.deleteByChild(child);
         trackingErrorRepository.deleteAllByIdChild(child.getChildId());
         trackingEventRepository.deleteAllByIdChild(child.getChildId());
         childFamilyRepository.deleteAllByChildId(child.getChildId());
@@ -131,8 +152,9 @@ public class TestDataService {
             trackingErrorRepository.deleteAllByIdUser(child.getUser().getIdUser());
             trackingRequestRepository.deleteAllByUserId(child.getUser().getIdUser());
             notificationRepository.deleteByUserAuthor(child.getUser());
-            userService.deleteUser(child.getUser().getKeycloakId());
+            userService.deleteUser(child.getUser());
         }
+        contactsRepository.deleteAllByPersonId(child.getPerson().getId());
         personRepository.delete(child.getPerson());
     }
 
@@ -150,15 +172,16 @@ public class TestDataService {
         String email = null;
         try {
             log.info("Deleting family " + family.getExternalId() + " dep=" + family.getDepartment().getCode());
+            childFamilyRepository.deleteAllByFamilyId(family.getFamilyId());
             familyRepository.delete(family);
             if (family.getUser() != null) {
                 email = family.getUser().getEmail();
-                permissionUserOverrideRepository.deleteAllByUser(family.getUser());
-                trackingEventRepository.deleteAllByIdUser(family.getUser().getIdUser());
-                trackingErrorRepository.deleteAllByIdUser(family.getUser().getIdUser());
-                trackingRequestRepository.deleteAllByUserId(family.getUser().getIdUser());
-                notificationRepository.deleteByUserAuthor(family.getUser());
-                userService.deleteUser(family.getUser().getKeycloakId());
+                deleteUser(family.getUser());
+            } else {
+                User user = userRepository.getByPersonId(family.getPerson().getId());
+                if (user != null) {
+                    deleteUser(user);
+                }
             }
             personRepository.delete(family.getPerson());
         } catch (Exception e) {
@@ -174,6 +197,7 @@ public class TestDataService {
             List<Professional> professionals = professionalRepository.findAllByDepartmentId(dep.getId());
             professionals.forEach(this::deleteProfessional);
         }
+        log.info("End process deleting pro for department " + departmentCode);
     }
 
     private void deleteProfessional(Professional pro) {
@@ -191,7 +215,7 @@ public class TestDataService {
         trackingErrorRepository.deleteAllByIdUser(pro.getUser().getIdUser());
         trackingRequestRepository.deleteAllByUserId(pro.getUser().getIdUser());
         notificationRepository.deleteByUserAuthor(pro.getUser());
-        userService.deleteUser(pro.getUser().getKeycloakId());
+        userService.deleteUser(pro.getUser());
         personRepository.delete(pro.getPerson());
     }
 
@@ -212,7 +236,8 @@ public class TestDataService {
         trackingEventRepository.deleteAllByIdUser(user.getIdUser());
         trackingErrorRepository.deleteAllByIdUser(user.getIdUser());
         trackingRequestRepository.deleteAllByUserId(user.getIdUser());
-        userService.deleteUser(user.getKeycloakId());
+        notificationRepository.deleteByUserAuthor(user);
+        userService.deleteUser(user);
     }
 
     @Transactional
@@ -294,5 +319,23 @@ public class TestDataService {
             questionRepository.deleteAllByThematicSheet(thematicSheet);
         });
         thematicSheetRepository.deleteAllByDepartmentId(department.getId());
+    }
+
+    public NextcloudUpdateStatus getNextcloudUpdateStatus(String departmentCode) {
+        long nbChildrenToUpdate = childRepository.findByNeedNextcloudUpdate(true)
+                .stream()
+                .filter(c -> c.getDepartment().getCode().equals(departmentCode))
+                .count();
+        long nbProToUpdate = professionalRepository.findByNeedNextcloudUpdate(true)
+                .stream()
+                .filter(c -> c.getDepartment().getCode().equals(departmentCode))
+                .count();
+        long nbFamilyToUpdate = familyRepository.findByNeedNextcloudUpdate(true)
+                .stream()
+                .filter(c -> c.getDepartment().getCode().equals(departmentCode))
+                .count();
+        return NextcloudUpdateStatus.builder()
+                .nbUsersToUpdate(nbChildrenToUpdate + nbProToUpdate + nbFamilyToUpdate)
+                .build();
     }
 }

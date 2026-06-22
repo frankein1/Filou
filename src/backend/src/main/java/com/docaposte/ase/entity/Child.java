@@ -76,6 +76,15 @@ public class Child extends BasePersonEntity {
 
     private Boolean needNextcloudFolders;
 
+    private String vaultCreationStatus;
+
+    private String vaultTransferStatus;
+
+    private Instant vaultCreationDate;
+
+    @Column(name = "vault_id")
+    private Long vaultId;
+
     @Column(updatable = false)
     private String nextcloudGroup;
 
@@ -107,6 +116,8 @@ public class Child extends BasePersonEntity {
         childDto.setDisabilityType(disabilityType);
         childDto.setNumberOfSiblings(numberOfSiblings);
         childDto.setNextcloudGroup(nextcloudGroup);
+        childDto.setVaultId(vaultId);
+        childDto.setDepartment(department.toDto());
         return childDto;
     }
 }

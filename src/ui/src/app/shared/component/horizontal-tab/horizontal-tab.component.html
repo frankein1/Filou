@@ -1,0 +1,16 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="horizontal-tab-container">
+    <button *ngFor="let tab of tabs; let i = index"
+            class="horizontal-tab-button font-monoline-medium"
+            [disabled]="tab.disabled === true"
+            [class.active]="tab.value === activeTab"
+            (click)="selectTab(tab)">
+        {{ tab.label }}
+    </button>
+</div>

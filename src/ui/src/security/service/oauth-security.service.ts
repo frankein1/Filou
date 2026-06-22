@@ -5,7 +5,7 @@
 
 import {LoginOptions, OAuthEvent, ValidationHandler} from 'angular-oauth2-oidc';
 import {Observable} from 'rxjs';
-import { Referent } from 'src/app/child/dto/referent.interface';
+import { ChildReferent } from 'src/app/child/dto/referent.interface';
 import { User } from 'src/app/shared/models/user';
 import {OAuthConfig} from 'src/boot/context/oauthConfig';
 

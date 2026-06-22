@@ -11,82 +11,18 @@ SPDX-License-Identifier: AGPL-3.0-only
 </div>
 
 <div class="main-content container-fluid">
-    <div class="row">
-        <div class="col">
-            <!-- table -->
-            <div class="commun-style-card d-flex flex-column h-100"
-                 *ngIf="formsToAnswer.length">
-                <div class="card-body">
-                    <table class="custom-table">
-                        <thead>
-                        <tr>
-                            <th>
-                            <span class="inline-header" id="table-title-form">
-                                Questionnaire
-                            </span>
-                            </th>
-                            <th>
-                            <span class="inline-header" id="table-title-started">
-                                Commencé le
-                            </span>
-                            </th>
-                            <th>
-                            <span class="inline-header" id="table-title-finished">
-                                Finalisé le
-                            </span>
-                            </th>
-                            <th>
-                            <span class="inline-header" id="table-title-form-status">
-                                Statut
-                            </span>
-                            </th>
-                        </tr>
-                        </thead>
-                        <tbody id="body-test">
-                        <tr *ngFor="let item of formsToAnswer; let i = index"
-                            [ngClass]="{
-                                            'even-row': i % 2 === 0,
-                                             'odd-row': i % 2 !== 0,
-                                              'last-row':formsToAnswer.length -1 === i
-                                              }">
-                            <td id="form-name-{{i}}">Questionnaire d'auto-évaluation {{item.motif}}</td>
-                            <td id="form-started-{{i}}">{{formatDate(item.startedDate)}}</td>
-                            <td id="form-finished-{{i}}">{{formatDate(item.endedDate)}}</td>
-                            <td>
-                                <a *ngIf="!isComplete(item.status) && userHasPermission('AUTONOMY_ANSWER_EDIT')
-                                    || (isComplete(item.status) && userHasPermission('AUTONOMY_ANSWER_VIEW'))"
-                                    id="form-status-{{i}}"
-                                    class="answer-link" href="javascript:void(0)" (click)="onFormClick(item)">
-                                    <div>
-                                        {{formatClickableMessage(item.status)}}
-                                    </div>
-                                </a>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div>
-                <div class="card card commun-style-card d-flex flex-column h-100"
-                     *ngIf="!formsToAnswer.length">
-                    <div class="card-body">
-                        <div class="text-center">
-                            <h3 id="label-no-form">
-                                Aucun questionnaire d'auto-évaluation à remplir
-                            </h3>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <app-table
+            *ngIf="autonomyTableContent && formsToAnswer?.length > 0"
+            [tableContent]="autonomyTableContent"
+            [enablePagination]="false"
+            [enableSearch]="false"
+    ></app-table>
     <div class="base-container">
         <div class="card-header">
             <h2>Informations utiles</h2>
             <div class="btn-link-container">
                 <button class="btn-link-form" target="_blank">
-                    <a id="btn-base-link" class="base-link-text" href="https://www.la-base.org/" target="_blank">Aller sur le site de la B-ASE</a>
+                    <a id="btn-base-link" class="base-link-text" href="https://www.la-base.org/" target="_blank">Aller sur le site de la BASE</a>
                 </button>
                 <button class="btn-link-form" target="_blank">
                     <a id="btn-refugies-link" class="base-link-text" href="https://refugies.info/" target="_blank">Aller sur le site refugies.info</a>
@@ -104,3 +40,17 @@ SPDX-License-Identifier: AGPL-3.0-only
         </div>
     </div>
 </div>
+
+
+<ng-template #formStatusCell let-cell="cell" let-rowIndex="rowIndex">
+    <app-link
+            [id]="'form-status-' + rowIndex"
+            *ngIf="!isComplete(cell.value.status) && userHasPermission('AUTONOMY_ANSWER_EDIT')
+                                        || (isComplete(cell.value.status) && userHasPermission('AUTONOMY_ANSWER_VIEW'))"
+            text_to_show="{{formatClickableMessage(cell.value.status)}}"
+            (click)="onFormClick(cell.value)"
+            [size]="LinkSize.SMALL"
+            [variant]="LinkVariant.PRIMARY"
+    />
+
+</ng-template>

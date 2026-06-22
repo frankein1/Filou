@@ -27,7 +27,6 @@
 .commun-style-card {
   border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
   box-shadow: 6px 6px 0px 0px #2F2F34;
-  
   border-radius: 1rem;
 
   display: flex;
@@ -83,15 +82,15 @@
   gap: var(--number-spacing-small, 12px);
   border-radius: var(--number-radius-small, 8px);
 
-  width: 100%; 
-  flex-grow: 1; 
+  width: 100%; // Ensure it takes full width of parent
+  flex-grow: 1; // Allow it to grow and take available space
 
   &:hover {
-    background-color: #F0F5FF; 
+    background-color: #F0F5FF; // Change to desired hover/focus background color
   }
 
   &:focus {
-    background-color: #F0F5FF; 
+    background-color: #F0F5FF; // Change to desired hover/focus background color
     border: 2px solid #B229FF;
   }
 }
@@ -160,7 +159,6 @@
   border-radius: var(--number-radius-none, 0px);
 }
 
-
 $folder-colors: (
   "Administratif": #BAF5FF,
   "Santé": #88EEBB,
@@ -169,7 +167,6 @@ $folder-colors: (
   "Autres": #FFDEC0
 );
 
-
 @mixin generate-folder-classes($map) {
   @each $folder, $color in $map {
     .folder-#{$folder} {
@@ -177,7 +174,6 @@ $folder-colors: (
     }
   }
 }
-
 
 @include generate-folder-classes($folder-colors);
 
@@ -188,7 +184,6 @@ $folder-colors: (
 
     .card.custom-card-style .download-document {
         margin-top: 0.625rem;
-        
         text-align: right;
     }
 }

@@ -1,0 +1,75 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="modal-container shadow-lg p-3 mb-5 bg-white">
+    <div class="modal-header">
+        <div [ngClass]="isMobileView ? 'd-flex flex-column gap-3' : 'd-flex flex-row align-items-end justify-content-between w-100'">
+            <h1 id="popup-title" class="popup-title m-0">{{ event?.title }}</h1>
+            <app-tag
+                    id="badge-event"
+                    [size]="TagSize.MEDIUM"
+                    [color]="getColorFromEvent()"
+                    text="{{ getAgendaCategory() }}"
+            ></app-tag>
+        </div>
+        <button *ngIf="isMobileView" id="close-btn-mobile" type="button" class="btn btn-tertiary bi bi-x" (click)="close()"></button>
+    </div>
+    <div class="modal-body">
+        <div class="ase-calendar-popup-main-information-container">
+            <div class="ase-calendar-popup-date" >
+                <img alt="" g id="calendar-icon" src="assets/images/calendar/calendar.svg" class="ase-calendar-popup-icon">
+                <p id="date-calendar">{{dateLabel}}</p>
+            </div>
+            <div  *ngIf="event?.extendedProps?.location"
+                  class="ase-calendar-popup-location">
+                <img alt="" id="location-icon" src="assets/images/calendar/gps-icon.svg" class="ase-calendar-popup-icon">
+                <p id="location" class="location">
+                    {{ event?.extendedProps?.location }}
+                </p>
+            </div>
+        </div>
+        <div id="attendees" *ngIf="event?.extendedProps?.attendees.length > 0">
+            <p id="attendees-title"><strong>Participants:</strong></p>
+            <ul id="attendees-list">
+                <li id="attendee-{{i}}" *ngFor="let participant of event?.extendedProps?.attendees; let i = index">{{ participant.name }}</li>
+            </ul>
+        </div>
+
+        <div *ngIf="event?.url">
+            <app-link
+                    id="event_url"
+                    href="{{ event?.url }}"
+                    text_to_show="{{ event?.url }}"
+                    [leftLogo]="LinkLogo.LINK"
+                    [variant]="LinkVariant.PRIMARY"
+                    [size]="LinkSize.MEDIUM"
+            ></app-link>
+        </div>
+
+        <p *ngIf="event?.extendedProps?.description" id="description">{{ event?.extendedProps?.description  }}</p>
+    </div>
+    <div class="modal-footer border-0 ">
+        <div *ngIf="!isDeleteConfirmation" class="d-flex flex-row">
+            <button *ngIf="!isMobileView" id="close-btn" type="button" class="btn btn-tertiary" (click)="close()">Fermer</button>
+            <button *ngIf="userHasPermission('AGENDA_EDIT')" id="delete-btn" type="button" class="btn btn-tertiary ms-3 gap-1" (click)="toogleDeleteConfirmation()">
+                <span class="bi-trash-fill"></span>
+                <span>Supprimer</span>
+            </button>
+        </div>
+        <div *ngIf="isDeleteConfirmation" class="d-flex flex-row align-items-center justify-content-between w-100">
+            <span class="text-danger">Supprimer l'événement ?</span>
+            <div class="d-flex flex-row">
+                <button id="cancel-event-btn" type="button" class="btn btn-secondary" (click)="toogleDeleteConfirmation()">
+                    Annuler
+                </button>
+                <button id="delete-event-btn" type="button" class="btn btn-primary ms-2" (click)="deleteEvent()">
+                    Supprimer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

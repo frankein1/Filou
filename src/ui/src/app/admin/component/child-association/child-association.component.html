@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <form>
     <div class="d-flex  align-items-center mt-2 mb-2 table-header">
-        <div class="position-relative input-container">
+        <div class="position-relative search-input-container">
             <input id="searchEvent"
                     name="searchQuery"
                    class="form-control icon-search input-search-bar text-search-bar mt-2"
@@ -49,14 +49,14 @@ SPDX-License-Identifier: AGPL-3.0-only
                                 <button class="btn btn-sm btn-secondary d-flex" 
                                         (click)="createLinkChildAdmin(child)"
                                         *ngIf="!child.childAssociation && userHasPermission('LINK_WITH_CHILD')"
-                                        id="associate-child">
+                                        id="createChildAdminLinkBnt">
                                         <i class="bi bi-plus-circle-dotted fs-3 me-2"></i>
                                         <span>Associer</span>
                                 </button>
                                 <button class="btn btn-sm btn-secondary d-flex" 
                                         (click)="removeLinkChildAdmin(child)"
                                         *ngIf="child.childAssociation && userHasPermission('LINK_WITH_CHILD')"
-                                        id="associate-child">
+                                        id="removeChildAdminLinkBtn">
                                         <i class="bi bi-dash-circle-dotted fs-3 me-2"></i>
                                         <span>Retirer l'association</span>
                                 </button>

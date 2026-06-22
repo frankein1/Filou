@@ -10,6 +10,7 @@ import com.docaposte.ase.dto.ChildMappingDto;
 import com.docaposte.ase.entity.ChildFamily;
 import com.docaposte.ase.entity.Department;
 import com.docaposte.ase.repository.ChildFamilyRepository;
+import com.docaposte.ase.util.CommonUtils;
 import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 
@@ -33,26 +34,32 @@ public class ChildFamilyService {
     }
 
     public ChildFamily findByChildIdAndFamilyId(Long childId, Long familyId) {
-        return childFamilyRepository.findByChildIdAndFamilyId(childId,familyId);
+        return childFamilyRepository.findByChildIdAndFamilyId(childId, familyId);
     }
 
-    public List<ChildFamily> findByFamilyId(Long familyId) {
-        return childFamilyRepository.findByFamilyId(familyId);
+    public ChildDto findChildByChildIdAndFamilyId(Long childId, Long familyId) {
+        return childFamilyRepository.findByChildIdAndFamilyId(childId, familyId)
+                .getChild().toChildDto();
     }
 
+    @Transactional
     public List<ChildFamily> findAllByFamilyIdAndParentalAuthority(Long familyId, Boolean parentalAuthority) {
-        return childFamilyRepository.findAllByFamilyIdAndParentalAuthority(familyId, parentalAuthority);
+        return removeIfChildAdult(childFamilyRepository.findAllByFamilyIdAndParentalAuthority(familyId, parentalAuthority));
     }
 
-    public List<ChildDto> findChildrenByFamilyId(Long familyId, Boolean isAuthorityEnabled) {
-        return childFamilyRepository.findAllByFamilyIdAndParentalAuthority(familyId, isAuthorityEnabled)
-                .stream()
-                .map(childFamily -> childFamily.getChild().toChildDto())
+    private List<ChildFamily> removeIfChildAdult(List<ChildFamily> childFamilies) {
+        return childFamilies.stream()
+                .filter(childFamily -> !CommonUtils.isAdult(childFamily.getChild().getDateOfBirth()))
                 .toList();
     }
 
-    public List<ChildFamily> findAllByFamilyIdAndChildId(Long familyId, Long childId){
-        return childFamilyRepository.findAllByFamilyIdAndChildId(familyId,childId);
+    @Transactional
+    public List<ChildFamily> findByFamilyId(Long familyId) {
+        return removeIfChildAdult(childFamilyRepository.findByFamilyId(familyId));
+    }
+
+    public List<ChildFamily> findAllByFamilyIdAndChildId(Long familyId, Long childId) {
+        return childFamilyRepository.findAllByFamilyIdAndChildId(familyId, childId);
     }
 
     public List<ChildFamily> findAllByChildId(Long childId) {
@@ -78,24 +85,28 @@ public class ChildFamilyService {
 
     public Boolean hasParentalAuthority(Long childId, Long familyId) {
 
-        ChildFamily childFamily = findByChildIdAndFamilyId(childId,familyId);
+        ChildFamily childFamily = findByChildIdAndFamilyId(childId, familyId);
 
         return childFamily.getParentalAuthority();
     }
 
     public List<ChildFamily> findAllBySourceDepartmentAndChildDepartment(boolean sourceDepartment,
-            Department department) {
+                                                                         Department department) {
         return childFamilyRepository.findAllBySourceDepartmentAndChildDepartment(sourceDepartment, department);
+    }
+
+    public List<ChildFamily> findAllByChildDepartment(Department department) {
+        return childFamilyRepository.findAllByChildDepartment(department);
     }
 
     public void deleteMappings(Department department, List<ChildMappingDto> mappingsToDelete) {
         mappingsToDelete.forEach(mapping ->
                 childFamilyRepository.findByChildDepartmentAndChildExternalIdAndFamilyExternalId(
-                        department, mapping.getChildExternalId(), mapping.getActorExternalId())
-                .ifPresent(childFamily -> {
-                    childFamilyRepository.delete(childFamily);
-                    childFamily.getChild().setNeedNextcloudUpdate(true);
-                }));
+                                department, mapping.getChildExternalId(), mapping.getActorExternalId())
+                        .ifPresent(childFamily -> {
+                            childFamilyRepository.delete(childFamily);
+                            childFamily.getChild().setNeedNextcloudUpdate(true);
+                        }));
     }
 
 }

@@ -1,0 +1,1 @@
+ALTER table department ADD COLUMN autonomy_minimum_age int not null default 15;

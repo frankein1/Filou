@@ -31,6 +31,7 @@ import com.docaposte.ase.exception.EmailAlreadyUsedException;
 import com.docaposte.ase.exception.KeycloakException;
 import com.docaposte.ase.repository.PersonRepository;
 import com.docaposte.ase.service.FamilyService;
+import com.docaposte.ase.service.PersonService;
 import com.docaposte.ase.service.RelationshipService;
 import com.docaposte.ase.service.UserService;
 
@@ -46,12 +47,13 @@ public class CsvFamilyService extends AbstractCsvService {
     private RelationshipService relationshipService;
 
     public CsvFamilyService(
+            PersonService personService,
             PersonRepository personRepository,
             TransactionTemplate transactionTemplate,
             UserService userService,
             FamilyService familyService,
             RelationshipService relationshipService, ProfilePermissionRepository profilePermissionRepository, DepartmentRepository departmentRepository) {
-        super(personRepository, transactionTemplate, userService);
+        super(personService, personRepository, transactionTemplate, userService);
         this.familyService = familyService;
         this.relationshipService = relationshipService;
         this.profilePermissionRepository = profilePermissionRepository;
@@ -92,14 +94,13 @@ public class CsvFamilyService extends AbstractCsvService {
                             Family family = familyService.findByExternalIdAndPersonDepartment(familyCsv.getExternalId(), department);
                             // transactional code
                             log.info("Processing family " + familyCsv.getExternalId());
-                            boolean isCreateUser = shouldCreateUser(familyCsv.getRelationCode(), familyCsv.getExternalId(), mappingsCsv);
                             Relationship relationship = getRelationship(lineNumberfamilyCsv, report);
 
                             if (family == null) {
-                                processNewFamily(lineNumberfamilyCsv, isCreateUser, department, relationship);
+                                processNewFamily(lineNumberfamilyCsv, department, relationship);
                                 nbFamilyCreated.incrementAndGet();
                             } else {
-                                processExistingFamily(family, familyCsv, isCreateUser, relationship);
+                                processExistingFamily(family, familyCsv, relationship);
                                 nbFamilyUpdated.incrementAndGet();
                             }
                         } catch (EmailAlreadyUsedException e) {
@@ -158,42 +159,25 @@ public class CsvFamilyService extends AbstractCsvService {
                 .build());
     }
 
-    private void processExistingFamily(Family family, FamilyCsvDto familyCsv, boolean isCreateUser,
-                                       Relationship relationship) throws KeycloakException, EmailAlreadyUsedException,
-            ProfileWihoutPermissionException {
-        checkEmailAlreadyExists(familyCsv.getEmail(), family.getPerson());
+    private void processExistingFamily(Family family, FamilyCsvDto familyCsv, Relationship relationship)
+            throws KeycloakException, EmailAlreadyUsedException, ProfileWihoutPermissionException {
+        checkEmailAlreadyExists(familyCsv.getEmail(), family.getPerson(), family.getDepartment());
 
-        //Update family info
-        String existingEmailAdress = family.getPerson().getEmail();
+        String csvEmailAddress = familyCsv.getEmail();
+        User user = family.getUser();
         updateFamilyInfo(family, familyCsv, relationship);
-
-        if (StringUtils.isNotBlank(familyCsv.getEmail())) {
-            User user = family.getUser();
-            if (user == null && isCreateUser) {
-                //Create user
-                familyService.createUserForFamily(family.getFamilyId());
-            } else if (user != null) {
-
-                Department department = departmentRepository.getReferenceById(family.getDepartment().getPermissionDepartementId());
-                List<ProfilePermission> permissionsByDepartment = profilePermissionRepository.findAllByProfileAndDepartment(user.getProfile(), department);
-                if (permissionsByDepartment.isEmpty() && user.isStatusActive()) {
-                    log.info("User status changed to TO_LOCK");
-                    user.setStatus(UserStatus.TO_LOCK);
-                }
-                if (!StringUtils.equalsIgnoreCase(existingEmailAdress, familyCsv.getEmail())) {
-                    // User already exists and email changed so we need to change on Keycloak
-                    userService.changeEmailAddress(user, familyCsv.getEmail());
-                }
-                if (!isCreateUser && user.isStatusActive()) {
-                    log.info("User status changed to TO_LOCK");
-                    user.setStatus(UserStatus.TO_LOCK);
-                }
-                if (isCreateUser && !user.isStatusActive()) {
-                    log.info("User status changed to ACTIVE");
-                    user.setStatus(UserStatus.ACTIVE);
-                }
+        if (user == null) {
+            //User does not exist so updading email address is allowed
+            family.getPerson().setEmail(csvEmailAddress);
+        } else {
+            Department department = departmentRepository.getReferenceById(family.getDepartment().getPermissionDepartementId());
+            List<ProfilePermission> permissionsByDepartment = profilePermissionRepository.findAllByProfileAndDepartment(user.getProfile(), department);
+            if (permissionsByDepartment.isEmpty() && user.isStatusActive()) {
+                log.info("User status changed to TO_LOCK");
+                user.setStatus(UserStatus.TO_LOCK);
             }
         }
+        familyService.save(family);
     }
 
     private void updateFamilyInfo(Family family, FamilyCsvDto familyCsv, Relationship relationship) {
@@ -201,37 +185,13 @@ public class CsvFamilyService extends AbstractCsvService {
         family.updateFromCsv(familyCsv);
         family.setRelationship(relationship);
         family.getPerson().updateFromCsv(familyCsv);
-        familyService.save(family);
     }
 
-    private void processNewFamily(LineNumberDto<FamilyCsvDto> familyCsv, boolean isCreateUser,
-                                  Department department, Relationship relationship) throws KeycloakException, EmailAlreadyUsedException,
-            ProfileWihoutPermissionException {
+    private void processNewFamily(LineNumberDto<FamilyCsvDto> familyCsv, Department department, Relationship relationship)
+            throws KeycloakException, EmailAlreadyUsedException, ProfileWihoutPermissionException {
         FamilyCsvDto data = familyCsv.getData();
-        checkEmailAlreadyExists(data.getEmail());
-
-        if (StringUtils.isNotBlank(data.getEmail()) && isCreateUser) {
-            //Create family with user
-            familyService.createWithUser(data, relationship, department);
-        } else {
-            //Create family without user
-            familyService.createWithoutUser(data, relationship, department);
-        }
-    }
-
-    private boolean shouldCreateUser(String relationCode, String externalId, List<LineNumberDto<MappingCsvDto>> mappingsCsv) {
-        Boolean isEnableToCreate = familyService.shouldCreateUserForFamily(relationCode);
-
-        if (Boolean.TRUE.equals(isEnableToCreate)) {
-            return true;
-        }
-
-        return mappingsCsv
-                .stream()
-                .map(LineNumberDto::getData)
-                .filter(line -> line.getType().equals(EnumCsvMappingType.FAMILY.getValue()))
-                .anyMatch(line -> line.getActorExternalId().equalsIgnoreCase(externalId)
-                        && BooleanUtils.isTrue(line.getParentalAuthority()));
+        checkEmailAlreadyExists(data.getEmail(), department);
+        familyService.createWithoutUser(data, relationship, department);
     }
 
     private Relationship getRelationship(LineNumberDto<FamilyCsvDto> familyCsv, ReportCsvDto report) {

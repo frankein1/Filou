@@ -1,0 +1,57 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<app-spinner />
+<form>
+    <div class="modal-header border-0">
+        <span class="title-nunito-strong">
+             <img alt="icon" class="card-icon me-2" src="assets/images/structure/Iconpopuporganisation.svg" />
+            <span *ngIf="isCreation">Créer une unité</span>
+            <span *ngIf="!isCreation">Modifier l'unité</span>
+        </span>
+        <button id="btn-close" type="button" class="btn-close" aria-label="Close" (click)="close()"></button>
+    </div>
+
+    <div class="modal-body">
+        <app-alert></app-alert>
+        <div class="row">
+            <div class="col ">
+                <span class="fw-bold">Nom</span>
+                <input id="unitName" type="text" class="form-control  form-control-sm w-50 mt-2"
+                    [disabled]="onGoing" #name="ngModel" required minlength="3" [(ngModel)]="newStructureName"
+                    name="newStructureName" autocomplete="off" />
+            </div>
+        </div>
+        <div class="row mt-4">
+            <span class="fw-bold">Enfants</span>
+        </div>
+        <div class="row mt-1">
+            <span>Placer les enfants dans le panneau de droite pour les lier à l'unité.</span>
+        </div>
+        <div class="row mt-3">
+            <app-picklist 
+                [source]="childrenList"
+                [target]="selectedChildrenList"
+                labelKey="name">
+            </app-picklist>
+        </div>
+    </div>
+
+    <div class="modal-footer border-0">
+        <button id="btn-cancel" class="btn btn-tertiary me-2" (click)="close()"
+            [disabled]="onGoing">Annuler</button>
+        <button id="btn-submit" *ngIf="!onGoing" class="btn btn-primary" (click)="createOrRenameStructure()" 
+                [disabled]="isButtonDisabled">
+            <span *ngIf="isCreation">Créer</span>
+            <span *ngIf="!isCreation">Enregistrer</span>
+        </button>
+        <button *ngIf="onGoing" class="btn btn-primary" type="button" disabled>
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            Création...
+        </button>
+    </div>
+</form>

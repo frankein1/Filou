@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <div *ngIf="!(error$ | async)" class="main-content container-fluid">
     <!-- Empty content with no album -->
-    <div *ngIf="albums?.length == 0" class="flex-block-column justify-content-center align-items-center">
+    <div *ngIf="albums?.length === 0" class="flex-block-column justify-content-center align-items-center">
         <img id="img_album_empty" alt="Empty album" class="border-radius-xl w-25 px-5 pb-5" 
              src="assets/images/souvenirs/empty-album.svg" />
 

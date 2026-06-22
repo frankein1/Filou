@@ -77,6 +77,10 @@ export class UtilsService {
     return (filename.substring(filename.lastIndexOf('.') + 1, filename.length) || "").toLowerCase();
   }
 
+  static isEmptyString(str: string): boolean {
+    return (!str || str === '');
+  }
+
   get fichePratiques() {
     if (this.envService.fichesPratiques) {
       return this.envService.fichesPratiques;

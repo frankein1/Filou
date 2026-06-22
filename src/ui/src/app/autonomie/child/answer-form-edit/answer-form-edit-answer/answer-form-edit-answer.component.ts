@@ -72,6 +72,26 @@ export class AnswerFormEditAnswerComponent implements OnChanges{
     this.answer.emit(this.allInfoAnswer.qa);
   }
 
+  toggleMultipleChoice(answer: Answer) {
+    const isChecked = this.isAnswerChecked(answer);
+    if (isChecked) {
+      // Uncheck: remove the answer
+      this.allInfoAnswer.qa.answersId = this.allInfoAnswer.qa.answersId.filter(id => id !== answer.id);
+    } else {
+      // Check: add the answer
+      if (!this.allInfoAnswer.qa) {
+        const qa = new QuestionAnswerDto();
+        qa.questionId = this.allInfoAnswer.question.id;
+        qa.answersId = [answer.id];
+        qa.answerText = undefined;
+        this.allInfoAnswer.qa = qa;
+      } else {
+        this.allInfoAnswer.qa.answersId.push(answer.id);
+      }
+    }
+    this.answer.emit(this.allInfoAnswer.qa);
+  }
+
   onUniqueChoiceChange($event: Event, option: Answer) {
     const target = $event.target as HTMLInputElement;
     if (target.checked) {
@@ -83,6 +103,15 @@ export class AnswerFormEditAnswerComponent implements OnChanges{
       this.allInfoAnswer.qa = qa;
       this.answer.emit(this.allInfoAnswer.qa);
     }
+  }
+
+  selectUniqueChoice(answer: Answer) {
+    const qa = new QuestionAnswerDto();
+    qa.questionId = this.allInfoAnswer.question.id;
+    qa.answersId = [answer.id];
+    qa.answerText = undefined;
+    this.allInfoAnswer.qa = qa;
+    this.answer.emit(this.allInfoAnswer.qa);
   }
 
   onFreeTextChange() {

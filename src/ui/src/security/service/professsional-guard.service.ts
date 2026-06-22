@@ -25,7 +25,7 @@ export class ProfessionalGuard {
   async canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot) {
     try {
       const user = await lastValueFrom(this.securityService.getAndLoadConnectedUser(false));
-      if (this.childService.isRoleChild(user) || this.childService.isRoleManager(user)) {
+      if (this.childService.isRoleChild(user)) {
         this.navigationService.relativeNavigateTo(NavigationEnum.ROOT);
         return false;
       }

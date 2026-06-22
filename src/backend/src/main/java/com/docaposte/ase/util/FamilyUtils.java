@@ -18,6 +18,7 @@ public class FamilyUtils {
     public static final String MEDIATISEE = "MEDIATISEE";
     public static final String MEDIATISE_EST_ACCORDE = "Un droit de visite Médiatisé est accordé";
     public static final String MEDIATISE = "Médiatisé ";
+    public static final String NOT_PROVIDED = "Non renseigné";
 
     public String buildRight(ChildFamily childFamily, RightType type) {
         String notRight = type.getNoRightMessage();
@@ -40,10 +41,10 @@ public class FamilyUtils {
     public String buildRightVisiting(ChildFamily childFamily, RightType type) {
         String notRight = type.getNoRightMessage();
         String defaultRight = type.getDefaultRightMessage();
+        String notProvided = type.getNotProvided();
 
         String right = childFamily.getVisitationRight();
         String frequency = childFamily.getVisitationFrequency();
-
 
         if (OUI.equals(right)) {
             return (frequency == null || frequency.isEmpty()) ? defaultRight : frequency;
@@ -51,6 +52,8 @@ public class FamilyUtils {
             return (frequency == null || frequency.isEmpty())
                     ? MEDIATISE_EST_ACCORDE
                     : MEDIATISE + frequency;
+        }else if (NOT_PROVIDED.equals(right)) {
+            return notProvided;
         }
         return notRight;
     }

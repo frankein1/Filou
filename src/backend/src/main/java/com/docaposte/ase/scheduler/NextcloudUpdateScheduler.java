@@ -6,7 +6,12 @@
 package com.docaposte.ase.scheduler;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
+import jakarta.annotation.PostConstruct;
 import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,6 +25,7 @@ import com.docaposte.ase.service.ChildService;
 import com.docaposte.ase.service.FamilyService;
 import com.docaposte.ase.service.NextcloudUpdateService;
 import com.docaposte.ase.service.ProfessionalService;
+import com.docaposte.ase.service.csv.CsvDataService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,34 +40,64 @@ public class NextcloudUpdateScheduler {
     private final ChildService childService;
     private final ProfessionalService professionalService;
     private final FamilyService familyService;
+    private final CsvDataService csvDataService;
 
     @Value("${app.scheduler.nextcloud.enabled:false}")
     private boolean schedulerEnabled;
 
+    @Value("${app.scheduler.nextcloud.thread-pool-size:5}")
+    private int threadPoolSize;
+
+    /**
+     * Shared thread pool — reused across all scheduler runs.
+     */
+    private ExecutorService executor;
+
+    @PostConstruct
+    public void init() {
+        executor = Executors.newFixedThreadPool(threadPoolSize);
+    }
+
+    /**
+     * Submits all items to the shared pool and waits for all to complete before returning.
+     */
+    private <T> void runParallel(List<T> items, Consumer<T> action) {
+        CompletableFuture.allOf(
+            items.stream()
+                .map(item -> CompletableFuture.runAsync(() -> action.accept(item), executor))
+                .toArray(CompletableFuture[]::new)
+        ).join();
+    }
+
     @Scheduled(cron = "${app.scheduler.nextcloud.cron}")
     @SchedulerLock(name = "NEXTCLOUD_UPDATE", lockAtLeastFor = "1m", lockAtMostFor = "1m")
     public void updateNextcloud() {
+        MDC.clear();
+        MDC.put(AuthenticationService.MDC_USER_ID, "NextcloudScheduler");
         if (!schedulerEnabled) {
             log.warn("Nextcloud scheduler disabled");
             return;
         }
-        MDC.clear();
-        MDC.put(AuthenticationService.MDC_USER_ID, "NextcloudScheduler");
+        if (csvDataService.getDataProcessingLocker().isLocked()) {
+            log.info("Nextcloud scheduler locked because CSV import is ongoing");
+            return;
+        }
 
         log.info("Starting Nextcloud Update scheduler");
 
         List<ChildDto> childsToUpdate = childService.getChildrenForNextcloudUpdate();
         log.info("{} children to process", childsToUpdate.size());
 
-        //Sync nextcloud with professionals
         List<ProfessionalDto> prosToUpdate = professionalService.getProsForNextcloudUpdate();
         log.info("{} pros to process", prosToUpdate.size());
 
-        //Sync nextcloud with Family
         List<FamilyDto> familyToUpdate = familyService.getFamillyForNextcloudUpdate();
         log.info("{} families to process", familyToUpdate.size());
 
-        prosToUpdate.parallelStream().forEach(pro -> {
+        ClassLoader contextClassLoader = Thread.currentThread().getContextClassLoader();
+
+        runParallel(prosToUpdate, pro -> {
+            Thread.currentThread().setContextClassLoader(contextClassLoader);
             try {
                 nextcloudUpdateService.doNextcloudUpdate(pro);
             } catch (Exception e) {
@@ -69,8 +105,8 @@ public class NextcloudUpdateScheduler {
             }
         });
 
-        //Sync nextcloud with Family
-        familyToUpdate.parallelStream().forEach(familyDto -> {
+        runParallel(familyToUpdate, familyDto -> {
+            Thread.currentThread().setContextClassLoader(contextClassLoader);
             try {
                 nextcloudUpdateService.doNextcloudUpdateForFamily(familyDto);
             } catch (Exception e) {
@@ -78,8 +114,8 @@ public class NextcloudUpdateScheduler {
             }
         });
 
-        //Sync nextcloud with children
-        childsToUpdate.parallelStream().forEach(childDto -> {
+        runParallel(childsToUpdate, childDto -> {
+            Thread.currentThread().setContextClassLoader(contextClassLoader);
             try {
                 nextcloudUpdateService.doNextcloudUpdate(childDto);
             } catch (Exception e) {
@@ -100,24 +136,21 @@ public class NextcloudUpdateScheduler {
         MDC.clear();
         MDC.put(AuthenticationService.MDC_USER_ID, "NextcloudScheduler");
         log.info("Starting Nextcloud sub folders scheduler");
+
         List<ChildDto> childsToUpdate = childService.getChildrenForNextcloudFolders();
         log.info("{} children to process", childsToUpdate.size());
 
-        //Create folders in Nextcloud
-        childsToUpdate.parallelStream().forEach(childDto -> {
+        runParallel(childsToUpdate, childDto -> {
             try {
                 log.info("Start processing child {}", childDto.getChildId());
-                String nameGroupFolder = childDto.getNextcloudGroup();
-                nextcloudUpdateService.createFoldersAndDocuments(nameGroupFolder, childDto, true);
+                nextcloudUpdateService.createFoldersAndDocuments(childDto.getNextcloudGroup(), childDto, true);
                 childService.setNeedNextcloudFolders(childDto, false);
                 log.info("Finished processing child {}", childDto.getChildId());
             } catch (Exception e) {
                 log.error("Error processing child {}", childDto.getChildId(), e);
             }
         });
+
         log.info("Finished Nextcloud sub folders scheduler");
     }
-
-
 }
-

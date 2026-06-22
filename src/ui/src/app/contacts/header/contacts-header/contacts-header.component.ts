@@ -4,7 +4,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 import {Component} from '@angular/core';
-import {FrontControlService} from 'src/app/profile/service/front_control.service';
 import {AuthentificationService} from 'src/app/shared';
 import {DropdownEntryDto} from 'src/app/shared/models/menu-dto';
 import {User} from 'src/app/shared/models/user';
@@ -38,7 +37,6 @@ export class ContactsHeaderComponent {
 
   constructor(private authentificationService: AuthentificationService,
     private securityService: SecurityService,
-    private frontControlService: FrontControlService,
     private translateService: TranslateService,
     private navigationService: NavigationService
               ) {

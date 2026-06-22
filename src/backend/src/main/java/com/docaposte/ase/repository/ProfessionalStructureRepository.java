@@ -21,29 +21,41 @@ public interface ProfessionalStructureRepository extends JpaRepository<Professio
 
     ProfessionalStructure findByStructureIdAndProfessionalId(Long structureId, Long professionalId);
 
-    boolean existsByProfessionalIdAndStructureId(Long professionalId, Long structureId);
-
-    ProfessionalStructure findByProfessionalId(Long professionalId);
+    List<ProfessionalStructure> findByProfessionalId(Long professionalId);
 
     @Query("""
         SELECT new com.docaposte.ase.dto.ProfessionalStructureDTO(
                     p.id, person.firstName, person.lastName, person.email,
-                    s.id, s.structureName, s.typeStructure,p.groupeVie,person.city,
-                    ps.startDate, ps.endDate, p.user.idUser, ps.manageRight , p.sourceDepartment
+                    s.id, s.structureName, p.groupeVie,person.city,
+                    ps.startDate, ps.endDate, p.user.idUser, ps.manageRight , ps.sourceDepartment,
+                            profile.profileCode, profile.profileLabel
                 )
                 FROM ProfessionalStructure ps
                 JOIN Professional p ON ps.professionalId = p.id
+                JOIN User u ON u = p.user
+                JOIN Profile profile ON profile = u.profile
                 JOIN p.person person
                 JOIN Structure s ON ps.structureId = s.id
                 WHERE (:idStructure IS NULL OR ps.structureId = :idStructure)
                 AND (:searchValue IS NULL OR\s
                     LOWER(CAST(person.firstName AS string)) LIKE LOWER(CONCAT('%', CAST(:searchValue AS string), '%'))
                     OR LOWER(CAST(person.lastName AS string)) LIKE LOWER(CONCAT('%', CAST(:searchValue AS string), '%')))""")
-    Page<ProfessionalStructureDTO> findByTypeStructure(@Param("searchValue") String searchValue, @Param("idStructure") Long idStructure, Pageable pageable);
+    Page<ProfessionalStructureDTO> findByTypeStructure(@Param("searchValue") String searchValue,
+                                                       @Param("idStructure") Long idStructure,
+                                                       Pageable pageable);
 
     void deleteAllByProfessionalIdAndStructureId(Long proId, Long structureId);
 
     void deleteAllByprofessionalId(Long id);
 
     List<ProfessionalStructure> findAllByStructureId(Long id);
+
+    @Query("""
+        SELECT  ps  FROM ProfessionalStructure ps
+                JOIN  Structure s ON ps.structureId = s.id
+                JOIN Professional p ON ps.professionalId = p.id
+                JOIN User u ON u = p.user
+                WHERE u.idUser = :userId
+                """)
+    List<ProfessionalStructure> findAllByUserId(Long userId);
 }

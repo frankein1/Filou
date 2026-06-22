@@ -17,14 +17,14 @@ import { NgbModal, NgbModalRef } from "@ng-bootstrap/ng-bootstrap";
 import {CalendarOptions, DateInput, DatesSetArg, EventApi, EventClickArg, EventInput} from "@fullcalendar/core";
 import frLocale from '@fullcalendar/core/locales/fr';
 import rrulePlugin from '@fullcalendar/rrule'
-import { EventDetailsModalComponent } from "./event-details-modal-component/event-details-modal-component";
+import { EventDetailsModalComponent } from "../event-details-modal-component/event-details-modal-component";
 import { RRule } from 'rrule';
-import { EventEditionModalComponent } from "./event-edition-modal-component/event-edition-modal-component";
 import { POPUP_EDITION_TYPE } from "../../../shared/constants/popup_type";
 import { AuthentificationService } from "src/app/shared";
 import { AgendaMobileService } from "../../service/agendaMobileService";
 import { debounceTime, fromEvent } from "rxjs";
-import {ListAgendaEventsMobileComponent} from "./list-agenda-events-mobile/list-agenda-events-mobile.component";
+import { EventEditionModalComponent } from "../event-edition-modal-component/event-edition-modal-component";
+import { ListAgendaEventsMobileComponent } from "../list-agenda-events-mobile/list-agenda-events-mobile.component";
 
 @Component({
   selector: 'app-list-agenda-events',
@@ -69,7 +69,7 @@ export class ListAgendaEventsComponent implements OnInit {
         click: (eventInfo) => {
           const modalRef = this.modalService.open(EventEditionModalComponent, {
             backdrop: false, // Pas d'arrière-plan pour permettre de voir le calendrier
-            windowClass: 'custom-modal-position', // Classe personnalisée pour le style
+            keyboard: false
           });
           modalRef.componentInstance.event = new AgendaEventDto();
           modalRef.componentInstance.POPUP_EDITION_TYPE.CREATE;
@@ -130,16 +130,12 @@ export class ListAgendaEventsComponent implements OnInit {
     this.agendaMobileService.isMobile.subscribe((isMobile) => {
       this.isMobileView = isMobile;
       //passage de la vue desktop a mobile (false -> true)
-      if(isMobile){
-        //on ferme la modale si on a cliqué sur un jour avec des events, l'autre modale version mobile s'ouvre automatiquement
-        this.modalService.dismissAll();
-      }
-      //passage de la vue mobile a desktop (true -> false)
-      else{
+      if(!isMobile){
         //on ouvre la modale si on a cliqué sur un jour avec des events
         if(this.agendaService.getCurrentEventListFromDayClicked() != null && this.agendaService.getCurrentEventListFromDayClicked().length > 0){
           const modalRef = this.modalService.open(ListAgendaEventsMobileComponent, {
             size: 'lg',
+            keyboard: false,
             windowClass: 'modal-right'
           });
           modalRef.componentInstance.events = this.agendaService.getCurrentEventListFromDayClicked();
@@ -166,6 +162,7 @@ export class ListAgendaEventsComponent implements OnInit {
         if(!this.isMobileView) {
             const modalRef = this.modalService.open(ListAgendaEventsMobileComponent, {
               size: 'lg',
+              keyboard: false,
               windowClass: 'modal-right'
             });
             modalRef.componentInstance.events = events;
@@ -217,6 +214,7 @@ export class ListAgendaEventsComponent implements OnInit {
   openEventDetails(position: { top: number; left: number }, eventToSendToModal: EventInput) {
     const modalRef: NgbModalRef = this.modalService.open(EventDetailsModalComponent, {
       backdrop: false,
+      keyboard: false,
       windowClass: 'custom-modal-position',
     });
 
@@ -443,6 +441,7 @@ export class ListAgendaEventsComponent implements OnInit {
   editEvent(eventToEdit: EventApi) {
     const modalRef = this.modalService.open(EventEditionModalComponent, {
       backdrop: false,
+      keyboard: false,
       windowClass: 'custom-modal-position',
     });
     modalRef.componentInstance.event = this.eventApiToAgendaDto(eventToEdit);

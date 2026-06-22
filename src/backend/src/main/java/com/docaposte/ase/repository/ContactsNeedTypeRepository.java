@@ -5,14 +5,13 @@
 
 package com.docaposte.ase.repository;
 
-import com.docaposte.ase.entity.Department;
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import com.docaposte.ase.entity.contacts.Contact;
 import com.docaposte.ase.entity.contacts.ContactsNeedType;
 import com.docaposte.ase.entity.contacts.NeedType;
-import org.springframework.data.jpa.repository.JpaRepository;
-
-import java.util.Collection;
-import java.util.List;
 
 public interface ContactsNeedTypeRepository extends JpaRepository<ContactsNeedType, Long> {
     List<ContactsNeedType> findByContact(Contact contact);

@@ -1,0 +1,35 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="vertical-tab-container">
+    <div class="desktop-only">
+        <button *ngFor="let tab of tabs; let i = index"
+                [id]="'tab-' + tab.value + '-btn'"
+                class="vertical-tab-button font-monoline-medium"
+                [disabled]="tab.disabled === true"
+                [class.active]="tab.value === activeTab"
+                (click)="selectTab(tab)">
+            {{ tab.label }}
+        </button>
+    </div>
+
+    <div ngbDropdown #myDropdown="ngbDropdown" class="mobile-only w-100" placement="bottom" container="body">
+        <button type="button" id="mobile-tab-selected-button" class="btn btn-nav-tabs btn-nav-tabs-selected align-vh no-caret w-100" id="dropdownNavigation" ngbDropdownToggle>
+            <span>{{dropdownTitle}}</span>
+            <img alt="icon" src="assets/images/profilEnfant/icon-caret.svg" />
+        </button>
+        <div ngbDropdownMenu aria-labelledby="dropdownMenuButton" class="w-100">
+            <button *ngFor="let entry of dropdownList" class="btn btn-dropdown w-100"
+                    [id]="'mobile-tab-' + entry.value + '-btn'"
+                    (click)="selectTab(entry, myDropdown)"
+                    [disabled]="entry.disabled === true"
+                    [ngClass]="{'btn-dropdown-selected' : entry.value === activeTab}">
+                <span>{{entry.label}}</span>
+            </button>
+        </div>
+    </div>
+</div>

@@ -15,11 +15,17 @@ import { LegalMentionsComponent } from './layouts/legal-mentions/legal-mentions.
 import { PermissionGuard } from 'src/security/service/permission-guard.service';
 import { RedirectionGuard } from 'src/security/service/redirection-guard.service';
 import { RedirectComponent } from 'src/boot/redirect.component';
+import { ResourceComponent } from './resource/resource.component';
 
 const routes: Routes = [
   {
     path: 'error',
+    title: 'Erreur',
     loadChildren: () => import('./layouts/error/error.module').then(m => m.ErrorModule)
+  },
+  {
+    path: 'login',
+    redirectTo: ''
   },
   footerRoute,
   {
@@ -35,6 +41,7 @@ const routes: Routes = [
       },
       {
         path: 'accueil',
+        title: 'Accueil',
         canActivate: [PermissionGuard, ChildSelectedGuard],
         data: { permission: 'CHILD_HOME' },
         runGuardsAndResolvers: 'always',
@@ -43,6 +50,7 @@ const routes: Routes = [
       },
       {
         path: 'document',
+        title: 'Documents',
         canActivate: [PermissionGuard, ChildSelectedGuard],
         data: { permission: 'DOCUMENT' },
         runGuardsAndResolvers: 'always',
@@ -50,6 +58,7 @@ const routes: Routes = [
       },
       {
         path: 'profil',
+        title: 'Profil',
         canActivate: [PermissionGuard, ChildSelectedGuard],
         data: { permission: 'CHILD_PROFILE' },
         runGuardsAndResolvers: 'always',
@@ -57,6 +66,7 @@ const routes: Routes = [
       },
       {
         path: 'agenda',
+        title: 'Agenda',
         canActivate: [PermissionGuard, ChildSelectedGuard],
         data: { permission: 'AGENDA' },
         runGuardsAndResolvers: 'always',
@@ -64,6 +74,7 @@ const routes: Routes = [
       },
       {
         path: 'notification',
+        title: 'Notifications',
         canActivate: [PermissionGuard],
         data: { permission: 'NOTIFICATIONS' },
         runGuardsAndResolvers: 'always',
@@ -71,12 +82,14 @@ const routes: Routes = [
       },
       {
         path: 'autonomie',
+        title: 'Autonomie',
         canActivate: [AuthGuard],
         runGuardsAndResolvers: 'always',
         loadChildren: () => import('./autonomie/module/autonomie.module').then(m => m.AutonomieModule)
       },
       {
         path: 'contacts',
+        title: 'Contacts',
         canActivate: [PermissionGuard, ChildSelectedGuard],
         data: { permission: 'CONTACTS' },
         runGuardsAndResolvers: 'always',
@@ -84,6 +97,7 @@ const routes: Routes = [
       },
       {
         path: 'souvenirs',
+        title: 'Souvenirs',
         canActivate: [PermissionGuard, ChildSelectedGuard],
         data: { permission: 'SOUVENIR' },
         runGuardsAndResolvers: 'always',
@@ -91,6 +105,7 @@ const routes: Routes = [
       },
       {
         path: 'permissions',
+        title: 'Permissions',
         canActivate: [PermissionGuard],
         data: { permission: 'PERMISSIONS' },
         runGuardsAndResolvers: 'always',
@@ -99,6 +114,7 @@ const routes: Routes = [
       },
       {
         path: 'admin',
+        title: 'Administration',
         canActivate: [PermissionGuard],
         data: { permission: 'ADMIN' },
         runGuardsAndResolvers: 'always',
@@ -106,30 +122,40 @@ const routes: Routes = [
       },
       {
         path: 'enfants',
+        title: 'Enfants',
         canActivate: [PermissionGuard, ProfessionalGuard],
         data: { permission: 'CHILD_LIST' },
         runGuardsAndResolvers: 'always',
         loadChildren: () => import('./child/module/child.module').then(m => m.ChildModule)
       },
       {
-        path: 'organisation',
+        path: 'structure',
+        title: 'Structure',
         canActivate: [PermissionGuard],
         data: { permission: 'STRUCTURE' },
         runGuardsAndResolvers: 'always',
-        loadChildren: () => import('./organisation/module/organisation.module').then(m => m.OrganisationModule)
+        loadChildren: () => import('./structure/module/structure.module').then(m => m.OrganisationModule)
       },
       {
         path: 'mentions-legales',
+        title: 'Mentions Légales',
         runGuardsAndResolvers: 'always',
-        component: LegalMentionsComponent,
         loadChildren: () => import('./layouts/legal-mentions/module/legal-mentions.module').then(m => m.LegalMentionsModule)
+      },
+       {
+        path: 'ressources',
+        title: 'Ressources',
+        runGuardsAndResolvers: 'always',
+        component: ResourceComponent,
+        loadChildren: () => import('./resource/resource.module').then(m => m.ResourceModule)
       },
       {
         path: 'validation-cgu',
+        title: 'Validation CGU',
         loadChildren: () => import('./validation-cgu/module/validation-cgu.module').then(m => m.ValidationCguModule)
       },
       // otherwise redirect to home
-      { path: '**', redirectTo: '/error' }
+      { path: '**', redirectTo: '/' }
     ]
   }
 ];

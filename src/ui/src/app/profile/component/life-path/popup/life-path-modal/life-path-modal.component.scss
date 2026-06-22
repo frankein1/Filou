@@ -19,15 +19,6 @@
   border-bottom-right-radius : 0.5em !important;
 }
 
-:host  .form-check-input:checked[type=radio] {
-  border-color: rgba(48, 0, 71, 1);
-  background-color: rgba(48, 0, 71, 1);
-}
-
-:host .form-check-input{
-  border-color: rgba(48, 0, 71, 1);
-}
-
 :host .btn-check:not(:checked) + .btn {
   --bs-btn-border-color: rgba(48, 0, 71, 1);
   --bs-btn-color: rgb(92, 67, 104);

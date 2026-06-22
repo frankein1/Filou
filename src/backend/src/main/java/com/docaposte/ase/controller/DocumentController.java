@@ -36,6 +36,7 @@ import com.docaposte.ase.dto.MessageResponseDto;
 import com.docaposte.ase.dto.MoveFileDto;
 import com.docaposte.ase.dto.MoveSouvenirsDto;
 import com.docaposte.ase.dto.PathFolderDto;
+import com.docaposte.ase.dto.QuotaDto;
 import com.docaposte.ase.dto.RenameDocumentDto;
 import com.docaposte.ase.dto.SouvenirsByYearDto;
 import com.docaposte.ase.dto.UploadFileDto;
@@ -43,6 +44,7 @@ import com.docaposte.ase.dto.UserDto;
 import com.docaposte.ase.enums.EnumPermissionLevel;
 import com.docaposte.ase.nextcloud.NextcloudFileContext;
 import com.docaposte.ase.service.ChildService;
+import com.docaposte.ase.service.PermissionService;
 import com.docaposte.ase.service.nextcloud.NextcloudFileService;
 import com.docaposte.ase.util.CommonUtils;
 
@@ -59,6 +61,7 @@ public class DocumentController {
 
     private final NextcloudFileService nextcloudFileService;
     private final ChildService childService;
+    private final PermissionService permissionService;
 
     @PreAuthorize("@authenticationService.hasDocumentPermissions(authentication)")
     @PostMapping("/sub-folders/create")
@@ -185,7 +188,7 @@ public class DocumentController {
 
     @PreAuthorize("@authenticationService.hasDocumentPermissions(authentication)")
     @PostMapping("/file/upload/document")
-    @Track(code = "DOC_GET_CONTENT")
+    @Track(code = "DOC_CREATE_CONTENT", change = true)
     public void uploadDocument(@Valid @ModelAttribute UploadFileDto uploadFile) throws IOException, HttpMediaTypeNotSupportedException {
         nextcloudFileService.uploadDocument(uploadFile, getNextcloudContext(EnumPermissionLevel.EDIT));
     }
@@ -218,6 +221,7 @@ public class DocumentController {
     }
 
     @PreAuthorize("@authenticationService.hasDocumentPermissions(authentication)")
+    @Track(code = "FILE_DOWWLOAD")
     @PostMapping("/file/download")
     public ResponseEntity<StreamingResponseBody> downloadFile(@Valid @RequestBody PathFolderDto folderDto,
             HttpServletResponse response) throws IOException {
@@ -225,7 +229,11 @@ public class DocumentController {
         HttpHeaders headers = new HttpHeaders();
         StreamingResponseBody stream = null;
         if (documentContent.getSingleFileContent() != null) {
-            stream = outputStream -> IOUtils.copy(documentContent.getSingleFileContent(), outputStream);
+            stream = outputStream -> {
+                try (InputStream autoCloseIn = documentContent.getSingleFileContent()) {
+                    IOUtils.copy(autoCloseIn, outputStream);
+                }
+            };
             headers.add(HttpHeaders.CONTENT_DISPOSITION,
                     String.format("attachment; filename=\"%s\"", documentContent.getDocumentName()));
             headers.setContentType(CommonUtils.getMediaType(documentContent.getContentType()));
@@ -234,10 +242,12 @@ public class DocumentController {
     }
 
     @PreAuthorize("@authenticationService.hasDocumentPermissions(authentication)")
+    @Track(code = "FILE_DOWWLOAD")
     @PostMapping("/file/streaming-download")
     public ResponseEntity<StreamingResponseBody> downloadLargeFile(@RequestParam String path,
             @RequestParam Long childId, @RequestParam String nextcloudToken,
             HttpServletResponse response) throws IOException {
+        permissionService.checkUserHasRightsOnChild(SecurityContext.getUser().getIdUser(), childId);
         ChildDto childDto = childService.findByChildId(childId).toChildDto();
         UserDto userDto = SecurityContext.getUser();
         userDto.setNextcloudToken(nextcloudToken);
@@ -263,5 +273,11 @@ public class DocumentController {
 
     private NextcloudFileContext getNextcloudContext(EnumPermissionLevel permLevel) {
         return new NextcloudFileContext(SecurityContext.getUser(), SecurityContext.getChild(), permLevel);
+    }
+
+    @GetMapping("/file/get-quota-infos")
+    public ResponseEntity<QuotaDto> getQuotaInfos() throws IOException {
+        QuotaDto quota = nextcloudFileService.getQuotaInfos();
+        return ResponseEntity.ok(quota);
     }
 }

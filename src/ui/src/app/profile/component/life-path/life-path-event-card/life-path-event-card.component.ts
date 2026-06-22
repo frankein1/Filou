@@ -5,6 +5,8 @@
 
 import {Component, EventEmitter, Input, Output} from '@angular/core';
 import {EventDetail} from "../../../dto/events.interface";
+import {TagColor, TagSize} from "../../../../shared/constants/tag.enum";
+import {LinkLogo, LinkSize, LinkVariant} from "../../../../shared/constants/link.enum";
 
 @Component({
   selector: 'app-life-path-event-card',
@@ -48,4 +50,40 @@ export class LifePathEventCardComponent {
             return false;
     }
   }
+
+  protected readonly TagColor = TagColor;
+  protected readonly TagSize = TagSize;
+
+  get tagDemarcheColor(): TagColor {
+    switch (this.eventDetails.category) {
+      case 'Administrative':
+        return TagColor.BLUE;
+      case 'Santé':
+        return TagColor.GREEN1;
+      default:
+        return TagColor.BLUE;
+    }
+  }
+
+  get tagEventColor(): TagColor {
+    switch (this.eventDetails.category) {
+      case 'Santé':
+        return TagColor.GREEN1;
+      default:
+        return TagColor.BLUE;
+    }
+  }
+
+  get tagLieuDeVieColor(): TagColor {
+    switch (this.eventDetails.category) {
+      case 'Foyer':
+        return TagColor.PURPLE;
+      default:
+        return TagColor.BLUE;
+    }
+  }
+
+    protected readonly LinkLogo = LinkLogo;
+  protected readonly LinkSize = LinkSize;
+  protected readonly LinkVariant = LinkVariant;
 }

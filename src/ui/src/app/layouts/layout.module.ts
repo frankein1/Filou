@@ -11,6 +11,7 @@ import {
 import { PhoneFormatPipe } from '../shared/phone-format-pipe/phone-format.pipe';
 import { SharedModule } from '../shared/shared.module';
 import { LeftMenuComponent } from './left-menu/left-menu.component';
+import {LinkComponent} from "../shared/component/link/link.component";
 
 @NgModule({
   declarations: [
@@ -19,9 +20,9 @@ import { LeftMenuComponent } from './left-menu/left-menu.component';
     LeftMenuComponent,
     PhoneFormatPipe,
   ],
-  imports: [
-    SharedModule
-  ],
+    imports: [
+        SharedModule
+    ],
   exports: [
     PhoneFormatPipe
   ]

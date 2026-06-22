@@ -9,13 +9,14 @@ import { Observable } from 'rxjs';
 import { ChildrenData } from '../dto/children.interface';
 import { EnvService } from 'src/app/shared/services/env.service';
 import { SecurityService } from 'src/security/service/oauth-security.service';
-import { ChildUser } from '../dto/childUser.interface';
+import { ChildUser, FamilyUser } from '../dto/childUser.interface';
 import { UserCreated } from '../dto/userCreated.interface';
-import { UserProfile, User } from 'src/app/shared/models/user';
+import { UserProfile, User, ProfileType } from 'src/app/shared/models/user';
 import { LoggerService } from 'src/app/shared/services/logger.service';
 import { AuthentificationService } from '../../shared/services/authentification.service';
 import { ProfileService } from 'src/app/profile/service/profile.service';
-import { Contact } from 'src/app/contacts/model/contacts.iterface';
+import {VaultStatusDto} from "../../shared/models/vault-status-dto";
+import {VaultClientDto} from "../dto/vaultClientDto";
 
 @Injectable({
   providedIn: 'root'
@@ -47,39 +48,34 @@ export class ChildService {
 
   setSelectedChildId(childId: number, childName? : string) {
     this.loggerService.debug("Selected child id is " + childId);
-    localStorage.setItem(ChildService.CHILD_ID, childId.toString());
+    sessionStorage.setItem(ChildService.CHILD_ID, childId.toString());
     if (childName) {
-      localStorage.setItem(ChildService.CHILD_NAME, childName);
+      sessionStorage.setItem(ChildService.CHILD_NAME, childName);
     } else {
       this.profileService.getProfile().subscribe(response => {
         childName = response.identity.firstName + " " + response.identity.lastName;
-        localStorage.setItem(ChildService.CHILD_NAME, childName);
+        sessionStorage.setItem(ChildService.CHILD_NAME, childName);
         }
       );
     }
   }
 
   getChildName() {
-    if (localStorage.getItem(ChildService.CHILD_NAME)) {
-      return localStorage.getItem(ChildService.CHILD_NAME);
+    if (sessionStorage.getItem(ChildService.CHILD_NAME)) {
+      return sessionStorage.getItem(ChildService.CHILD_NAME);
     }
     return "";
   }
 
   getSelectedChidId() : number {
-    if (localStorage.getItem(ChildService.CHILD_ID)) {
-      return Number(localStorage.getItem(ChildService.CHILD_ID));
+    if (sessionStorage.getItem(ChildService.CHILD_ID)) {
+      return Number(sessionStorage.getItem(ChildService.CHILD_ID));
     }
     return null;
   }
 
   isRoleChild(user: User) : boolean{
-    return this.authentificationService.isUserWithProfile(UserProfile.Young, user) || 
-      this.authentificationService.isUserWithProfile(UserProfile.YoungAdult, user);
-  }
-
-  isRoleManager(user: User) : boolean{
-    return this.authentificationService.isUserWithProfile(UserProfile.ManagerStructure, user);
+    return user && user.profile && user.profile.type == ProfileType.Child;
   }
 
   isRoleReferent(user: User): boolean{
@@ -87,16 +83,12 @@ export class ChildService {
   }
 
   clearChildId() {
-     if (localStorage.getItem(ChildService.CHILD_ID)) {
-          localStorage.removeItem(ChildService.CHILD_ID);
+     if (sessionStorage.getItem(ChildService.CHILD_ID)) {
+          sessionStorage.removeItem(ChildService.CHILD_ID);
      }
-     if (localStorage.getItem(ChildService.CHILD_NAME)) {
-      localStorage.removeItem(ChildService.CHILD_NAME);
+     if (sessionStorage.getItem(ChildService.CHILD_NAME)) {
+      sessionStorage.removeItem(ChildService.CHILD_NAME);
      }
-  }
-
-  getNextcloudGroup(selectedChidlId: number) {
-    return this.http.get(`${this.URI}/nextcloud-group`, { params: { childId: selectedChidlId },responseType: 'text'});
   }
 
   isChildSelected() : boolean {
@@ -108,6 +100,14 @@ export class ChildService {
     const childId = this.getSelectedChidId();
     const user = this.securityService.getConnectedUser();
     return childId !== null && childId !== undefined && !this.isRoleChild(user);
+  }
+
+  createVault(vaultClientToCreate: VaultClientDto): Observable<void> {
+    return this.http.post<void>(`${this.URI}/create-vault`, vaultClientToCreate);
+  }
+
+  getVaultStatus() {
+    return this.http.get<VaultStatusDto>(`${this.URI}/vault-status`);
   }
 
 }

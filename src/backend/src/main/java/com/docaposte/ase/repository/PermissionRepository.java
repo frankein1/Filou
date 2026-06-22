@@ -7,6 +7,7 @@ package com.docaposte.ase.repository;
 
 
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -105,7 +106,7 @@ public interface PermissionRepository extends JpaRepository<Permission, Long> {
                 JOIN permission as p ON p.id_permission_group = pg.id_permission_group
                 where p.code_permission in (:permissionsCode)
             """, nativeQuery = true)
-    List<PermissionGroup> getPermissionGroupsFromPermissionsCode(@Param("permissionsCode") List<String> permissionsCode);
+    List<PermissionGroup> getPermissionGroupsFromPermissionsCode(@Param("permissionsCode") Set<String> permissionsCode);
 
     @Query(value = """
             select distinct dep.* from profile_permission as pp

@@ -7,8 +7,10 @@ package com.docaposte.ase.service;
 
 
 import java.io.IOException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import javax.activation.DataHandler;
 import javax.mail.MessagingException;
@@ -27,11 +29,11 @@ import org.springframework.stereotype.Service;
 
 import com.docaposte.ase.dto.NotificationDto;
 import com.docaposte.ase.dto.PersonDto;
-import com.docaposte.ase.enums.NotificationSubType;
 import com.docaposte.ase.mail.EmailDto;
 import com.docaposte.ase.mail.ResourceContent;
 import com.docaposte.ase.mail.ResourceUtils;
 import com.docaposte.ase.repository.NotificationModelRepository;
+import com.docaposte.ase.util.CommonUtils;
 
 import jakarta.annotation.PostConstruct;
 import lombok.Data;
@@ -134,20 +136,21 @@ public class MailService {
 
 
     @SneakyThrows
-    private void sendMail(EmailDto emailDto) {
+    private Future<Boolean> sendMail(EmailDto emailDto) {
         if (!sendMail) {
             log.info("Email sending disabled.");
-            return;
+            return CompletableFuture.completedFuture(false);
         }
-        executorService.submit(() -> {
+
+        return executorService.submit(() -> {
             if (emailDto.getTo() == null) {
                 log.warn("Email not sent because there is no recipient.");
-                return;
+                return false;
             }
-            log.debug("Asynchronous email sending in progress.");
             try {
                 MultiPartEmail email = prepareMail(emailDto);
                 email.setFrom(from);
+
                 if (emailDto.getAttachmentContent() != null && emailDto.getAttachmentMimeType() != null) {
                     MimeBodyPart attachment = new MimeBodyPart();
                     attachment.setDataHandler(new DataHandler(
@@ -157,33 +160,40 @@ public class MailService {
                     multipart.addBodyPart(attachment);
                     email.addPart(multipart);
                 }
+
                 email.send();
+
                 log.info("Email sent successfully to user {} with subject {}", emailDto.getUserId(), emailDto.getSubject());
                 log.debug("Email sent successfully to email {} with subject {}", emailDto.getTo(), emailDto.getSubject());
+                return true;
+
             } catch (Exception e) {
                 log.error("Error while sending the email.", e);
+                return false;
             }
         });
     }
+
 
     public ResourceContent getResourceContent(String mailFilePath) throws IOException {
         return ResourceUtils.getResourceContent(mailFilePath);
     }
 
-    public boolean sendMailForNotification(NotificationDto notificationDto) {
-        PersonDto person = null;
-        if(notificationDto.getModel().getSubType().equals(NotificationSubType.AUTONOMY_FINISHED)){
-            person = notificationDto.getUserAuthor().getPerson();
-        } else {
-            person = notificationDto.getUserRecipient().getPerson();
-        }
-        sendMail(EmailDto.builder()
-                .subject(notificationDto.getSubject())
-                .htmlContent(notificationDto.getMessage())
-                .userId(notificationDto.getUserRecipient().getIdUser())
-                .to(person.getEmail())
-                .build());
-        return true;
+    public CompletableFuture<Boolean> sendMailForNotification(NotificationDto notificationDto, PersonDto person, String mailTo) {
+        CommonUtils.checkEmailAllowList(mailTo, person.getDepartment());
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return sendMail(EmailDto.builder()
+                        .subject(notificationDto.getSubject())
+                        .htmlContent(notificationDto.getMessage())
+                        .userId(notificationDto.getUserRecipient().getIdUser())
+                        .to(mailTo)
+                        .build()).get();
+            } catch (Exception e) {
+                log.error("Error while sending email in async wrapper", e);
+                return false;
+            }
+        });
     }
 
 }

@@ -5,13 +5,9 @@
 
 package com.docaposte.ase.repository;
 
-import com.docaposte.ase.entity.Department;
-import com.docaposte.ase.entity.contacts.Contact;
-import com.docaposte.ase.entity.contacts.NeedType;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Collection;
-import java.util.List;
+import com.docaposte.ase.entity.contacts.NeedType;
 
 public interface NeedTypeRepository extends JpaRepository<NeedType, Long> {
     NeedType getByNeedCode(String needCode);

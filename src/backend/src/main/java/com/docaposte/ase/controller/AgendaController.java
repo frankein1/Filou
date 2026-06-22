@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import com.docaposte.ase.dto.agenda.AttendeeDto;
 import com.docaposte.ase.dto.agenda.EditEventDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -62,7 +63,7 @@ public class AgendaController {
                 agendaName,
                 startdate,
                 enddate,
-                new NextcloudChildContext(SecurityContext.getUser(), Objects.requireNonNull(SecurityContext.getChild()))));
+                new NextcloudChildContext(SecurityContext.getUser(), Objects.requireNonNull(SecurityContext.getChild()), null)));
     }
 
     @GetMapping("/allagendas")
@@ -70,7 +71,7 @@ public class AgendaController {
     public ResponseEntity<List<AgendaInfoDto>> getAllAgendas() throws IOException {
         return ResponseEntity.ok(
                 nextcloudCalendarService.getAllAgenda(new NextcloudChildContext(SecurityContext.getUser(),
-                        Objects.requireNonNull(SecurityContext.getChild()))));
+                        Objects.requireNonNull(SecurityContext.getChild()), null)));
     }
 
     @PostMapping("/add")
@@ -78,7 +79,7 @@ public class AgendaController {
     public void createEvent(@RequestBody EditEventDto event) throws IOException {
         nextcloudCalendarService.createEvent(
                 new NextcloudChildContext(SecurityContext.getUser(),
-                        Objects.requireNonNull(SecurityContext.getChild())),
+                        Objects.requireNonNull(SecurityContext.getChild()), null),
                 event);
         String notifData = notificationService.getEventMessage(event);
         notificationService.createNotificationAgenda(event.getEvent().getEventName(),
@@ -90,7 +91,7 @@ public class AgendaController {
 
     @GetMapping("/searchAttendees")
     @PreAuthorize("hasAnyAuthority('AGENDA_VIEW')")
-    public ResponseEntity<List<String>> searchAttendees() throws IOException {
+    public ResponseEntity<List<AttendeeDto>> searchAttendees() throws IOException {
         return ResponseEntity.ok(nextcloudCalendarService.searchAttendees());
     }
 
@@ -99,7 +100,7 @@ public class AgendaController {
     public ResponseEntity<Void> deleteEvent(@RequestBody EditEventDto event) throws IOException {
         nextcloudCalendarService.deleteEvent(
                 new NextcloudChildContext(SecurityContext.getUser(),
-                        Objects.requireNonNull(SecurityContext.getChild())), event.getEventId());
+                        Objects.requireNonNull(SecurityContext.getChild()), null), event.getEventId());
 
         List<String> mailList = !event.getMails().isEmpty() ? List.of(event.getMails().split(",")) : new ArrayList<>();
 
@@ -117,7 +118,7 @@ public class AgendaController {
     public ResponseEntity<List<EventHomeDto>> listTwoLast() throws IOException {
         return new ResponseEntity<>(nextcloudCalendarService.listLastTwoAppointment(
                 new NextcloudChildContext(SecurityContext.getUser(),
-                        Objects.requireNonNull(SecurityContext.getChild()))), HttpStatus.OK);
+                        Objects.requireNonNull(SecurityContext.getChild()), null)), HttpStatus.OK);
     }
 
 }

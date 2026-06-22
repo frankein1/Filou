@@ -8,6 +8,7 @@ package com.docaposte.ase.service;
 import java.util.List;
 import java.util.Objects;
 
+import com.docaposte.ase.entity.Child;
 import org.springframework.stereotype.Service;
 
 import com.docaposte.ase.dto.ChildMappingDto;
@@ -55,5 +56,13 @@ public class ChildStructureService {
 
     public void delete(ChildStructure childStructure) {
         childStructureRepository.delete(childStructure);
+    }
+
+    public void save(ChildStructure childStructure) {
+        childStructureRepository.save(childStructure);
+    }
+
+    public List<Child> findChildrenByStructureId(Long foundStructureId) {
+        return childStructureRepository.findChildrenByStructureId(foundStructureId);
     }
 }

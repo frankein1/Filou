@@ -1,0 +1,112 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import "variables";
+
+.events-container {
+  overflow-y: auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: $number-spacing-xlarge;
+
+  padding: 0.5rem; // pour éviter que le scroll cache les bords
+}
+
+.events-container::-webkit-scrollbar {
+  width: 6px;
+}
+
+.events-container::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 4px;
+}
+
+
+.agenda-events-mobile-list{
+  display: flex;
+  flex-direction: column;
+  background-color: $color-neutral-bg-strong;
+  padding: $number-spacing-medium;
+}
+
+.agenda-events-desktop-list{
+  display: flex;
+  width: 33rem;
+  max-height: 100vh;
+  padding: $spacing-medium $number-spacing-xlarge;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $spacing-medium;
+  border-radius: $number-spacing-xlarge 0px 0px 0px;
+  background: #FFF;
+}
+
+.desktop-btn{
+  display: flex;
+  padding: $number-spacing-xsmall;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: $number-radius-medium;
+  border: 1px solid $color-tertiary;
+  background: $color-action-tertiary-background-default;
+}
+
+::ng-deep .modal.modal-right .modal-dialog {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100%;
+  margin: 0;
+  transform: none; // pour éviter le centrage vertical
+  animation: slideInFromRight 0.2s ease-out;
+}
+
+::ng-deep .modal-slide-out-right .modal-dialog {
+  animation: slideOutToRight 0.3s ease-in forwards;
+}
+
+::ng-deep .modal.modal-right .modal-content {
+  height: 100%;
+  border-radius: 0;
+}
+
+@keyframes slideInFromRight {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes slideOutToRight {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+
+
+.day-info{
+  display: flex;
+  flex-direction: row;
+  gap: 0.2rem;
+}
+
+::ng-deep h2{
+  margin: 0 !important;
+  padding: 0 !important;
+}

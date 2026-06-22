@@ -13,6 +13,7 @@ import { ContactsHeaderComponent } from '../header/contacts-header/contacts-head
 import { ContactsComponent } from '../contacts.component';
 import {AddContactsComponent} from "../component/modals/add-contacts/add-contacts.component";
 import {ContactCardComponent} from "../component/contact-card/contact-card.component";
+import {TagComponent} from "../../shared/component/tag/tag.component";
 registerLocaleData(localeFr);
 
 @NgModule({

@@ -1,0 +1,31 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="quota-container">
+    <div class="quota-info" [ngClass]="{ 'load': progress === null }">
+
+        <!-- Texte animé si données non chargées -->
+        <ng-container *ngIf="progress === null">
+            <span>X</span><span>&nbsp;</span><span>M</span><span>B</span>&nbsp;<span>/</span><span>&nbsp;</span><span>X.XX</span><span>&nbsp;</span><span>G</span><span>B</span>
+        </ng-container>
+
+        <!-- Texte normal quand les données sont prêtes -->
+        <p *ngIf="progress !== null">
+            {{ scaleSize(storageInfos.quota_used) }} / {{ scaleSize(storageInfos.quota_limit) }}
+        </p>
+    </div>
+
+    <!-- Barre de progression uniquement si progress existe -->
+    <div class="progress-container">
+        <!-- Barre animée (placeholder) quand les données ne sont pas encore là -->
+        <div *ngIf="progress === null" class="progress-bar loading-bar"></div>
+
+        <!-- Barre réelle quand les données sont disponibles -->
+        <div *ngIf="progress !== null" class="progress-bar" [style.width.%]="progress"></div>
+    </div>
+
+</div>

@@ -10,7 +10,7 @@ import {SharedModule} from "../../shared/shared.module";
 import {SouvenirComponent} from "../souvenir.component";
 import { SouvenirRoutingModule } from './souvenir-routing.module';
 import { ModalUploadSouvenirComponent } from '../modal/modal-upload/modal-upload-souvenir.component';
-import { ModalCreateRenameAlBumComponent } from '../modal/modal-create-rename/modal-create-rename-album.component';
+import { ModalCreateRenameAlbumComponent } from '../modal/modal-create-rename/modal-create-rename-album.component';
 import { ModalDeleteConfirmation } from '../../shared/modal/modal-delete/modal-delete-confirmation.component';
 import { ModalMoveSouvenir } from '../modal/modal-move/modal-move-souvenir.component';
 import { AlbumDetailComponent } from '../component/album-details/album-detail.component';
@@ -20,11 +20,13 @@ import { SouvenirDetailComponent } from '../component/souvenir-detail/souvenir-d
 import { SouvenirPreviewComponent } from '../component/souvenir-preview/souvenir-preview.component';
 import { ModalAddSouvenirToAlbumComponent } from '../modal/modal-add/modal-add-to-album.component';
 import { ModalSelectAddUploadComponent } from '../modal/modal-select-add-upload/modal-select-add-upload.component';
+import {StorageInfosComponent} from "../../shared/component/storage-infos/storage-infos.component";
+import {TagComponent} from "../../shared/component/tag/tag.component";
 registerLocaleData(localeFr);
 
 @NgModule({
     declarations: [
-        ModalCreateRenameAlBumComponent,
+        ModalCreateRenameAlbumComponent,
         ModalDeleteConfirmation,
         ModalMoveSouvenir,
         ModalUploadSouvenirComponent,
@@ -39,7 +41,8 @@ registerLocaleData(localeFr);
     ],
     imports: [
         SharedModule,
-        SouvenirRoutingModule
+        SouvenirRoutingModule,
+        StorageInfosComponent
     ],
     providers: [
         { provide: LOCALE_ID, useValue: 'fr' }

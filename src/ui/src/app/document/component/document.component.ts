@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import {Component, HostListener, OnInit} from '@angular/core';
+import {AfterViewInit, Component, HostListener, OnInit, ViewChild} from '@angular/core';
 import {DocumentService} from '../../shared/services/document.service';
 import { DocumentDto, DocumentPermission} from 'src/app/shared/models/document-dto';
 import {AuthentificationService, UtilsService} from 'src/app/shared';
@@ -12,6 +12,9 @@ import {PopupDocumentComponent} from '../popup-import/popup-document.component';
 import {ToastService} from 'src/app/shared/services/toast.service';
 import {format} from 'date-fns';
 import {PopupRenameDocComponent} from '../popup-rename-doc/popup-rename-doc.component';
+import {StorageInfosComponent} from "../../shared/component/storage-infos/storage-infos.component";
+import {LinkSize, LinkVariant} from "../../shared/constants/link.enum";
+import { ModalDeleteConfirmation } from 'src/app/shared/modal/modal-delete/modal-delete-confirmation.component';
 
 @Component({
   selector: 'app-document',
@@ -19,6 +22,9 @@ import {PopupRenameDocComponent} from '../popup-rename-doc/popup-rename-doc.comp
   styleUrls: ['./document.component.scss']
 })
 export class DocumentComponent implements OnInit {
+  @ViewChild(StorageInfosComponent) storageInfosComponent?: StorageInfosComponent;
+  loadingStorageInfos = true;
+
 
   static DISPLAYABLE_CONTENT_TYPES = ["application/pdf", "image/png", "image/jpeg", "image/jpg"];
   documents: DocumentDto[];
@@ -200,6 +206,18 @@ export class DocumentComponent implements OnInit {
     return false;
   }
 
+  openDeleteConfirmation(doc: DocumentDto)  {
+    const activeModal = this.ngbModal.open(ModalDeleteConfirmation, {
+      backdrop: 'static', 
+      backdropClass: 'customBackdrop', 
+       centered: true,
+    });
+    activeModal.componentInstance.message = `Êtes-vous sûr de vouloir supprimer le document "${doc.name}" ?`;
+    activeModal.result.then(() => {
+      this.deleteFolder(doc);
+    })
+  }
+
   deleteFolder(document: DocumentDto): void {
     this.utilsService.showSpinner();
     if (document.expected) {
@@ -341,4 +359,7 @@ export class DocumentComponent implements OnInit {
       behavior: "smooth" 
     });
   }
+
+    protected readonly LinkVariant = LinkVariant;
+  protected readonly LinkSize = LinkSize;
 }

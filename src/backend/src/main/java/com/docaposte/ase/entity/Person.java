@@ -66,7 +66,7 @@ public class Person {
     private Department department;
 
     @Email
-    @Column(name = "email", length = 64,  unique = true)
+    @Column(name = "email", length = 64)
     private String email;
 
     @Column(name = "created_date")
@@ -128,6 +128,7 @@ public class Person {
         .city(city)
         .postalCode(postalCode)
         .departmentCode(department.getCode())
+        .department(department.toDto())
         .build();
     }
 
@@ -176,7 +177,6 @@ public class Person {
     }
 
     public void updateFromCsv(FamilyCsvDto familyCsv) {
-        setEmail(familyCsv.getEmail());
         setLastName(familyCsv.getLastName());
         setFirstName(familyCsv.getFirstName());
         setDateOfBirth(familyCsv.getBirthDate());

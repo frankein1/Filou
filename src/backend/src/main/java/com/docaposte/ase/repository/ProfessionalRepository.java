@@ -23,6 +23,8 @@ public interface ProfessionalRepository extends JpaRepository<Professional, Long
 
     Professional findByExternalIdIsNotNullAndExternalIdAndPersonDepartment(String id, Department department);
 
+    List<Professional> findAllByExternalIdIsNotNullAndPersonDepartment(Department department);
+
     Optional<Professional> findByPersonEmailAndPersonDepartment(String email,  Department department);
 
     Professional findByUser(User user);
@@ -35,4 +37,9 @@ public interface ProfessionalRepository extends JpaRepository<Professional, Long
 
     Professional findByPerson(Person person);
 
+    List<Professional> id(Long id);
+
+    Professional findByUserIdUser(Long idUser);
+
+    List<Professional> findAllByDepartment(Department department);
 }

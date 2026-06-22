@@ -204,14 +204,6 @@
   background: var(--color-selection-primary-background-default, #FFFFFF);
   padding: 0 1rem;
   align-items: center;
-  cursor: pointer;
-}
-
-.thematic-element button{
-  text-align: left;
-    width: 100%;
-    background: none;
-    border: none;
 }
 
 .thematic-element h3{
@@ -225,6 +217,15 @@
   line-height: 143%;
   letter-spacing: -0.07px;
 }
+
+.clickable-tag {
+  cursor: help;
+}
+
+.thematic-element .clickable-tag {
+  pointer-events: auto;
+}
+
 
 .thematic-active{
   border-radius: var(--number-radius-small, 8px);
@@ -240,25 +241,6 @@
   font-weight: 600;
   line-height: 143%;
   letter-spacing: -0.14px;
-}
-
-.thematic-ratio{
-  height: min-content;
-  display: flex;
-  width: 4rem;
-  padding: $number-spacing-4xsmall;
-  justify-content: center;
-  align-items: center;
-  gap: $number-spacing-5xsmall;
-
-  border-radius: $number-radius-xlarge;
-  background-color: $color-additional-bg-color1;
-}
-
-.thematic-ratio-title{
-  margin-left: 1.5rem ;
-  width: fit-content;
-  padding: 0.5rem;
 }
 
 
@@ -374,11 +356,9 @@ input:checked + .slider:before {
   font-weight: 800;
   line-height: 120%; 
   letter-spacing: -0.4px;
-
-  padding: 1.5rem;
 }
 .question-container{
-  padding: 1.5rem;
+  padding: $number-spacing-2xsmall;
 }
 .question-container h3{
   color: var(--color-neutral-content-medium, #646464);
@@ -420,7 +400,6 @@ input:checked + .slider:before {
 
 .button-container{
   display: flex;
-  
   justify-content: end;
   flex-direction: row;
   bottom: 0;
@@ -498,6 +477,24 @@ input:checked + .slider:before {
   overflow-y: auto;
 }
 
+.thematic-answers-container{
+  display: flex;
+  flex-direction: column;
+  gap: $number-spacing-medium;
+  padding: $number-spacing-xlarge;
+}
+
+.question-list-container{
+    display: flex;
+    flex-direction: column;
+}
+
+.edition-header{
+  display: flex;
+  flex-direction: column;
+  gap: $number-spacing-2xsmall;
+}
+
 .right-column-main-container{
   width: 60%;
 }
@@ -529,6 +526,12 @@ input:checked + .slider:before {
   flex-direction: column;
   gap: 2vh;
   margin-top: 1vh;
+}
+
+.desktop-percentage-tutorial{
+  display: flex;
+  flex-direction: row;
+  position: absolute;
 }
 
 .commentary-block h3{

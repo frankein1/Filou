@@ -8,12 +8,14 @@ package com.docaposte.ase.dto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
+@NoArgsConstructor
 public class HealthDataDto {
 
     private List<String> allergies;
@@ -24,8 +26,5 @@ public class HealthDataDto {
     private List<MedicalFollowUpsDto> medicalFollowUps;
     private PrimaryDoctorDto primaryDoctor;
     private String lastEdit;
-
-    //to avoid error when using the builder
-    public HealthDataDto() {}
 
 }

@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         <div class="title-card">
             <div>
                 <img alt="Decorative image" class="responsive-img" src="assets/images/home/docsTitle.svg"
-                    id="identityIcon" />
+                    id="headerDocumentLogo" />
             </div>
             <div class="align-self-center">
                 <div class="d-flex flex-column">
@@ -30,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <div class="d-flex flex-row align-item-documents flex-nowrap">
                         <div class="icon-document">
                             <img alt="Decorative image" class="responsive-img" [src]="getIcon(document.name)"
-                                id="identityIcon" />
+                                id="documentIcon" />
                         </div>
                         <div class="text-document">
                             <div class="d-flex flex-column align-items-start">
@@ -39,10 +39,11 @@ SPDX-License-Identifier: AGPL-3.0-only
                             </div>
                         </div>
                         <div class="download-document">
-                            <a href="#" (click)="downloadDocument(document)">
+                            <button class="btn-no-style"
+                                aria-label="Télécharger le document" href="#" (click)="downloadDocument(document)">
                                 <img alt="Decorative image" class="responsive-img"
-                                    src="assets/images/home/square_arrow_down.svg" id="identityIcon" />
-                            </a>
+                                    src="assets/images/home/square_arrow_down.svg" id="downloadDocumentIcon" />
+                            </button>
                         </div>
                     </div>
                 </div>

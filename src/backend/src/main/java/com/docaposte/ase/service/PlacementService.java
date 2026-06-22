@@ -83,16 +83,14 @@ public class PlacementService {
         placementRepository.save(event);
     }
 
-    public void updatePlacement(PlacementCsvDto eventDto , Placement event, Department department){
-
+    public void updatePlacement(PlacementCsvDto eventDto , Placement event, Department department, Professional professional){
         event.setPlacementEndDate(eventDto.getPlacementEndDate());
         event.setPlacementStartDate(eventDto.getPlacementStartDate());
         event.setPlacementDetail(eventDto.getPlacementDetail());
         event.setPlacementDescription(eventDto.getPlacementDescription());
         event.setPlacementName(eventDto.getPlacementName());
         event.setUpdatedDate(Instant.now());
-        event.setProfessional(professionalRepository.findByExternalIdIsNotNullAndExternalIdAndPersonDepartment(eventDto.getProfessionalId(),department));
-
+        event.setProfessional(professional);
         placementRepository.save(event);
     }
 
@@ -122,5 +120,9 @@ public class PlacementService {
 
     public Placement findByIdPlacementAndDepartment(String placementId, Department department) {
         return placementRepository.findByIdPlacementAndDepartment(placementId, department);
+    }
+
+    public List<Placement> findAllByDepartment(Department department) {
+        return placementRepository.findAllByDepartment(department);
     }
 }

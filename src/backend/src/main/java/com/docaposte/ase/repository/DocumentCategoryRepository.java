@@ -22,4 +22,5 @@ public interface DocumentCategoryRepository extends JpaRepository<DocumentCatego
 
     DocumentCategory getFirstByCategoryLabel(String category);
 
+    List<DocumentCategory> findBySendToVaultIsTrue();
 }

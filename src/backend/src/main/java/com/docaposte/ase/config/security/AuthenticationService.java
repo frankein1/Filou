@@ -7,10 +7,12 @@ package com.docaposte.ase.config.security;
 
 import static com.docaposte.ase.enums.EnumPermission.*;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.time.LocalDate;
+import java.util.*;
 
+import com.docaposte.ase.dto.StructureDto;
+import com.docaposte.ase.enums.EnumPermission;
+import com.docaposte.ase.manager.StructureManager;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.MDC;
@@ -56,7 +58,7 @@ public class AuthenticationService {
 
     @Value("${app.admin.client-id:}")
     private String adminClientId;
-    @Value("${app.default-permissions.department-code}")
+    @Value("${app.default-department-code}")
     private String defaultPermissionDepartmentCode;
 
     private final ChildRepository childRepository;
@@ -64,6 +66,7 @@ public class AuthenticationService {
     private final PermissionService permissionService;
     private final AnswerFormService answerFormService;
     private final DepartmentService departmentService;
+    private final StructureManager structureManager;
 
  // Définir une liste de permissions
     private final static List<String> DOCUMENT_REQUIRED_PERMISSIONS = List.of(
@@ -78,11 +81,11 @@ public class AuthenticationService {
 
         if (azp != null && clientId != null && azp.equals(clientId)) {
             //Server token for client
-            List<String> permissions = null;
+            Set<String> permissions = null;
             if (StringUtils.isNoneBlank(adminClientId) && clientId.equalsIgnoreCase(adminClientId)) {
-                permissions = List.of(ADMIN_EDIT.name());
+                permissions = Set.of(ADMIN_EDIT.name());
             } else {
-                permissions = List.of(CSV_IMPORT.name(), AUTONOMY_IMPORT.name(), CONTACT_IMPORT.name());
+                permissions = Set.of(CSV_IMPORT.name(), AUTONOMY_IMPORT.name(), CONTACT_IMPORT.name());
             }
             SecurityUserDto securityUser = new SecurityUserDto(jwt, permissions);
 
@@ -111,13 +114,18 @@ public class AuthenticationService {
             }
 
             addPermissions(userDto);
-            addAutonomyInfos(userDto);
+            addStructureInfos(userDto);
 
             SecurityUserDto securityUser = new SecurityUserDto(jwt, userDto.getPermissions());
             securityUser.setUserDto(userDto);
             securityUser.setClientId(azp);
             return securityUser;
         }
+    }
+
+    private void addStructureInfos(UserDto userDto) {
+        List<StructureDto> structures = structureManager.getStructuresWithAdminRights(userDto.getIdUser());
+        userDto.setStructures(structures);
     }
 
     private void checkDepartmentEnabled(UserDto user) {
@@ -129,7 +137,7 @@ public class AuthenticationService {
         DepartmentDto defaultDepartment = departmentService.findDtoByCode(defaultPermissionDepartmentCode);
         if (defaultDepartment == null ||
                 (!BooleanUtils.isTrue(defaultDepartment.getEnabled())
-                  && defaultDepartment.getId().equals(userDepartment.getPermissionDepartementId()))) {
+                  && defaultDepartment.getId().equals(userDepartment.getPermissionDepartmentId()))) {
             //If department for permissions is the default one and it is not enabled
             //This use case happens when user department do not have its own permissions
             log.warn("User department {} is not enabled for user id : {}", user.getDepartment().getCode(), user.getIdUser());
@@ -138,7 +146,7 @@ public class AuthenticationService {
     }
 
     private void addPermissions(UserDto userDto) {
-        userDto.setPermissions(new ArrayList<String>());
+        userDto.setPermissions(new HashSet<>());
 
         User user = userService.findByIdUser(userDto.getIdUser());
 
@@ -156,7 +164,8 @@ public class AuthenticationService {
         if (userDto.getChild() != null) {
             userDto.getPermissions().addAll(
                     permissionService.getPermissionForUserAndChild(userDto.getIdUser(), userDto.getChild().getChildId())
-                    .stream().map(Permission::getCodePermission).toList());
+                    .stream().map(Permission::getCodePermission).distinct().toList());
+            processPermissionsAutonomy(userDto);
         }
         userDto.setPermissionsGroups(
                 permissionService.getGroupsFromPermissionCodes(userDto.getPermissions())
@@ -164,8 +173,11 @@ public class AuthenticationService {
                 .toList());
     }
 
-    private void addAutonomyInfos(UserDto userDto) {
-        userDto.setFormToAnswer(answerFormService.isFormToAnswer(userDto.getChildId()));
+    private void processPermissionsAutonomy(UserDto userDto) {
+        if (userDto.getChild() != null && !CommonUtils.hasAgeForAutonomy(userDto.getChild())) {
+            userDto.getPermissions().remove(AUTONOMY_LIST_VIEW.name());
+            userDto.getPermissions().remove(AUTONOMY_MANAGE_VIEW.name());
+        }
     }
 
     private void addAndValidateChildFromRequest(UserDto userDto, HttpServletRequest request) {

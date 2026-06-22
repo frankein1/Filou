@@ -21,23 +21,15 @@ SPDX-License-Identifier: AGPL-3.0-only
     <form [formGroup]="educationForm" id="education-form">
         <div class="row" id="form-row">
             <div class="col-4 sidebar-col" id="sidebar-col">
-                <div class="sidebar" id="sidebar">
-                    <button id="tab-etablissement-btn" (click)="setActiveTab('etablissement')"
-                        [class.active]="activeTab === 'etablissement'" class="sidebar-tab">
-                        {{'menuProfilEnfant.popupScolarite.etablissment' | translate}}
-                    </button>
-                    <button [disabled]="!isEtablissementValid()" id="tab-periscolaire-btn" (click)="setActiveTab('periscolaire')"
-                        [class.active]="activeTab === 'periscolaire'" class="sidebar-tab">
-                        {{'menuProfilEnfant.popupScolarite.presolaire' | translate}}
-                    </button>
-                    <button [disabled]="!isEtablissementValid()" id="tab-membres-btn" (click)="setActiveTab('membres')"
-                        [class.active]="activeTab === 'membres'" class="sidebar-tab">
-                        {{'menuProfilEnfant.popupScolarite.membreetab' | translate}}
-                    </button>
-                </div>
+                <app-vertical-tab
+                        id="vertical-education-tab"
+                        [tabs]="tabs"
+                        [activeTab]="activeTab.value"
+                        (tabChangeEvent)="onTabChange($event)"
+                />
             </div>
             <div class="col-8 responsive-col" id="form-content-col">
-                <div *ngIf="activeTab === 'etablissement'" class="form-section-etablissment" id="etablissement-section">
+                <div *ngIf="activeTab.value === 'etablissement'" class="form-section-etablissment" id="etablissement-section">
                     <div class="row mb-3" id="etablissement-row-1">
                         <div class="col-6 responsive-col" id="etablissement-col-1">
                             <div class="form-group" id="etablissement-form-group">
@@ -162,7 +154,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                         </div>
                     </div>
                 </div>
-                <div *ngIf="activeTab === 'periscolaire'" class="form-section-periscolaire" id="periscolaire-section">
+                <div *ngIf="activeTab.value === 'periscolaire'" class="form-section-periscolaire" id="periscolaire-section">
                     <div class="row mb-3">
                         <div class="col-12">
                             <div class="form-group">
@@ -194,7 +186,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                         </div>
                     </div>
                 </div>
-                <div *ngIf="activeTab === 'membres'" class="form-section-membres" id="membres-section">
+                <div *ngIf="activeTab.value === 'membres'" class="form-section-membres" id="membres-section">
                     <div class="row">
                         <div class="col-12 col-md-10" style="width: 80.333333%;" *ngIf="selectedMemberIndex >= 0">
                             <button class="btn-custum-membre-name" id="btn-custum-membre-name"

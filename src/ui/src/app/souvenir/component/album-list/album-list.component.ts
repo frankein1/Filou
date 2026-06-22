@@ -11,7 +11,7 @@ import { ToastService } from 'src/app/shared/services/toast.service';
 import { SouvenirService } from '../../service/souvenir.service';
 import { ProfileData } from 'src/app/profile/dto/profile.interface';
 import { Observable } from 'rxjs';
-import { ModalCreateRenameAlBumComponent } from '../../modal/modal-create-rename/modal-create-rename-album.component';
+import { ModalCreateRenameAlbumComponent } from '../../modal/modal-create-rename/modal-create-rename-album.component';
 import { SouvenirComponent } from '../../souvenir.component';
 import { Router } from '@angular/router';
 import {NavigationEnum} from "../../../shared/constants/navigation.enum";
@@ -112,8 +112,11 @@ export class AlbumListComponent implements OnInit {
   }
 
   openNewAlbumModal() {
-    const activeModal = this.ngbModal.open(ModalCreateRenameAlBumComponent, {
-      backdrop: 'static', backdropClass: 'customBackdrop',  centered: true,
+    const activeModal = this.ngbModal.open(ModalCreateRenameAlbumComponent, {
+      backdrop: 'static', 
+      backdropClass: 'customBackdrop',  
+      keyboard: false,
+      centered: true,
     });
     activeModal.result.then(
       (fileName) => {

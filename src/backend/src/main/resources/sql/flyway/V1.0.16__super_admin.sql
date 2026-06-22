@@ -3,7 +3,7 @@
 --
 -- SPDX-License-Identifier: AGPL-3.0-only
 
-INSERT INTO permission (code_permission,type_permission,level_permission,id_permission_group,sort_order) 
+INSERT INTO permission (code_permission,type_permission,level_permission,id_permission_group,sort_order)
 VALUES
   ('LINK_WITH_CHILD','USER_CHILD',2,(select id_permission_group from permission_group where group_code='ADMIN'),100);
   

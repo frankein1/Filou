@@ -1,0 +1,354 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+@import 'variables';
+
+td.checkbox-cell {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.checkbox-row{
+  justify-self: center;
+}
+
+.custom-table td > div {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+}
+
+.custom-table th > div{
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+}
+
+::ng-deep .custom-margin{
+  margin-left: 1.5rem;
+}
+
+.input-search-bar:disabled {
+  background-color: #f5f5f5;
+  color: #999;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.clear-btn{
+  all:unset;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 10px;
+  border: 1px solid #646464;
+}
+
+.clear-btn:disabled {
+  background-color: transparent;
+  color: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.commun-style-card {
+  border: 1px solid var(--Neutral-Border-Strong, #2F2F34);
+  box-shadow: 6px 6px 0 0 #2F2F34;
+  border-radius: 1rem;
+}
+
+.custom-table-pagination{
+  border-radius: 0 !important;
+}
+
+.custom-table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  width: 100%;
+
+  th{
+    border: none;
+    padding: 0.625rem;
+    
+    font-family: Roboto;
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 133.33%;
+    letter-spacing: -0.07px;
+    color: var(--color-neutral-content-medium, #27272B);
+  }
+
+  td{
+    padding: $number-spacing-5xsmall $number-spacing-2xsmall;
+    text-align: left;
+  }
+
+  .table-cell{
+    display: flex;
+    flex-direction: row;
+    margin-left: 1.5rem;
+    gap: 0.25rem;
+  }
+
+  .image{
+    width: 1.25rem;
+    height: 1.25rem;
+    object-fit: cover;
+  }
+
+  td span{
+    margin-left: 1.5rem;
+  }
+
+  .child-create-div{
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .alert-icon{
+    margin: 0 !important;
+  }
+
+  .even-row {
+    background-color: #f7f5ee !important;
+    border-bottom: 1px solid #D6D2C4;
+    border-top: 1px solid #D6D2C4;
+
+    &:hover {
+      background-color: #F0F5FF !important;
+    }
+  }
+
+  .odd-row {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid #D6D2C4;
+    &:hover {
+      background-color: #F0F5FF !important;
+    }
+  }
+
+  .selected-row {
+    background-color: #F0F5FF !important;
+    border: 0.1875rem solid #B229FF !important;
+  }
+
+  td.selected-row:first-child {
+    border-right: none !important; // Remove violet border between first and second column
+  }
+
+  .arrow {
+    z-index: 10;
+    position: relative;
+  }
+}
+
+nav.pagination-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  overflow: hidden;
+
+  .pagination-inline {
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    list-style: none;
+    gap: 8px; // Adjust spacing between items
+
+    .page-item {
+      display: inline;
+
+      &.active .page-link {
+        display: flex;
+        min-width: 32px;
+        padding: 0.375rem 0.625rem;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        
+        font-family: Roboto;
+        font-size: 0.875rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 143%;
+        
+        letter-spacing: -0.14px;
+        color: var(--color-selection-secondary-content-selected, #2F2F34);
+        border-radius: var(--number-radius-small, 0.5rem);
+        background: var(--color-selection-secondary-background-selected, #D2E0FF);
+      }
+
+      &.disabled .page-link {
+        opacity: 0.5;
+        pointer-events: none;
+        color: var(--color-selection-secondary-content-default, #646464);
+
+        
+        font-family: Roboto;
+        font-size: 0.875rem;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 143%;
+        
+        letter-spacing: -0.07px;
+      }
+    }
+
+    .page-link {
+      color: #555;
+      text-decoration: none;
+      padding: 0 0.5rem;
+      font-size: 1rem;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+}
+
+.vague-right {
+  transform: rotate(-5deg);
+  position: absolute;
+  right: -8px;
+  z-index: 0;
+}
+
+.pagination-info {
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  color: #8C8C8C;
+}
+
+.pagination-controls {
+  display: flex;
+  z-index: 1000;
+}
+
+.inline-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  
+}
+
+.inline-header a {
+  display: inline-flex;
+}
+
+@mixin two-line-limit($line-height: 1.5) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: calc(2 * #{$line-height}em); // Conserve environ 2 lignes
+}
+
+.icon-search {
+  padding-left: 1.562rem !important;
+  background: url("/assets/images/profilEnfant/search.svg") no-repeat left;
+  background-position: 4px center;
+
+  display: flex;
+  align-items: center;
+  flex: 1 0 0;
+  border-radius: 10px;
+  border: 1px solid #646464;
+  width: 348px;
+  height: 40px;
+  max-width: 200px;
+}
+
+@media screen and (max-width: 992px) {
+
+  .custom-table th:first-child,
+  .custom-table td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+    
+  }
+
+  .custom-table th:first-child {
+    background-color: #fff;
+  }
+}
+
+.position-relative {
+  position: relative;
+}
+
+.checkbox-input-container {
+  position: relative;
+  display: flex;
+  width: fit-content;
+  padding: 1rem;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  
+}
+
+@keyframes blink {
+  0%, 50%, 100% {
+    opacity: 1;
+  }
+  25%, 75% {
+    opacity: 0;
+  }
+}
+
+
+
+
+/** AUTONOMY */
+
+.status-circle {
+  &.status_Finalisé {
+    fill: #058C02;
+  }
+
+  &.status_En_cours {
+    fill: #00859C;
+  }
+
+  &.status_Non_commencé {
+    fill: #E00000;
+  }
+
+  &.status_Pas_de_questionnaire {
+    fill: #595959;
+  }
+}
+
+$status-colors: (
+        "Finalisé": #C4FEC3,
+        "En_cours": #BAF5FF,
+        "Non_commencé": #FFE0E0,
+        "Pas_de_questionnaire": #D9D9D9
+);
+
+@mixin generate-status-classes($map) {
+  @each $status, $color in $map {
+    .status-#{$status} {
+      background-color: $color;
+      display: flex;
+      padding: 0.125rem 0.375rem;
+      align-items: center;
+      gap: 8px;
+      border-radius: 4px;
+      width: max-content;
+    }
+  }
+}
+
+@include generate-status-classes($status-colors);

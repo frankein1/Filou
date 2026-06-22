@@ -127,7 +127,7 @@ SPDX-License-Identifier: AGPL-3.0-only
         </div>
         <div class="col-12 col-md-6">
             <div class="form-group">
-                <label for="address" id="principalAddress-label">{{ 'menuProfilEnfant.popupFamily.labels.address' | translate }}</label>
+                <label for="principalAddress" id="principalAddress-label">{{ 'menuProfilEnfant.popupFamily.labels.address' | translate }}</label>
                 <input class="form-control" formControlName="address"
                        id="principalAddress"
                        maxlength="100"
@@ -190,10 +190,11 @@ SPDX-License-Identifier: AGPL-3.0-only
         </div>
         <div class="col-12 col-md-6">
             <div class="form-group">
-                <label for="birthDate" id="birthDate-label">
+                <label for="birthDateInput" id="birthDate-label">
                     {{ 'menuProfilEnfant.popupFamily.labels.birthDate' | translate }}</label>
                 <div class="input-group align-items-center">
-                    <app-date-picker 
+                    <app-date-picker
+                            id="birthDateInput"
                         class="w-100"
                         placeholder="Ex : 01/04/1985"
                         [readonly]="false"

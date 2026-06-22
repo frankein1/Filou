@@ -1,0 +1,23 @@
+{
+  "name": "Le Fil",
+  "short_name": "Le Fil",
+  "description": "Espace numérique pour l’aide sociale à l’enfance",
+  "lang": "fr-FR",
+  "start_url": "/public/index.html",
+  "scope": "/public/",
+  "display": "standalone",
+  "background_color": "#f4f1eb",
+  "theme_color": "#552878",
+  "icons": [
+    {
+      "src": "public/assets/le-fil-icon.jpg",
+      "sizes": "96x96",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "public/assets/le-fil-logo-vertical.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

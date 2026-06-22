@@ -28,7 +28,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
                     <span class="alert-message-right">{{noRightMessage}}</span>
                 </div>
-                <button *ngIf="hasTimelineRight()" class="btn btn-tertiary" id="showLifePath" (click)="showAllEvents()">
+                <button *ngIf="hasTimelineRight()" class="btn btn-tertiary" id="showLifePathBtn" (click)="showAllEvents()">
                     <span class="me-1">Voir mon parcours de vie</span>
                     <i class="bi bi-arrow-right fs-5"></i>
                 </button>
@@ -60,7 +60,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                     <span class="alert-icon"><i class="fas fa-info-circle"></i></span>
                     <span class="alert-message-right">{{noRightMessage}}</span>
                 </div>
-                <button *ngIf="hasCalendarRight()" class="btn btn-tertiary" id="showLifePath" (click)="showCalendar()">
+                <button *ngIf="hasCalendarRight()" class="btn btn-tertiary" id="showCalendarButton" (click)="showCalendar()">
                     <span class="me-1">Voir mon agenda</span>
                     <i class="bi bi-arrow-right fs-5"></i>
                 </button>

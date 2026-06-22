@@ -3,20 +3,23 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { InvitationFormComponent } from '../../popup/invitation-form/invitation-form.component';
-import { AutonomyDto } from '../../dto/AutonomyDto';
-import { ChildrenFormDto } from '../../dto/ChildrenFormDto';
+import {Component, OnInit, TemplateRef, ViewChild} from '@angular/core';
+import {ActivatedRoute, Router} from '@angular/router';
+import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
+import {InvitationFormComponent} from '../../popup/invitation-form/invitation-form.component';
+import {AutonomyDto} from '../../dto/AutonomyDto';
+import {ChildrenFormDto} from '../../dto/ChildrenFormDto';
 
-import { AutonomyService } from '../../service/autonomie.service';
-import { AnswerService } from "../../child/service/answer_service";
-import { User } from 'src/app/shared/models/user';
-import { AuthentificationService } from 'src/app/shared';
-import { ChildService } from 'src/app/child/service/child.service';
+import {AutonomyService} from '../../service/autonomie.service';
+import {AnswerService} from "../../child/service/answer_service";
+import {User} from 'src/app/shared/models/user';
+import {AuthentificationService, UtilsService} from 'src/app/shared';
+import {ChildService} from 'src/app/child/service/child.service';
 import {NavigationEnum} from "../../../shared/constants/navigation.enum";
 import {NavigationService} from "../../../shared/services/navigation.service";
+import {
+  TableInformations, TableRow
+} from "../../../shared/component/table/enums/table-informations";
 
 @Component({
   selector: 'app-autonomie',
@@ -24,6 +27,10 @@ import {NavigationService} from "../../../shared/services/navigation.service";
   styleUrl: './list-child-form.component.scss'
 })
 export class ListChildFormComponent implements OnInit {
+
+  @ViewChild('formSubMenu', { static: true }) formSubMenu!: TemplateRef<any>;
+  @ViewChild('formStatusCell', { static: true }) formStatusCell!: TemplateRef<any>;
+  @ViewChild('formChildCell', { static: true }) formChildCell!: TemplateRef<any>;
 
   autonomyData: AutonomyDto;
   childrenFormsData: ChildrenFormDto[];
@@ -45,6 +52,8 @@ export class ListChildFormComponent implements OnInit {
 
   paginationRange: (number | string)[] = [];
 
+  autonomyChildInformations: TableInformations;
+
   user: User;
   isChildSelected: string;
   childId: string;
@@ -65,7 +74,7 @@ export class ListChildFormComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.user = JSON.parse(localStorage.getItem("securityUser"))
+    this.user = JSON.parse(sessionStorage.getItem("securityUser"))
     this.route.queryParams.subscribe(params => {
       this.isChildSelected = params['isChildSelected'];
     });
@@ -80,6 +89,7 @@ export class ListChildFormComponent implements OnInit {
       this.loadDatas('');
       this.loadChildrenForm('');
     }
+
   }
 
   loadChildrenForm(childId: string) {
@@ -89,8 +99,84 @@ export class ListChildFormComponent implements OnInit {
         this.childrenFormsData = [...response.content];
         this.paginateData();
         this.sortByDefault(this.sortColumn);
+
+        this.initChildTable();
       }
     )
+  }
+
+  private initChildTable(): void {
+    this.autonomyChildInformations = new TableInformations();
+    if(this.isChildSelected === 'true'){
+      this.autonomyChildInformations.header = {
+        headers:  [
+          { label: 'Motif du questionnaire', key: 'formMotif', isSortable: true },
+          { label: 'Envoyé le', key: 'sendDate', isSortable: true },
+          { label: 'Status', key: 'formStatus', isSortable: true },
+          { label: 'Commencé le', key: 'startDate', isSortable: true },
+          { label: 'Finalisé le', key: 'endDate', isSortable: true }
+        ],
+        action: {
+          id: "send-form",
+          label: 'Inviter à remplir un nouveau questionnaire',
+          action: () => this.openModalInvitation(),
+          isEnabled: this.userHasPermission('AUTONOMY_MANAGE_EDIT'),
+        },
+        searchLabel: "Rechercher un enfant"
+      }
+      this.autonomyChildInformations.rowElements = [];
+
+      this.childrenFormsData.forEach((childForm) => {
+        const rowElement = new TableRow();
+        rowElement.cells = [
+          {value: childForm.formName ? childForm.formName : '-'},
+          {value: childForm.sentDate ? new Date(childForm.sentDate).toLocaleDateString('fr-FR') : '-'},
+          {value: childForm.status, cellTemplate: this.formStatusCell},
+          {value: childForm.startedDate ? new Date(childForm.startedDate).toLocaleDateString('fr-FR') : '-'},
+          {value: childForm.endedDate ? new Date(childForm.endedDate).toLocaleDateString('fr-FR') : '-'},
+          {value: childForm, cellTemplate: this.formSubMenu }
+        ];
+
+        this.autonomyChildInformations.rowElements.push(rowElement);
+      });
+    }
+    else{
+      this.autonomyChildInformations.header = {
+        headers:  [
+          { label: "Enfant", key: 'childName', isSortable: true },
+          { label: 'Motif du questionnaire', key: 'formMotif', isSortable: true },
+          { label: 'Envoyé le', key: 'sendDate', isSortable: true },
+          { label: 'Status', key: 'formStatus', isSortable: true },
+          { label: 'Commencé le', key: 'startDate', isSortable: true },
+          { label: 'Finalisé le', key: 'endDate', isSortable: true }
+        ],
+        action: {
+          id: "send-form",
+          label: 'Inviter à remplir un nouveau questionnaire',
+          action: () => this.openModalInvitation(),
+          isEnabled: this.userHasPermission('AUTONOMY_MANAGE_EDIT'),
+        },
+        searchLabel: "Rechercher un enfant"
+      }
+      const newAutonomyChildInformations = {
+        ...this.autonomyChildInformations,
+        rowElements: this.childrenFormsData.map((childForm) => {
+          const rowElement = new TableRow();
+          rowElement.cells = [
+            {value: childForm, cellTemplate: this.formChildCell, valueForSearch: childForm.childName + ' ' + childForm.childAge},
+            {value: childForm.formName ? childForm.formName : '-'},
+            {value: childForm.sentDate ? new Date(childForm.sentDate).toLocaleDateString('fr-FR') : '-'},
+            {value: childForm.status, cellTemplate: this.formStatusCell},
+            {value: childForm.startedDate ? new Date(childForm.startedDate).toLocaleDateString('fr-FR') : '-'},
+            {value: childForm.endedDate ? new Date(childForm.endedDate).toLocaleDateString('fr-FR') : '-'},
+            {value: childForm, cellTemplate: this.formSubMenu}
+          ];
+          return rowElement;
+        })
+      };
+
+      this.autonomyChildInformations = newAutonomyChildInformations;
+    }
   }
 
   loadDatas(childId: string) {
@@ -269,6 +355,13 @@ export class ListChildFormComponent implements OnInit {
     }
   }
 
+  hasExportPermission(): boolean {
+    return this.userHasPermission('AUTONOMY_EXPORT');
+  }
+
+  exportAsDocument(childFormDto: ChildrenFormDto) {
+    this.answerService.exportAsDocument(childFormDto.answerFormId);
+  }
 
   viewEvent(childFormDto: ChildrenFormDto) {
     this.answerService.setAnswerFormId(childFormDto.answerFormId);
@@ -284,4 +377,6 @@ export class ListChildFormComponent implements OnInit {
   userHasPermission(permission: string): boolean {
     return this.authentificationService.userHasPermission(permission);
   }
+
+  protected readonly UtilsService = UtilsService;
 }

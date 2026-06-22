@@ -14,6 +14,7 @@ import ExifReader from 'exifreader';
 import { parse } from 'date-fns';
 import { SecurityService } from '../../../security/service/oauth-security.service';
 import { ChildService } from "src/app/child/service/child.service";
+import {QuotaDto} from "../models/quotaDto";
 
 @Injectable({
   providedIn: 'root'
@@ -246,5 +247,9 @@ export class DocumentService {
       return matches[1].replace(/['"]/g, '');
     }
     return null;
+  }
+
+  getStorageInfos(): Observable<QuotaDto> {
+    return this.http.get<QuotaDto>(`${this.URI}/file/get-quota-infos`);
   }
 }

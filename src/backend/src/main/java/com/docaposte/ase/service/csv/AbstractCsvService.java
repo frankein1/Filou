@@ -18,10 +18,13 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.docaposte.ase.csv.dto.ErrorLineCsvDto;
 import com.docaposte.ase.csv.dto.LineNumberDto;
 import com.docaposte.ase.csv.dto.ReportCsvDto;
+import com.docaposte.ase.entity.Department;
 import com.docaposte.ase.entity.Person;
 import com.docaposte.ase.exception.EmailAlreadyUsedException;
 import com.docaposte.ase.repository.PersonRepository;
+import com.docaposte.ase.service.PersonService;
 import com.docaposte.ase.service.UserService;
+import com.docaposte.ase.util.CommonUtils;
 
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -32,6 +35,7 @@ import lombok.extern.slf4j.Slf4j;
 @SuperBuilder
 public abstract class AbstractCsvService {
 
+    protected final PersonService personService;
     protected final PersonRepository personRepository;
     protected final TransactionTemplate transactionTemplate;
     protected final UserService userService;
@@ -55,11 +59,12 @@ public abstract class AbstractCsvService {
         return true;
     }
 
-    protected void checkEmailAlreadyExists(String email) throws EmailAlreadyUsedException {
-        checkEmailAlreadyExists(email, null);
+    protected void checkEmailAlreadyExists(String email, Department department) throws EmailAlreadyUsedException {
+        checkEmailAlreadyExists(email, null, department);
     }
 
-    protected void checkEmailAlreadyExists(String email, Person person) throws EmailAlreadyUsedException {
+    protected void checkEmailAlreadyExists(String email, Person person, Department department) throws EmailAlreadyUsedException {
+        CommonUtils.checkEmailAllowList(email, department.toDto());
         if (StringUtils.isBlank(email)) {
             return;
         }
@@ -69,7 +74,6 @@ public abstract class AbstractCsvService {
         }
         throw new EmailAlreadyUsedException(email);
     }
-
 
     protected <T> List<String> getDuplicatesList(List<T> objects, Function<T, String> idExtractor) {
         List<String> duplicates = new ArrayList<>();

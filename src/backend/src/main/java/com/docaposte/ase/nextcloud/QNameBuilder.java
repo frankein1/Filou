@@ -6,8 +6,6 @@
 package com.docaposte.ase.nextcloud;
 
 import javax.xml.namespace.QName;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
 
 public class QNameBuilder {
@@ -20,13 +18,6 @@ public class QNameBuilder {
     private static final String CALDAV = "urn:ietf:params:xml:ns:caldav";
 
     public static Set<QName> buildEnvUser() {
-        // Map pour stocker les espaces de noms et leurs préfixes
-        Map<String, String> namespaces = new HashMap<>();
-        namespaces.put("DAV:", "x0");
-        namespaces.put(CALDAV, "x1");
-        namespaces.put("http://sabredav.org/ns", "x2");
-        namespaces.put(NEXTCLOUD_NAMESPACE, "x3");
-
         // Création des QNames pour les éléments
         QName propfind = new QName("DAV:", "propfind", "x0");
         QName prop = new QName("DAV:", "prop", "x0");
@@ -66,5 +57,11 @@ public class QNameBuilder {
                 resourceVehicleRange, resourceVehicleSeatingCapacity, resourceContactPerson, resourceContactPersonVCard,
                 roomType, roomSeatingCapacity, roomBuildingAddress, roomBuildingStory,
                 roomBuildingRoomNumber, roomFeatures, principalCollectionSet, supportedReportSet);
+    }
+
+    public static Set<QName> fildeIdBody(){
+        return Set.of(
+                new QName("http://owncloud.org/ns", "fileid", "oc")
+        );
     }
 }

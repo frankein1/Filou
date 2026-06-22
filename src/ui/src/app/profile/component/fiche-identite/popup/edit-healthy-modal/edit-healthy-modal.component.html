@@ -19,23 +19,15 @@ SPDX-License-Identifier: AGPL-3.0-only
     <form [formGroup]="profilMedicalForm" id="profil-medical-form">
         <div class="row" id="form-row">
             <div class="col-4 sidebar-col" id="sidebar-col">
-                <div class="sidebar" id="sidebar">
-                    <button id="tab-profil-btn" (click)="setActiveTab('profil')" [class.active]="activeTab === 'profil'"
-                        class="sidebar-tab">
-                        {{'menuProfilEnfant.popupHealthy.profil' | translate}}
-                    </button>
-                    <button id="tab-medecinTrait-btn" (click)="setActiveTab('medecinTrait')"
-                        [class.active]="activeTab === 'medecinTrait'" class="sidebar-tab">
-                        {{'menuProfilEnfant.popupHealthy.medecinTrait' | translate}}
-                    </button>
-                    <button id="tab-suiviMedic-btn" (click)="setActiveTab('suiviMedic')"
-                        [class.active]="activeTab === 'suiviMedic'" class="sidebar-tab">
-                        {{'menuProfilEnfant.popupHealthy.suiviMedic' | translate}}
-                    </button>
-                </div>
+                <app-vertical-tab
+                        id="vertical-healthy-tab"
+                        [tabs]=tabs
+                        (tabChangeEvent)="onTabChange($event)"
+                        [activeTab]="activeTab.value"
+                />
             </div>
             <div class="col-8 responsive-col">
-                <div *ngIf="activeTab === 'profil'" class="form-section-profil">
+                <div *ngIf="activeTab.value === 'profil'" class="form-section-profil">
                     <div class="row mb-3">
                         <!-- Notification MDPH -->
                         <div class="col-6 responsive-col">
@@ -129,7 +121,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                         </div>
                     </div>
                 </div>
-                <div *ngIf="activeTab === 'medecinTrait'" class="form-section-medecinTrait">
+                <div *ngIf="activeTab.value === 'medecinTrait'" class="form-section-medecinTrait">
                     <div class="row mb-3">
                         <!-- Prénom et nom du médecin traitant -->
                         <div class="col-6 responsive-col">
@@ -164,7 +156,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                         </div>
                     </div>
                 </div>
-                <div *ngIf="activeTab === 'suiviMedic'" class="form-section-suiviMedic">
+                <div *ngIf="activeTab.value === 'suiviMedic'" class="form-section-suiviMedic">
                     <div class="row mb-3">
                         <div *ngIf="selectedSuiviIndex >= 0" class="col">
                             <button id="suivi-btn-{{ i }}" (click)="selectSuivi(i)"

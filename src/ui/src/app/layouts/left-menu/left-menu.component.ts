@@ -6,17 +6,17 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { SecurityService } from 'src/security/service/oauth-security.service';
-import { UserProfile, User } from "../../shared/models/user";
+import { UserProfile, User, ProfileType } from "../../shared/models/user";
 import { AuthentificationService, UtilsService } from 'src/app/shared';
 import { ChildService } from 'src/app/child/service/child.service';
 import { MenuEntryDto } from 'src/app/shared/models/menu-dto';
 import { UserService } from 'src/app/shared/services/userService';
 import {  Subscription } from "rxjs";
-import { RefreshService } from "../../organisation/service/refresh.service";
 import { AutonomyService } from "../../autonomie/service/autonomie.service";
 import { NotificationService } from 'src/app/notification/service/notification.service';
 import {NavigationEnum} from "../../shared/constants/navigation.enum";
 import {NavigationService} from "../../shared/services/navigation.service";
+import { PermissionEnum } from 'src/app/shared/constants/permissions.enum';
 
 @Component({
   selector: 'app-left-menu',
@@ -24,12 +24,10 @@ import {NavigationService} from "../../shared/services/navigation.service";
   styleUrls: ['./left-menu.component.scss']
 })
 export class LeftMenuComponent implements OnInit, AfterViewInit {
-  excludedRoles = ['YOUNG', 'YOUNG_ADULT'];
   static assetsPath = "assets/images/menu/";
 
   user: User;
   hoverEnfants: boolean = false;
-  subscription!: Subscription;
   url: string;
   @Output() menuClosed = new EventEmitter<void>();
   @Input() isShowLogo: boolean = true;
@@ -46,19 +44,17 @@ export class LeftMenuComponent implements OnInit, AfterViewInit {
     { code: 'child-list', label: 'Enfants', icon: 'person', route: NavigationEnum.CHILD, permissionGroup: 'CHILD_LIST', needChildSelected: false, type: 'USER' },
     { code: 'permissions', label: 'Droits', icon: 'permission', route: NavigationEnum.PERMISSIONS, permissionGroup: 'PERMISSIONS', needChildSelected: false, type: 'USER' },
     { code: 'autonomy', label: 'Autonomie', icon: 'book', route: NavigationEnum.AUTONOMY, permissionGroup: 'AUTONOMY', needChildSelected: false, type: 'USER_CHILD' },
-    { code: 'organisation', label: 'Organisation', icon: 'bed', route: NavigationEnum.ORGANISATION, permissionGroup: 'STRUCTURE', needChildSelected: false, type: 'USER' },
-    { code: 'notif', label: 'Notification', icon: 'notification', route: NavigationEnum.NOTIFICATION, permissionGroup: 'NOTIFICATIONS', needChildSelected: false, type: 'USER_CHILD' },
-    { code: 'admin', label: 'Administration', icon: 'admin', route: NavigationEnum.ADMIN, permissionGroup: 'ADMIN', needChildSelected: false, type: 'USER' }
+    { code: 'organisation', label: 'Structures', icon: 'bed', route: NavigationEnum.ORGANISATION, permissionGroup: 'STRUCTURE', needChildSelected: false, type: 'USER' },
+    { code: 'notif', label: 'Notifications', icon: 'notification', route: NavigationEnum.NOTIFICATION, permissionGroup: 'NOTIFICATIONS', needChildSelected: false, type: 'USER_CHILD' },
+    { code: 'admin', label: 'Administration', icon: 'admin', route: NavigationEnum.ADMIN, permissionGroup: 'ADMIN', needChildSelected: false, type: 'USER' },
+    { code: 'resource', label: 'Ressources', icon: 'resource', route: NavigationEnum.RESOURCE, alwaysShow: true}
   ];
-  hoverAutonomie: boolean;
 
   constructor(private router: Router,
     private securityService: SecurityService,
     private navigationService: NavigationService,
     private userService: UserService,
-    private refreshService: RefreshService,
     private childService: ChildService,
-    private autonomieService: AutonomyService,
     private authentificationService: AuthentificationService,
     private utilsService: UtilsService,
     private notificationService: NotificationService,
@@ -67,7 +63,14 @@ export class LeftMenuComponent implements OnInit, AfterViewInit {
 
   get filteredMenuList() {
     return this.menuList.filter(menuEntry => {
-      if (!this.authentificationService.hasPermissionGroup(this.user, menuEntry.permissionGroup)) {
+      if (menuEntry.alwaysShow) {
+        return true;
+      }
+      if (menuEntry.permissionGroup && !this.authentificationService.hasPermissionGroup(this.user, menuEntry.permissionGroup)) {
+        return false;
+      }
+      if (menuEntry.code === 'organisation' && this.user.structures?.length === 0
+          && this.user.profile.code !== UserProfile.ManagerStructure) {
         return false;
       }
       if (menuEntry.code === 'autonomy') {
@@ -87,17 +90,11 @@ export class LeftMenuComponent implements OnInit, AfterViewInit {
   }
 
   private isAnyYoungProfile(){
-    return this.isProfile(UserProfile.Young) || this.isProfile(UserProfile.YoungAdult);
+    return this.childService.isRoleChild(this.user);
   }
 
   private canShowAutonomyMenu() {
-    if(this.isChildSelected() && !this.isFormToAnswer()){
-      return false;
-    }
-    if(!this.authentificationService.userHasAnyPermission(["AUTONOMY_MANAGE_VIEW", "AUTONOMY_LIST_VIEW"])){
-      return false;
-    }
-    return true;
+    return this.authentificationService.userHasAnyPermission(["AUTONOMY_MANAGE_VIEW", "AUTONOMY_LIST_VIEW"]);
   }
 
   private canShowDocumentMenu() {
@@ -109,7 +106,6 @@ export class LeftMenuComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.initInfosUser();
-    this.initMenuEntries();
     this.router.events.subscribe(event => {
       if (event instanceof NavigationEnd) {
         this.url = event.urlAfterRedirects;
@@ -118,29 +114,6 @@ export class LeftMenuComponent implements OnInit, AfterViewInit {
         this.url = this.router.url;
       }
     });
-    this.subscription = this.refreshService.refresh$.subscribe(() => {
-      this.initInfosUser();
-    });
-  }
-
-  initMenuEntries() {
-    this.menuList.forEach(menuEntry => {
-      if (menuEntry.code === 'organisation') {
-        if (this.user.structureType === "STRUCTURE") {
-          menuEntry.label = "Structure";
-        } else {
-          menuEntry.label = "Service";
-        }
-      }
-    });
-  }
-
-  isFormToAnswer() {
-    return this.user?.formToAnswer && this.childService.getSelectedChidId() != null;
-  }
-
-  ngOnDestroy() {
-    this.subscription.unsubscribe();
   }
 
   isRouteActive(route: string): boolean {
@@ -172,14 +145,18 @@ export class LeftMenuComponent implements OnInit, AfterViewInit {
   initInfosUser() {
     this.userService.user$.subscribe(user => {
       this.user = user;
-      if (this.user && !this.notificationInitDone) {
+      this.processNotifications(user);
+    });
+    this.userService.publishUser();
+  }
+
+  processNotifications(user: User) {
+    if (user && !this.notificationInitDone && this.userHasPermission(PermissionEnum.NOTIFICATION_VIEW)) {
         this.notificationInitDone = true;
-        this.notificationService.getUnreadNotificationCount(this.user.idUser).subscribe(data => {
+        this.notificationService.getUnreadNotificationCount().subscribe(data => {
           this.notificationCount = data;
         });
       }
-    });
-    this.userService.publishUser();
   }
 
   isChildSelected(): boolean {
@@ -196,6 +173,7 @@ export class LeftMenuComponent implements OnInit, AfterViewInit {
   isActive(baseRoute: string): boolean {
     return this.router.url.startsWith(baseRoute);
   }
+  
   goBackToChildren(): void {
     this.childService.clearChildId();
     this.utilsService.showSpinner();
@@ -203,7 +181,8 @@ export class LeftMenuComponent implements OnInit, AfterViewInit {
       next: (user) => {
         this.userService.publishUser();
         this.utilsService.hideSpinner();
-        this.navigationService.relativeNavigateTo(NavigationEnum.CHILD);
+        const url = this.authentificationService.getFirstGrantedPage(user);
+        this.navigationService.relativeNavigateTo(url);
       }
     });
   }
@@ -213,9 +192,14 @@ export class LeftMenuComponent implements OnInit, AfterViewInit {
   }
 
   isExcludedRole(): boolean {
-    return this.excludedRoles.some(role => this.isProfile(role));
+    return this.isAChild();
   }
 
+  isAChild(): boolean {
+    return this.childService.isRoleChild(this.user);
+  }
+  
+    
   isDisplayMenu(permission: string): boolean {
     return (this.isChildSelected() || this.isExcludedRole()) &&
       this.authentificationService.userHasPermission(permission);

@@ -17,23 +17,15 @@ SPDX-License-Identifier: AGPL-3.0-only
     <form [formGroup]="centerOfInterestForm" id="centerOfInterest-form">
         <div class="row" id="form-row">
             <div class="col-4 sidebar-col" id="sidebar-col">
-                <div class="sidebar" id="sidebar">
-                    <button id="tab-couleurEtAnimal-btn" (click)="setActiveTab('couleurEtAnimal')"
-                        [class.active]="activeTab === 'couleurEtAnimal'" class="sidebar-tab">
-                        {{ getGenericMessage("couleurEtAnimal") | translate}}
-                    </button>
-                    <button id="tab-alimentation-btn" (click)="setActiveTab('alimentation')"
-                        [class.active]="activeTab === 'alimentation'" class="sidebar-tab">
-                        {{ getGenericMessage("alimentation") | translate}}
-                    </button>
-                    <button id="tab-divertissement-btn" (click)="setActiveTab('divertissement')"
-                        [class.active]="activeTab === 'divertissement'" class="sidebar-tab">
-                        {{ getGenericMessage("divertissement") | translate}}
-                    </button>
-                </div>
+                <app-vertical-tab
+                        id="vertical-centerOfInterest-tab"
+                        [tabs]="tabs"
+                        (tabChangeEvent)="onTabChange($event)"
+                        [activeTab]="activeTab.value"
+                />
             </div>
             <div class="col-8 responsive-col" id="form-content-col">
-                <div *ngIf="activeTab === 'couleurEtAnimal'" class="form-section-couleurEtAnimal"
+                <div *ngIf="activeTab.value === 'couleurEtAnimal'" class="form-section-couleurEtAnimal"
                     id="couleurEtAnimal-section">
                     <div class="row" id="row-11">
                         <div class="col-12 mb-3" id="couleur-col-1">
@@ -54,7 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                         </div>
                     </div>
                 </div>
-                <div *ngIf="activeTab === 'alimentation'" class="form-section-alimentation" id="alimentation-section">
+                <div *ngIf="activeTab.value === 'alimentation'" class="form-section-alimentation" id="alimentation-section">
                     <div class="row" id="row-12">
                         <div class="col-12 mb-3" id="mange-col-1">
                             <div class="form-group" id="mange-form-group">
@@ -98,7 +90,7 @@ SPDX-License-Identifier: AGPL-3.0-only
                         </div>
                     </div>
                 </div>
-                <div *ngIf="activeTab === 'divertissement'" class="form-section-divertissement"
+                <div *ngIf="activeTab.value === 'divertissement'" class="form-section-divertissement"
                     id="divertissement-section">
                     <div class="row" id="row-13">
                         <div class="col-12 mb-3" id="musique-col-1">

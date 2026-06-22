@@ -11,6 +11,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import com.docaposte.ase.entity.*;
+import com.docaposte.ase.enums.EnumProfile;
 import com.docaposte.ase.enums.UserStatus;
 import com.docaposte.ase.exception.ProfileWihoutPermissionException;
 import com.docaposte.ase.repository.DepartmentRepository;
@@ -30,6 +31,7 @@ import com.docaposte.ase.exception.KeycloakException;
 import com.docaposte.ase.repository.PersonRepository;
 import com.docaposte.ase.repository.ProfileRepository;
 import com.docaposte.ase.service.NextcloudUpdateService;
+import com.docaposte.ase.service.PersonService;
 import com.docaposte.ase.service.ProfessionalService;
 import com.docaposte.ase.service.UserService;
 
@@ -46,13 +48,14 @@ public class CsvProfessionalService extends AbstractCsvService {
     private NextcloudUpdateService nextcloudUpdateService;
 
     public CsvProfessionalService(
+            PersonService personService,
             PersonRepository personRepository,
             TransactionTemplate transactionTemplate,
             UserService userService,
             ProfessionalService professionalService,
             ProfileRepository profileRepository,
             NextcloudUpdateService nextcloudUpdateService, ProfilePermissionRepository profilePermissionRepository, DepartmentRepository departmentRepository) {
-        super(personRepository, transactionTemplate, userService);
+        super(personService, personRepository, transactionTemplate, userService);
         this.professionalService = professionalService;
         this.profileRepository = profileRepository;
         this.nextcloudUpdateService = nextcloudUpdateService;
@@ -85,11 +88,13 @@ public class CsvProfessionalService extends AbstractCsvService {
                             ProfessionalCsvDto::getExternalId)) {
                         return;
                     }
-                    if (isDuplicate("email", occurrencesEmail, lineNumberCsv, report, ProfessionalCsvDto::getEmail)) {
-                        return;
-                    }
-                    if (!isEmailValid(proCsv.getEmail(), false, report, lineNumberCsv.getLineNumber())) {
-                        return;
+                    if (StringUtils.isNotBlank(proCsv.getEmail())) {
+                        if (isDuplicate("email", occurrencesEmail, lineNumberCsv, report, ProfessionalCsvDto::getEmail)) {
+                            return;
+                        }
+                        if (!isEmailValid(proCsv.getEmail(), false, report, lineNumberCsv.getLineNumber())) {
+                            return;
+                        }
                     }
 
                     transactionTemplate.execute(status -> {
@@ -150,12 +155,21 @@ public class CsvProfessionalService extends AbstractCsvService {
             throws CsvValidationException {
         ProfessionalCsvDto data = lineNumberCsv.getData();
         Profile profile = profileRepository.findByProfileIdExt(data.getIdProfile());
-        if (profile == null || !profile.isProfessional() || profile.isAdmin()) {
+        if (profile == null || !isProfileAllowed(profile)) {
             String message = String.format("Professional %s identifier - The profil identifier %s is not valid.",
                     data.getExternalId(), data.getIdProfile());
             throw new CsvValidationException(message);
         }
         return profile;
+    }
+
+    private boolean isProfileAllowed(Profile profile) {
+        EnumProfile code = EnumProfile.valueOf(profile.getProfileCode());
+        return profile.isProfessional()
+                && !profile.isAdmin()
+                && code != EnumProfile.STRUCTURE_MANAGER
+                && code != EnumProfile.UNIT_MANAGER
+                && code != EnumProfile.COORDINATOR;
     }
 
     private List<String> getDuplicatesExternalId(List<LineNumberDto<ProfessionalCsvDto>> proCsvList) {
@@ -174,7 +188,9 @@ public class CsvProfessionalService extends AbstractCsvService {
 
     private void processExistingProfessional(Professional professional, ProfessionalCsvDto proCsv, Profile profile)
             throws KeycloakException, EmailAlreadyUsedException {
-        checkEmailAlreadyExists(proCsv.getEmail(), professional.getPerson());
+        if (StringUtils.isNotBlank(proCsv.getEmail())) {
+            checkEmailAlreadyExists(proCsv.getEmail(), professional.getPerson(), professional.getDepartment());
+        }
 
         // Update pro info
         String existingEmailAdress = professional.getPerson().getEmail();
@@ -192,8 +208,10 @@ public class CsvProfessionalService extends AbstractCsvService {
         if (StringUtils.isNotBlank(proCsv.getEmail())) {
             user = professional.getUser();
             if (!StringUtils.equalsIgnoreCase(existingEmailAdress, proCsv.getEmail())) {
-                // User already exists and email changed so we need to change on Keycloak
-                userService.changeEmailAddress(user, proCsv.getEmail());
+                // Email changed – the scheduler will sync with Keycloak asynchronously
+                log.info("Email changed for professional {}, flagging for Keycloak sync via scheduler", professional.getId());
+                professional.setNeedNextcloudUpdate(true);
+                professionalService.save(professional);
             }
         }
     }
@@ -218,7 +236,9 @@ public class CsvProfessionalService extends AbstractCsvService {
 
     private void processNewProfessional(ProfessionalCsvDto proCsv, Department department, Profile profile)
             throws KeycloakException, EmailAlreadyUsedException, ProfileWihoutPermissionException {
-        checkEmailAlreadyExists(proCsv.getEmail());
+        if (StringUtils.isNotBlank(proCsv.getEmail())) {
+            checkEmailAlreadyExists(proCsv.getEmail(), department);
+        }
 
         Department departmentPerm = departmentRepository.getReferenceById(department.getPermissionDepartementId());
         List<ProfilePermission> permissionsByDepartment = profilePermissionRepository.findAllByProfileAndDepartment(profile, departmentPerm);

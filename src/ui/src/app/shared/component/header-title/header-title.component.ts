@@ -37,7 +37,7 @@ export class HeaderTitleComponent implements OnInit{
   }
 
   onTitleChanged() {
-    if (this.childService.isChildSelected() && !this.childService.isRoleChild(this.user)) {
+    if (this.user && this.childService.isChildSelected() && !this.childService.isRoleChild(this.user)) {
       this.fullTitle = this._title + " de " + this.childName;
     } else {
       this.fullTitle = this._title

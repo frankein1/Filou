@@ -11,21 +11,31 @@ import { ChildComponent } from '../component/child.component';
 import { SharedModule } from "../../shared/shared.module";
 import { CreateUserModalComponent } from '../component/popup/create-user-modal/create-user-modal.component';
 import { ReactiveFormsModule } from '@angular/forms';
+import {TagComponent} from "../../shared/component/tag/tag.component";
+import {LinkComponent} from "../../shared/component/link/link.component";
+import { CreateVaultModalComponent } from '../component/popup/create-vault-modal/create-vault-modal.component';
+import {ChildProCardComponent} from "../component/child-pro-card/child-pro-card.component";
+import {FamilyCardComponent} from "../component/family-card/family-card.component";
+import { UserStatusComponent } from '../component/user-status/user-status.component';
 
 registerLocaleData(localeFr);
 
 @NgModule({
   declarations: [
     ChildComponent,
-    CreateUserModalComponent
+    CreateVaultModalComponent,
+    CreateUserModalComponent,
+    ChildProCardComponent,
+    FamilyCardComponent,
+    UserStatusComponent
    ],
-  imports: [
-    CommonModule,
-    SharedModule,
-    ChildRoutingModule,
-    ReactiveFormsModule
-    
-  ],
+    imports: [
+        CommonModule,
+        SharedModule,
+        ChildRoutingModule,
+        ReactiveFormsModule
+
+    ],
   providers: [
     { provide: LOCALE_ID, useValue: 'fr' }
   ]

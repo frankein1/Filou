@@ -25,7 +25,31 @@
             "main": "src/main.ts",
             "polyfills": ["zone.js", "@angular/localize/init"],
             "tsConfig": "tsconfig.app.json",
-            "assets": ["src/favicon.svg", "src/assets", "src/env.js"],
+            "assets": [
+              "src/favicon.svg",
+              "src/assets",
+              "src/env.js",
+              {
+                "glob": "**/*",
+                "input": "src/public",
+                "output": "/public"
+              },
+              {
+                "glob": "robots.txt",
+                "input": "src/public",
+                "output": "/"
+              },
+              {
+                "glob": "sitemap.xml",
+                "input": "src/public",
+                "output": "/"
+              },
+              {
+                "glob": "site.webmanifest",
+                "input": "src/public",
+                "output": "/"
+              }
+            ],
             "styles": [
               "./node_modules/ngx-spinner/animations/ball-spin-clockwise.css",
               "./node_modules/bootstrap/dist/css/bootstrap.min.css",
@@ -39,18 +63,19 @@
               "src/scss/text.scss",
               "src/scss/position.scss",
               "src/scss/alert.scss",
-              "src/scss/checkbox.scss",
+              "src/scss/formsInput.scss",
               "src/scss/typography.scss",
               "src/scss/responsive.scss",
               "src/scss/color.scss",
-              "src/scss/spacing.scss"
+              "src/scss/spacing.scss",
+              "src/scss/select.scss"
             ],
             "stylePreprocessorOptions": {
-              "includePaths": [
-                "src/scss"
-              ]
+              "includePaths": ["src/scss"]
             },
-            "scripts": ["./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"]
+            "scripts": [
+              "./node_modules/bootstrap/dist/js/bootstrap.bundle.min.js"
+            ]
           },
           "configurations": {
             "production": {
@@ -118,9 +143,7 @@
     }
   },
   "cli": {
-    "schematicCollections": [
-      "@angular-eslint/schematics"
-    ],
+    "schematicCollections": ["@angular-eslint/schematics"],
     "analytics": false
   }
 }

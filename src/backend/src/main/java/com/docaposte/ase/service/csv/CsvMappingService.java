@@ -5,10 +5,14 @@
 
 package com.docaposte.ase.service.csv;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.docaposte.ase.manager.StructureManager;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -34,6 +38,7 @@ import com.docaposte.ase.service.ChildFamilyService;
 import com.docaposte.ase.service.ChildProfessionalService;
 import com.docaposte.ase.service.ChildService;
 import com.docaposte.ase.service.ChildStructureService;
+import com.docaposte.ase.service.PersonService;
 import com.docaposte.ase.service.ProfessionalService;
 import com.docaposte.ase.service.StructureService;
 import com.docaposte.ase.service.UserService;
@@ -52,8 +57,10 @@ public class CsvMappingService extends AbstractCsvService {
     private ChildProfessionalService childProfessionalService;
     private StructureService structureService;
     private ChildStructureService childStructureService;
+    private StructureManager structureManager;
 
     public CsvMappingService(
+            PersonService personService,
             PersonRepository personRepository,
             TransactionTemplate transactionTemplate,
             UserService userService,
@@ -62,9 +69,10 @@ public class CsvMappingService extends AbstractCsvService {
             ProfessionalService professionalService,
             ChildFamilyService childFamilyService,
             ChildStructureService childStructureService,
+            StructureManager structureManager,
             StructureService structureService,
             ChildProfessionalService childProfessionalService) {
-        super(personRepository, transactionTemplate, userService);
+        super(personService, personRepository, transactionTemplate, userService);
         this.childService = childService;
         this.familyRepository = familyRepository;
         this.childFamilyService = childFamilyService;
@@ -72,6 +80,7 @@ public class CsvMappingService extends AbstractCsvService {
         this.childProfessionalService = childProfessionalService;
         this.structureService = structureService;
         this.childStructureService = childStructureService;
+        this.structureManager = structureManager;
     }
 
     @Transactional
@@ -80,12 +89,35 @@ public class CsvMappingService extends AbstractCsvService {
 
         List<ChildMappingDto> existingMappingsFromDatabase = getExistingMappingFromDatabase(department);
 
+        // Preload all data for this department into maps to avoid N+1 queries
+        Map<String, Child> childrenByExternalId = childService.findAllByPersonDepartment(department)
+                .stream()
+                .collect(Collectors.toMap(Child::getExternalId, Function.identity()));
+
+        Map<String, Family> familiesByExternalId = familyRepository.findAllByExternalIdIsNotNullAndPersonDepartment(department)
+                .stream()
+                .collect(Collectors.toMap(Family::getExternalId, Function.identity()));
+
+        Map<String, Professional> professionalsByExternalId = professionalService.findAllByPersonDepartment(department)
+                .stream()
+                .collect(Collectors.toMap(Professional::getExternalId, Function.identity()));
+
+        // key: "childId_familyId"
+        Map<String, ChildFamily> childFamilyByKey = new HashMap<>();
+        childFamilyService.findAllByChildDepartment(department)
+                .forEach(cf -> childFamilyByKey.put(childFamilyKey(cf.getChildId(), cf.getFamilyId()), cf));
+
+        // key: "childId_professionalId"
+        Map<String, ChildProfessional> childProfByKey = new HashMap<>();
+        childProfessionalService.findAllByChildDepartment(department)
+                .forEach(cp -> childProfByKey.put(childProfKey(cp.getChildId(), cp.getProfessionalId()), cp));
+
         ReportCsvDto report = result.getReport();
         if (result.getData() != null) {
             result.getData().stream().forEach(lineNumberDto -> {
                 log.info("Processing mapping " + lineNumberDto.getData().getChildExternalId());
                 try {
-                    Child child = childService.findByExternalIdAndPersonDepartment(lineNumberDto.getData().getChildExternalId(), department);
+                    Child child = childrenByExternalId.get(lineNumberDto.getData().getChildExternalId());
 
                     if (child != null) {
                         child.setNeedNextcloudUpdate(true);
@@ -100,38 +132,35 @@ public class CsvMappingService extends AbstractCsvService {
 
                     switch (type) {
                         case EnumCsvMappingType.FAMILY:
-                            Family family =
-                                familyRepository.findByExternalIdIsNotNullAndExternalIdAndPersonDepartment(mappingCsv.getActorExternalId(), department);
+                            Family family = familiesByExternalId.get(mappingCsv.getActorExternalId());
                             if (child == null || family == null) {
                                 String message = String.format("Mapping cannot be performed because one of the objects (Child %s or Family %s) is not found.",
                                         mappingCsv.getChildExternalId(), mappingCsv.getActorExternalId());
                                 report.getErrors().add(ErrorLineCsvDto.builder().details(List.of(message)).line(lineNumberDto.getLineNumber()).build());
                                 log.warn(message);
                             } else {
-
-                                ChildFamily childFamily = childFamilyService.findByChildIdAndFamilyId(child.getChildId(), family.getFamilyId());
+                                String key = childFamilyKey(child.getChildId(), family.getFamilyId());
+                                ChildFamily childFamily = childFamilyByKey.get(key);
 
                                 if (childFamily == null) {
                                     try {
-                                        childFamily = new ChildFamily(child.getChildId(), family.getFamilyId(), mappingCsv);
-
-                                        childFamily.updateFromCsv();
+                                        childFamily = new ChildFamily(child.getChildId(), family.getFamilyId());
+                                        childFamily.createFromCsv(mappingCsv);
                                         childFamilyService.createChildFamily(childFamily);
+                                        childFamilyByKey.put(key, childFamily);
                                         child.setNeedNextcloudUpdate(true);
                                         nbMappingCreated.incrementAndGet();
                                     } catch (Exception e) {
                                         log.error("Error while creating ChildFamily {} , {}", child.getChildId(), family.getFamilyId(), e);
                                     }
                                 } else {
-                                    childFamily.setParentalAuthority(mappingCsv.getParentalAuthority() != null &&
-                                            mappingCsv.getParentalAuthority());
+                                    childFamily.updateFromCsv(mappingCsv);
                                     childFamilyService.updateChildFamily(childFamily);
                                 }
                             }
                             break;
                         case EnumCsvMappingType.PROFESSIONAL:
-                            Professional professional =
-                                    professionalService.findByExternalIdAndPersonDepartment(mappingCsv.getActorExternalId(), department);
+                            Professional professional = professionalsByExternalId.get(mappingCsv.getActorExternalId());
                             if (child == null || professional == null) {
                                 String message =
                                         String.format("Mapping cannot be performed because one of the objects (Child %s or Professional %s) is not found.",
@@ -139,13 +168,14 @@ public class CsvMappingService extends AbstractCsvService {
                                 report.getErrors().add(ErrorLineCsvDto.builder().details(List.of(message)).line(lineNumberDto.getLineNumber()).build());
                                 log.warn(message);
                             } else {
-
-                                ChildProfessional childPro = childProfessionalService.findByChildIdAndProfessionalId(child.getChildId(), professional.getId());
+                                String key = childProfKey(child.getChildId(), professional.getId());
+                                ChildProfessional childPro = childProfByKey.get(key);
 
                                 if (childPro == null) {
                                     try {
                                         childPro = new ChildProfessional(child.getChildId(), professional.getId(), true);
                                         childProfessionalService.createChildPro(childPro);
+                                        childProfByKey.put(key, childPro);
                                         child.setNeedNextcloudUpdate(true);
                                         nbMappingCreated.incrementAndGet();
                                     } catch (Exception e) {
@@ -172,6 +202,7 @@ public class CsvMappingService extends AbstractCsvService {
                                         childStructure = new ChildStructure(child.getChildId(), structure.getId());
                                         childStructure.updateFromCsv();
                                         childStructureService.createChildStructure(childStructure);
+                                        structureManager.assignChildToManagers(child, structure);
                                         nbMappingCreated.incrementAndGet();
                                     } catch (Exception e) {
                                         log.error("Error while creating ChildStructure {} , {}", child.getChildId(), structure.getId(), e);
@@ -194,6 +225,14 @@ public class CsvMappingService extends AbstractCsvService {
         }
         report.setNbElementsCreated(nbMappingCreated.get());
         report.setNbElementsUpdated(existingMappingsFromDatabase.size());
+    }
+
+    private static String childFamilyKey(Long childId, Long familyId) {
+        return childId + "_" + familyId;
+    }
+
+    private static String childProfKey(Long childId, Long professionalId) {
+        return childId + "_" + professionalId;
     }
 
     private void removeMissingMappings(List<ChildMappingDto> existingMappingsFromDatabase, Department department) {
@@ -232,3 +271,4 @@ public class CsvMappingService extends AbstractCsvService {
         return mappingList;
     }
 }
+

@@ -5,11 +5,11 @@ SPDX-FileContributor: La Manufacture
 SPDX-License-Identifier: AGPL-3.0-only
 -->
 
-<div *ngIf="files.length == 0" class="container upload-section-empty rounded p-4 mb-3 text-center" app-drag-and-drop 
-        (fileDropped)="onFileDropped($event)">
-    <input type="file" #fileDropRef id="fileDropRef" multiple
-        (change)="onFileBrowsed($event.target.files)" [disabled]="disabled"/>
-    <img class="body-small-bold fs-5" alt="title-icon" src="assets/images/document/icon-file.svg"/>
+<div *ngIf="files.length == 0" class="container upload-section-empty rounded p-4 mb-3 text-center" app-drag-and-drop
+    (fileDropped)="onFileDropped($event)">
+    <input class="cursor-pointer" type="file" #fileDropRef id="fileDropRef" multiple (change)="onFileBrowsed($event.target.files)"
+        [disabled]="disabled" />
+    <img class="body-small-bold fs-5" alt="title-icon" src="assets/images/document/icon-file.svg" />
     <p class="body-small-bold mb-1 mt-2">Déposez vos fichiers ici</p>
     <small class="text-muted">Formats acceptés: {{allowedExtensionsFinal}}</small>
     <div>
@@ -24,25 +24,23 @@ SPDX-License-Identifier: AGPL-3.0-only
 </div>
 
 
-<div *ngIf="files.length > 0" class="container upload-section rounded  mb-3 text-center" app-drag-and-drop 
-      (fileDropped)="onFileDropped($event)">
-    <input type="file" #fileDropRef id="fileDropRef" multiple
-            class="d-none"
-            (change)="onFileBrowsed($event.target.files)" [disabled]="disabled"/>
+<div *ngIf="files.length > 0" class="container upload-section rounded  mb-3 text-center" app-drag-and-drop
+    (fileDropped)="onFileDropped($event)">
+    <input type="file" #fileDropRef id="fileDropRef" multiple class="d-none"
+        (change)="onFileBrowsed($event.target.files)" [disabled]="disabled" />
     <div class="d-block text-start fs-5 mt-1">
         <span>{{files.length}} / 10 fichiers</span>
     </div>
     <div class="container mt-3">
         <div class="row g-3 d-flex flex-wrap justify-content-center">
-            <div *ngFor="let upload of files; let i = index" 
-                 class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3 d-flex">
+            <div *ngFor="let upload of files; let i = index" class="col-12 col-sm-6 col-md-4 col-lg-3 col-xl-3 d-flex">
                 <div class="file-card rounded">
                     <div class="d-flex justify-content-end pe-2 ">
                         <i class="bi bi-x fs-2 cursor-pointer" (click)="deleteFile(i)"></i>
                     </div>
                     <div class="d-flex justify-content-center align-items-center mb-3">
-                        <img src="assets/images/souvenirs/{{iconType(upload)}}.svg" 
-                             alt="file-icon" class="icon-picture">
+                        <img src="assets/images/souvenirs/{{iconType(upload)}}.svg" alt="file-icon"
+                            class="icon-picture">
                     </div>
                     <div class="info mt-1" *ngIf="upload?.progress">
                         <app-progress [progress]="upload?.progress"></app-progress>
@@ -59,10 +57,10 @@ SPDX-License-Identifier: AGPL-3.0-only
             </div>
         </div>
     </div>
-    
+
     <div class="align-vh">
-        <button id="btn-add-files" *ngIf="files.length < 10" class="btn btn-tertiary align-v" 
-                [disabled]="disabled" (click)="fileDropRef.click()">
+        <button id="btn-add-files" *ngIf="files.length < 10" class="btn btn-tertiary align-v" [disabled]="disabled"
+            (click)="fileDropRef.click()">
             <i class="bi bi-plus me-1 fs-2"></i>
             <span>Ajouter des fichiers</span>
         </button>

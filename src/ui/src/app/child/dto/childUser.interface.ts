@@ -3,7 +3,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-only
 
-export interface ChildUser{
+export interface ChildUser {
     email:string;
     childId: number;
+}
+
+export interface FamilyUser {
+    email:string;
+    familyId: number;
 }

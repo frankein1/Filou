@@ -19,12 +19,16 @@ import java.util.List;
 public class OfficerDirectionDeptDto {
 
     private String childName;
+    private String firstName;
+    private String lastName;
     private Long childId;
     private List<ChildPlacementDto> placement;
+    private List<FamilyDto> parents;
     private String referentsName;
     private String city;
     private String siblingsNumber;
     private boolean isUserExists;
+    private boolean hasAcceptedTermsOfUse;
     private String age;
     private String actorType;
 }

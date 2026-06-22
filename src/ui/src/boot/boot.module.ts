@@ -16,6 +16,7 @@ import { EnvironmentConfig } from './context/environment-config';
 import { EnvironmentService } from './context/environment.service';
 import { HttpBackendClient } from './services/http-backend-client';
 import { BackgroundTaskService } from './services/background-task.service';
+import { MatomoService } from 'src/app/shared/services/matomo.service';
 
 @NgModule({
   declarations: [
@@ -33,6 +34,7 @@ import { BackgroundTaskService } from './services/background-task.service';
     EnvironmentConfig,
     EnvironmentService,
     HttpBackendClient,
+    MatomoService,
     BackgroundTaskService,
     Title,
     {

@@ -33,7 +33,8 @@ public interface UserRepository extends JpaRepository<User, Long>{
             select child.id_child as childId, u.id_user as userId,
                    person.first_name as userFirstName , person.last_name as userFamilyName,
                    profile.profile_label as userProfileLabel, profile.id_profile as userProfileId,
-                   u.nextcloud_id as nextcloudId,  profile.profile_code as userProfileCode
+                   u.nextcloud_id as nextcloudId, profile.profile_code as userProfileCode,
+                    profile.profile_type as userProfileType
             from child, "user" u
             join person person on person.id_person=u.id_person
             join profile on profile.id_profile = u.id_profile
@@ -48,4 +49,8 @@ public interface UserRepository extends JpaRepository<User, Long>{
     List<ChildUserProjection> getUsersRelatedToChildrenList(@Param("childrenIds") Set<Long> childrenIds);
 
     User findByPerson(Person person);
+
+    void deleteByPersonId(Long id);
+
+    User getByPersonId(Long id);
 }

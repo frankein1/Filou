@@ -47,25 +47,35 @@ public class NotificationScheduler {
     @Scheduled(cron = "${app.scheduler.notification.cron}")
     @SchedulerLock(name = "SEND_NOTIFICATION", lockAtLeastFor = "1m", lockAtMostFor = "1m")
     public void sendNotifications() {
-        if (!schedulerNotifEnabled) {
-            log.warn("Notification scheduler for notification disabled");
-            return;
-        }
-        log.info("Start scheduler to send notifications");
-        List<NotificationDto> notifs = notificationService.getNotificationsToSend();
-        log.info("There are {} notifications to send", notifs.size());
-
-        notifs.forEach(notif -> {
-            try {
-                NotificationParams params = buildParams(notif);
-                notificationService.process(notif.getNotificationId(), params);
-                log.info("Notification sent id = {}", notif.getNotificationId());
-            } catch (Exception e) {
-                notificationService.setStatus(notif.getNotificationId(), NotificationStatus.ERROR);
-                log.error("Error processing notification id : " + notif.getNotificationId() ,e);
+        try {
+            if (!schedulerNotifEnabled) {
+                log.warn("Notification scheduler for notification disabled");
+                return;
             }
-        });
-        log.info("Finished scheduler to send notifications");
+            log.info("Start scheduler to send notifications");
+            List<NotificationDto> notifs = notificationService.getNotificationsToSend();
+            log.info("There are {} notifications to send", notifs.size());
+
+            notifs.forEach(notif -> {
+                try {
+                    log.info("Preparing to send notifiation id = {}", notif.getNotificationId());
+                    NotificationParams params = buildParams(notif);
+                    //no vault_creation, empty notifStatus
+                    notificationService.filterAndProcess(notif.getNotificationId(), params);
+                    log.info("Notification sent id = {}", notif.getNotificationId());
+                } catch (Exception e) {
+                    log.error("Error processing notification id : " + notif.getNotificationId() ,e);
+                    try {
+                        notificationService.setStatus(notif.getNotificationId(), NotificationStatus.ERROR);
+                    } catch (Exception ex) {
+                        log.error("Error while setting notification to error status", ex);
+                    }
+                }
+            });
+            log.info("Finished scheduler to send notifications");
+        } catch (Exception e2) {
+            log.error("Error sending notifications", e2);
+        }
     }
 
     private NotificationParams buildParams(NotificationDto notif) throws KeycloakException {

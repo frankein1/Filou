@@ -33,4 +33,6 @@ public interface FamilyRepository extends JpaRepository<Family, Long> {
     Family findByPerson(Person person);
 
     Family findByExternalIdIsNotNullAndExternalIdAndPersonDepartment(String externalId, Department department);
+
+    List<Family> findAllByExternalIdIsNotNullAndPersonDepartment(Department department);
 }

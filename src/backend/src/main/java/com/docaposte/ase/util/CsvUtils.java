@@ -31,10 +31,12 @@ public class CsvUtils {
     public static final String EMAIL_REGEX = "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,30}$";
     public static final String EMAIL_REGEX_NULLABLE = "^$|^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,30}$";
     public static final String EMAIL_ERROR_MESSAGE = "must match email format";
-    public static final String PHONE_REGEX = "^$|^\\d{5,15}$";
-    public static final String PHONE_ERROR_MESSAGE = "must be between 5 and 15 characters";
+    public static final String PHONE_REGEX = "^$|^(\\d{2}[ .-]?){4}\\d{2}$";
+    public static final String PHONE_ERROR_MESSAGE = "it must be empty or written as pairs of digits, optionally separated by spaces, dots, or hyphens";
     public static final String SOCIAL_SECURITY_NUMBER_REGEX = "^$|^\\d{15}$";
     public static final String SOCIAL_SECURITY_NUMBER_ERROR_MESSAGE = "must be exactly 15 characters";
+    public static final String NAME_REGEX = "^[\\p{L}][\\p{L} \\-']*$";
+    public static final String NAME_ERROR_MESSAGE = "must start with a letter and contain only letters, spaces, hyphens or apostrophes";
 
     public Map<String, byte[]> extractZipFile(byte[] zipFile) throws IOException {
 

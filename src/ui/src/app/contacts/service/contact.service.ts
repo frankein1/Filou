@@ -51,6 +51,7 @@ export class ContactService {
     }
 
     setCategoryToShow(category: FilterEnum) {
+        //console.log("NEW CATEGORY TRIGGERED FROM SERVICE -> " + category);
         this.currentCategoryToShow.next(category);
     }
 

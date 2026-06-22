@@ -6,6 +6,7 @@
 package com.docaposte.ase.config.security;
 
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -25,7 +26,7 @@ public class SecurityUserDto extends JwtAuthenticationToken {
     UserDto userDto;
     String clientId;
 
-    public SecurityUserDto(Jwt jwt, List<String> permissions) {
+    public SecurityUserDto(Jwt jwt, Set<String> permissions) {
         super(jwt, permissions.stream().map(r -> new SimpleGrantedAuthority(r.toUpperCase())).collect(Collectors.toList()));
     }
 }

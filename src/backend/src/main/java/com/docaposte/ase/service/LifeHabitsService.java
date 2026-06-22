@@ -8,6 +8,7 @@ package com.docaposte.ase.service;
 import org.apache.commons.lang3.SerializationUtils;
 import org.springframework.stereotype.Service;
 
+import com.docaposte.ase.dto.ChildDto;
 import com.docaposte.ase.dto.UserDto;
 import com.docaposte.ase.dto.lifehabits.HabitsDto;
 import com.docaposte.ase.dto.lifehabits.HygieneDto;
@@ -17,7 +18,6 @@ import com.docaposte.ase.entity.LifeHabits;
 import com.docaposte.ase.enums.EnumPermission;
 import com.docaposte.ase.repository.LifeHabitsRepository;
 import com.docaposte.ase.util.PermissionUtils;
-import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -150,8 +150,8 @@ public class LifeHabitsService {
         return habits;
     }
 
-    public HabitsDto getHabitsData(Long childId, UserDto userDto) {
-        LifeHabits lifeHabits = lifeHabitsRepository.findByChildId(childId);
+    public HabitsDto getHabitsData(ChildDto childDto, UserDto userDto) {
+        LifeHabits lifeHabits = lifeHabitsRepository.findByChildId(childDto.getChildId());
         if (lifeHabits != null) {
             HabitsDto habitsData = SerializationUtils.clone(lifeHabits.getHabitsData());
             if (!PermissionUtils.hasPermission(userDto, EnumPermission.SLEEP_VIEW)) {

@@ -19,12 +19,19 @@ import java.util.List;
 public class ReferentDto {
 
     private String childName;
+    private String firstName;
+    private String lastName;
     private Long childId;
     private List<ChildPlacementDto> childPlacement;
+    private List<FamilyDto> parents;
     private String parentsName;
     private String siblingsName;
     private boolean isCollapsed;
     private boolean isUserExists;
+    private Boolean hasAcceptedTermsOfUse;
     private String emailUser;
     private String age;
+    private String birthDate;
+    private String vaultCreationStatus;
+    private String vaultTransferStatus;
 }

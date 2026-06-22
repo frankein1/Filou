@@ -18,10 +18,10 @@ export class AgendaUtilsService{
         private translate: TranslateService
     ) {
     }
-    getBadgeEvent(event: EventInput) {
+    getColorFromEvent(event: EventInput) {
         if (event?.extendedProps?.categories[0] === undefined){return 'badge-other';}
         const convertedCategories = event?.extendedProps?.categories[0];
-        return 'badge-' + convertedCategories.toLowerCase();
+        return convertedCategories.toLowerCase();
     }
 
     getAgendaCategory(event: EventInput) {

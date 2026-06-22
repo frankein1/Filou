@@ -6,12 +6,12 @@
     "add": "Ajouter",
     "delete": "Supprimer",
     "addEnca": "Ajouter un encadrant",
-    "addAssist": "Ajouter un assistant familial",
+    "addProfessional": "Ajouter un professionnel",
     "haut": "Haut de la page",
     "logout": "Déconnexion"
   },
   "leftMenu": {
-    "title": "Plateforme Le Fil",
+    "title": "Plateforme ASE",
     "acceuil": "Accueil",
     "profilenfant": "Profil enfant",
     "enfants": "Enfants",
@@ -29,20 +29,10 @@
     "deconnexion": "Déconnexion",
     "back": "Quitter l'espace enfant"
   },
-  "popupStructure": {
-    "titre": "Type d'organisation",
-    "text1": "Sélectionnez le type de votre organisation pour terminer la configuration de votre espace :",
-    "encadrents": "Encadrants",
-    "assistFamil": "Assistants familliaux",
-    "enfants": "Enfants"
-  },
-  "popupEducateur": {
-    "titre": "Ajouter un éducateur",
-    "titreAssis": "Ajouter un assistant familial",
-    "titreEdit": "Modifier un éducateur",
-    "titreEditAssis": "Modifier un assistant familial",
-    "msgInfo": "Lorsque vous ajoutez un éducateur, son compte sera créé et il devra l'activer via un lien reçu par e-mail.",
-    "msgInfoAssist": "Lorsque vous ajoutez un assistant familial, son compte sera créé et il devra l'activer via un lien reçu par e-mail.",
+  "popupProfessional": {
+    "titre": "Ajouter un professionnel",
+    "titreEdit": "Modifier un professionnel",
+    "msgInfo": "Lorsque vous ajoutez un professionnel, son compte sera créé et il devra l'activer via un lien reçu par e-mail.",
     "informationsPersonnelles": "Informations personnelles",
     "prenom": "Prénom",
     "nom": "Nom",
@@ -113,7 +103,7 @@
         "etablissement": "Nom",
         "address": "Adresse",
         "phone": "Téléphone",
-        "linkPronote": "Lien Pronote",
+        "linkPronote": "Lien établissement scolaire",
         "option": "Options",
         "course": "Classe",
         "prescola": "Périscolaire",
@@ -439,7 +429,7 @@
       "membreetab": "Membres de l'établissement",
       "adresse": "Adresse",
       "telephone": "Téléphone",
-      "lien": "Lien PRONOTE",
+      "lien": "Lien établissement scolaire",
       "class": "Classe",
       "options": "Options",
       "cantine": "Cantine",
@@ -590,6 +580,20 @@
     "popupCreateUser": {
       "title": "Création du compte de ",
       "email": "Adresse e-mail"
+    },
+    "popupCreateVault": {
+        "title": "Création du coffre-fort de ",
+        "createButton": "Créer le coffre-fort",
+        "lastName": "Nom de famille",
+        "firstName": "Prénom",
+        "dateOfBirth": "Date de naissance",
+        "phoneNumber": "Numéro de téléphone"
+    },
+    "popupTransferVault": {
+      "title": "Confirmation de transfert vers le coffre-fort de ",
+      "description": "Vous êtes sur le point de transférer les données de l'enfant vers son coffre-fort numérique. Cette action peu prendre du temps et est irréversible.",
+      "consentButton": "Confirmer la demande de transfert",
+      "cancelButton": "Annuler"
     }
   },
   "agenda": {
@@ -628,8 +632,80 @@
     "aide": {
       "title": "Aide et contacts",
       "comment": "Trouver des informations, comprendre la plateforme et demander de l'aide",
+      "fichesPratiques": {
+        "title": "Fiches pratiques",
+        "description": "Un doute sur le fonctionnement de l'un des services proposés ? Les fiches pratiques sont là pour répondre aux questions les plus fréquentes",
+        "link": "Télécharger la fiche pratique",
+        "list": {
+          "title": {
+            "connexion": "Connexion",
+            "creationCompte": "Création de compte",
+            "bureau": "Bureau France services",
+            "cra": "Compte-rendu d'activité (agents)",
+            "suiviActivite": "Suivi d'activité",
+            "webconference": "Webconférence",
+            "aide": "Aide",
+            "administrationPlus": "Administration +",
+            "viderLeCache": "Vider le cache de son navigateur"
+          },
+          "description": {
+            "connexion": " : se connecter, réinitialiser son mot de passe ou débloquer son compte",
+            "creationCompte": " : créer un nouveau compte utilisateur en toute autonomie",
+            "bureau": " : trouver de l'information en un clin d'oeil sur l'ensemble des sites de référence.",
+            "cra": " : saisir votre activité France services à chaque demande",
+            "suiviActivite": " : consulter l'activité détaillée des France services",
+            "webconference": " : l'ensemble des fiches pratiques pour lancer une webconférence",
+            "aide": " : comprendre comment contacter l'équipe d'animation France services en cas de question",
+            "administrationPlus": " : contacter un partenaire national pour une situation bloquante et/ou urgente",
+            "viderLeCache": " : s'assurer d'utiliser la dernière version de la plateforme."
+          }
+        }
+      },
+      "comingSoon": {
+        "title": "Bientôt sur vos écrans...",
+        "description": "La plateforme France services n'en est qu'à ses premiers pas : de nouvelles fonctionnalités, pour les agents, les référents accessibilités et les partenaires vont enrichir la plateforme dans les prochains mois.",
+        "button": "CONSULTER LA FEUILLE DE ROUTE DE LA PLATEFORME FRANCE SERVICES"
+      },
       "contact": {
-        "title": "Contacts"
+        "title": "Contacts",
+        "titleAnim": "Animateurs départementaux",
+        "titleAnimSingl": "Animateur départemental",
+        "description": "Les animateurs départementaux France services sont vos interlocuteurs de proximité pour vous accompagner dans vos missions :",
+        "descriptionSingl": "L'animateur départemental France services est votre interlocuteur de proximité pour vous accompagner dans vos missions :",
+        "descriptionZero": "Aucun animateur départemental n'a été renseigné dans votre secteur.",
+        "list": {
+          "title": {
+            "support": "Support technique",
+            "desc": "Si vous rencontrez un problème technique (ex : sur la saisie d'un accompagnement qui ne fonctionne pas, un problème de connexion, un message d'erreur que vous ne comprenez pas etc.), vous pouvez contacter l'équipe support via le formulaire ci-dessous.",
+            "email": "Par e-mail",
+            "responseDelay": "Nos équipes accuseront réception de votre demande puis vous répondront sous ",
+            "cinqueJ": "5 jours ouvrés."
+          },
+          "description": {
+            "tel": " : chaque lundi et vendredi de 10h à 12h, vous pouvez contacter directement l'équipe d'animation au numéro suivant :",
+            "email": " : posez une question par e-mail à l'équipe d'animation et obtenez une réponse dans les 48h."
+          },
+          "link": {
+            "email": "Nous écrire par e-mail",
+            "formulaire": "REMPLIR LE FORMULAIRE",
+            "voiranim": "voir la liste de tous les animateurs"
+          }
+        }
+      },
+      "sav": {
+        "title": "SAV France services",
+        "description": "SAV France services, c'est une courte vidéo réalisée chaque semaine par l'équipe d'animation de la Banque des Territoires. Cela donne l'occasion de revenir sur des questions des agents fréquemment identifiées et sur les fonctionnalités à venir.",
+        "link": "Consulter les derniers SAV"
+      },
+      "faq": {
+        "title": "FAQ interactive",
+        "description": "Dans cette FAQ vous trouverez la réponse à toutes les questions que vous vous posez sur France services. Disponible en ligne et régulièrement mise à jour, elle est un support d'aide incontournable de France services.",
+        "link": "Accéder à la FAQ interactive"
+      },
+      "notice": {
+        "title": "Notice du compte-rendu d'activité",
+        "description": "Afin de vous accompagner dans la complétion de votre activité sur la Plateforme France services, une notice du compte-rendu est mise à votre disposition sur Osmose. Elle est également disponible sur cette page.",
+        "link": "Télécharger la notice"
       }
     },
     "SupportN1": {
@@ -639,6 +715,7 @@
         "topic": "Thématique",
         "help-request": "Que pouvons-nous faire pour vous aider aujourd'hui ?",
         "detailed-description": "Description détaillée de la demande",
+        "france-service": "France services",
         "department": "Département",
         "email": "Adresse e-mail",
         "phone": "Numéro de téléphone",
@@ -655,8 +732,64 @@
         "fileFormatError": "Le format du fichier n'est pas pris en charge."
       }
     },
+    "header": {
+      "historiqueActivite": "Mes saisies",
+      "cra": "Nouveau compte-rendu",
+      "craV2": "Nouveau compte-rendu version2",
+      "AI": "Accompagnement individuel",
+      "PE": "Permanence d'un partenaire",
+      "AOFS": "Atelier organisé en France services",
+      "DI": "Demande d'informations",
+      "AOLS": "Accès à un ordinateur en libre service",
+      "webConference": "Webconférence",
+      "monEquipe": {
+        "title": "Accéder à mon équipe",
+        "label": "Mon équipe"
+      },
+      "monEquipePartenaire": "Mon équipe partenaire",
+      "administrationTDB": "Administration",
+      "deconnecter": "Se déconnecter",
+      "suiviActivite": {
+        "title": "Consulter l'activité détaillée des France services",
+        "label": "Suivi d'activité",
+        "activitesDetaillees": {
+          "title": "Suivre l'activité des France services",
+          "label": "Activités détaillées"
+        },
+        "syntheseNationale": {
+          "title": "Outil de pilotage au niveau national",
+          "label": "Synthèse nationale"
+        }
+      },
+      "communauteFs": "Communauté France services",
+      "outilsCommunication": "Vos outils numériques",
+      "aide": "Aide et contacts",
+      "monProfil": "Mon profil",
+      "monCompte": "Mon compte",
+      "maStructure": "Ma France services"
+    },
     "mentionsLegales": {
-      "title": "Mentions Légales"
+      "title": "Mentions Légales",
+      "p1-1": "Le site internet ",
+      "p1-2": "https://ase-rctv0.doca-easi.fr",
+      "p1-3": " est édité par la Caisse des Dépôts et Consignations (Caisse des Dépôts), établissement spécial créé par la loi du 28 avril 1816 et codifié aux articles L518-2 et suivants du Code Monétaire et Financier, dont le siège est au 56, rue de Lille Paris 7ème.",
+      "p2": "Le directeur de la publication du site Internet est Eric Lombard.",
+      "p3": "La gestion du site internet est assurée par la Caisse des Dépôts, Direction de la Communication du groupe Caisse des Dépôts",
+      "p4-1": "56, rue de Lille",
+      "p4-2": "75356 Paris 07 SP",
+      "p4-3": "Tél : 01 58 50 00 00",
+      "p5": "L'hébergement du site internet est assuré par le GIE ICDC",
+      "p6-1": "16, rue Berthollet",
+      "p6-2": "94114 Arcueil",
+      "p6-3": "Tél : 01 58 50 56 56",
+      "p7": "Conception graphique et ergonomie du Site :",
+      "p8-1": "Caisse des Dépôts",
+      "p8-2": "Direction de la communication",
+      "p8-3": "56, rue de Lille",
+      "p8-4": "75007 Paris",
+      "p8-5": "Tél : 01 58 50 16 50",
+      "p9-1": "En cas de problème dans l'utilisation du site merci de contacter l'équipe d'animation France services de la Banque des Territoires à l'adresse suivante : ",
+      "p9-2": "support-france-services@docapost-bpo.com"
     },
     "footer": {
       "matricule": "Matricule de votre structure : ",
@@ -672,14 +805,1741 @@
       "title": "Webconférence",
       "comment": "Organiser des webconférences en quelques clics"
     },
+    "conditionsGenerales": {
+      "title": "Conditions générales d'utilisation",
+      "titleContent": "CONDITIONS GENERALES D'UTILISATION DU PORTAIL FRANCE SERVICES",
+      "urlFs": "https://ase-rctv0.doca-easi.fr",
+      "cp": "Voir les Conditions générales d'utilisation"
+    },
+    "gestionDonneesCookies": {
+      "title": "Politique de Gestion des données & Cookies",
+      "titleContent": "POLITIQUE DE GESTION DES DONNEES & DES COOKIES TYPE DU PORTAIL FRANCE SERVICES",
+      "urlFs": "https://ase-rctv0.doca-easi.fr",
+      "pdp": "Voir la politique de confidentialité",
+      "cookies": "Voir la politique cookie"
+    },
     "notice": {
       "title": "Notice",
       "titleContent": "NOTICE D'INFORMATION SUR LA PROTECTION DES DONNEES PERSONNELLES"
     }
   },
+  "modals": {
+    "authenticationUserLocked": {
+      "title": "Votre compte est verrouillé",
+      "content": "Vous allez recevoir par e-mail un mot de passe temporaire afin de déverrouiller votre compte",
+      "buttons": [
+        {
+          "buttonText": "OK",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionCreatedAgentFs": {
+      "content": "Votre demande de création de compte a bien été prise en compte. Elle doit désormais être validée par les membres de la France services concernée.",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionAlreadyExisting": {
+      "title": "Vous avez déjà un compte utilisateur sur la plateforme France services",
+      "content": "Souhaitez-vous recevoir un e-mail pour réinitialiser votre mot de passe ou vous connecter en retournant à l'espace de connexion ?",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        },
+        {
+          "buttonText": "Réinitialiser mon mot de passe",
+          "redirectPath": "/mot-de-passe-oublie"
+        },
+        {
+          "buttonText": "Annuler",
+          "redirectPath": ""
+        }
+      ]
+    },
+    "demandeInscriptionAccountLocked": {
+      "title": "Votre compte est désactivé",
+      "content": "Pour le réactiver, veuillez vous rapprocher de l'équipe d'animation France services.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "demandeInscriptionDuplicateAgentFs": {
+      "title": "Une demande de création de compte est déjà formulée pour cette adresse e-mail.",
+      "content": "Veuillez vous rapprocher des membres de votre France services pour validation de votre compte.",
+      "buttons": [
+        {
+          "buttonText": "OK",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionCreatedAgentMsap": {
+      "content": "Votre demande de création de compte a bien été prise en compte. Elle doit désormais être validée par les membres de la MSAP concernée.",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionAlreadyExistingAgentMsap": {
+      "title": "Vous avez déjà un compte utilisateur sur la plateforme MSAP",
+      "content": "Souhaitez-vous recevoir un e-mail pour réinitialiser votre mot de passe ou vous connecter en retournant à l'espace de connexion ?",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        },
+        {
+          "buttonText": "Réinitialiser mon mot de passe",
+          "redirectPath": "/mot-de-passe-oublie"
+        },
+        {
+          "buttonText": "Annuler",
+          "redirectPath": ""
+        }
+      ]
+    },
+    "demandeInscriptionDuplicateAgentMsap": {
+      "title": "Une demande de création de compte est déjà formulée pour cette adresse e-mail.",
+      "content": "Veuillez vous rapprocher des membres de votre MSAP pour validation de votre compte.",
+      "buttons": [
+        {
+          "buttonText": "OK",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionAgentFieldsNotValid": {
+      "title": "Champs de saisies invalides",
+      "content": "Certaines saisies ne sont pas conformes. Veuillez vérifier les champs relatifs à votre nom, prénom, adresse email.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "demandeInscriptionAgentMSAPFieldsNotValid": {
+      "title": "Champs de saisies invalides",
+      "content": "Certaines saisies ne sont pas conformes. Veuillez vérifier les champs relatifs à votre nom, prénom, adresse email et votre MSAP.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "demandeInscriptionPatenaireFieldsNotValid": {
+      "title": "Champs de saisies invalides",
+      "content": "Certaines saisies ne sont pas conformes. Veuillez vérifier les champs relatifs à votre nom, prénom, adresse email, partenaire, region et votre commentaire.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "demandeInscriptionPiloteFieldsNotValid": {
+      "title": "Champs de saisies invalides",
+      "content": "Certaines saisies ne sont pas conformes. Veuillez vérifier les champs relatifs à votre nom, prénom, email, collectivite locale et votre commentaire.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "demandeInscriptionCreatedPartenaire": {
+      "content": "Votre demande de création de compte a bien été prise en compte. Elle doit désormais être validée par vos responsables nationaux.",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionDuplicatePartenaire": {
+      "title": "Une demande de création de compte est déjà formulée pour cette adresse e-mail.",
+      "content": "Veuillez vous rapprocher de vos responsables nationaux, pour validation de votre compte.",
+      "buttons": [
+        {
+          "buttonText": "OK",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionCreatedPartenaireValideur": {
+      "content": "Votre demande de création de compte a bien été prise en compte. Elle doit désormais être validée par les autres responsables nationaux.",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionDuplicatePartenaireValideur": {
+      "title": "Une demande de création de compte est déjà formulée pour cette adresse e-mail.",
+      "content": "Veuillez vous rapprocher des autres responsables nationaux, pour validation de votre compte.",
+      "buttons": [
+        {
+          "buttonText": "OK",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionCreatedPilote": {
+      "content": "Votre demande de création de compte a bien été prise en compte. Elle doit désormais être validée par l'équipe d'animation France services.",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "demandeInscriptionDuplicatePilote": {
+      "title": "Une demande de création de compte est déjà formulée pour cette adresse e-mail.",
+      "content": "Veuillez vous rapprocher des Référents accessibilités en Préfecture pour validation de votre compte.",
+      "buttons": [
+        {
+          "buttonText": "OK",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "mesSaisiesDeleteCompteRendu": {
+      "title": "Suppression du compte-rendu d'activité",
+      "content": "Confirmez-vous la suppression de cette saisie ? Cette action est irréversible.",
+      "buttons": [
+        {
+          "buttonText": "Annuler"
+        },
+        {
+          "buttonText": "Confirmer"
+        }
+      ]
+    },
+    "mesSaisiesNotDeleteCompteRendu": {
+      "title": "Suppression du compte-rendu d'activité",
+      "content": "La suppression d'un compte-rendu d'activité dont la saisie est supérieure à un mois est impossible.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "mesRattachementsCannotDeleteLastMaison": {
+      "title": "La suppression de ce rattachement n'est pas possible.",
+      "content": "Vous ne pouvez pas supprimer votre dernier rattachement à une structure. Si vous quittez votre poste, nous vous invitons à désactiver votre compte dans l'espace de gestion de votre profil (Mon compte).",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "monEquipeAcceptDemandeInscriptionFS": {
+      "title": "Cet agent fait partie de votre France services.",
+      "content": "Souhaitez-vous valider cette demande ? Cette action est irréversible",
+      "buttons": [
+        {
+          "buttonText": "Accepter la demande"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "monEquipeRejectDemandeInscriptionFS": {
+      "title": " Cet agent ne fait pas partie de votre France services",
+      "content": "Souhaitez-vous refuser cette demande ?",
+      "buttons": [
+        {
+          "buttonText": "Refuser la demande"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "monEquipeAcceptDemandeInscriptionMsap": {
+      "title": "Cet agent fait partie de votre MSAP",
+      "content": "Souhaitez-vous valider cette demande ? Cette action est irréversible.",
+      "buttons": [
+        {
+          "buttonText": "Accepter la demande"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "monEquipeRejectDemandeInscriptionMsap": {
+      "title": " Cet agent ne fait pas partie de votre MSAP",
+      "content": "Souhaitez-vous refuser cette demande ?",
+      "buttons": [
+        {
+          "buttonText": "Refuser la demande"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "monEquipeAcceptDemandeInscriptionPartenaire": {
+      "title": "Cet utilisateur fait partie de votre équipe.",
+      "content": "Souhaitez-vous valider cette demande ? Cette action est irréversible",
+      "buttons": [
+        {
+          "buttonText": "Accepter la demande"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "monEquipeRejectDemandeInscriptionPartenaire": {
+      "title": "Cet utilisateur ne fait pas partie de votre équipe.",
+      "content": "Souhaitez-vous refuser cette demande ?",
+      "buttons": [
+        {
+          "buttonText": "Refuser la demande"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "fsHabilitéAuReseau": {
+      "title": "Création d'une habilitation réseau",
+      "content": "Cette habilitation existe déja pour ce réseau.Cette action ne peut aboutir",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "adminAcceptDemandeInscriptionPilote": {
+      "title": "Cet utilisateur fait partie de l'équipe Pilote.",
+      "content": "Souhaitez-vous valider cette demande ? Cette action est irréversible",
+      "buttons": [
+        {
+          "buttonText": "Accepter la demande"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "adminRejectDemandeInscriptionPilote": {
+      "title": "Cet utilisateur ne fait pas partie de l'équipe Pilote.",
+      "content": "Souhaitez-vous refuser cette demande ?",
+      "buttons": [
+        {
+          "buttonText": "Refuser la demande"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "motDePasseExpirePasswordChanged": {
+      "title": "Confirmation",
+      "content": "Votre nouveau mot de passe a bien été enregistré. Vous pouvez à présent entrer votre adresse e-mail et votre nouveau mot de passe.",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/"
+        }
+      ]
+    },
+    "technicalPasswordError": {
+      "title": "Renouvellement du mot de passe",
+      "content": "Votre demande de création de compte n'a pas pu être validée. Nous vous invitons donc à renouveler immédiatement votre demande en cliquant sur le bouton valider ou à effectuer une nouvelle demande ultérieurement. Veuillez nous excuser de la gêne occasionnée.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "userPasswordChanged": {
+      "title": "Confirmation",
+      "content": "Votre nouveau mot de passe a bien été enregistré. Vous pouvez à présent entrer votre adresse e-mail et votre nouveau mot de passe.",
+      "buttons": [
+        {
+          "buttonText": "Se connecter"
+        }
+      ]
+    },
+    "motDePasseOublieAskForReset": {
+      "title": "Confirmation",
+      "content": "Merci ! Si cette adresse e-mail correspond bien à un compte utilisateur France services, vous recevrez un e-mail de réinitialisation de mot de passe dans quelques minutes.",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "reinitialisationMotDePasseSucceeded": {
+      "title": "Confirmation",
+      "content": "Votre mot de passe a été réinitialisé",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        }
+      ]
+    },
+    "reinitialisationMotDePasseInvalidToken": {
+      "title": "Lien non valide",
+      "content": "Désolé, ce lien de modification du mot de passe n'est pas valide. Merci de recommencer votre demande de réinitialisation de mot de passe.",
+      "buttons": [
+        {
+          "buttonText": "Se connecter",
+          "redirectPath": "/espace/bureau"
+        },
+        {
+          "buttonText": "Réinitialiser mon mot de passe",
+          "redirectPath": "/mot-de-passe-oublie"
+        }
+      ]
+    },
+    "modalsMonCompte": {
+      "annuler": {
+        "title": "Annulation des modifications",
+        "content": "Souhaitez-vous annuler vos modifications ? Cette action est irréversible.",
+        "buttons": [
+          {
+            "buttonText": "Confirmer"
+          },
+          {
+            "buttonText": "Retour"
+          }
+        ]
+      },
+      "sauvegarder": {
+        "title": "Sauvegarde des modifications",
+        "content": "Souhaitez-vous confirmer la sauvegarde de vos modifications ? Cette action est irréversible.",
+        "buttons": [
+          {
+            "buttonText": "Confirmer"
+          },
+          {
+            "buttonText": "Annuler"
+          }
+        ]
+      },
+      "desactiver": {
+        "title": "Désactivation de votre compte",
+        "content": "Souhaitez-vous confirmer votre demande de désactivation ? Vous allez être immédiatement déconnecté(e) de la plateforme sans possibilité de vous reconnecter.",
+        "buttons": [
+          {
+            "buttonText": "Confirmer"
+          },
+          {
+            "buttonText": "Annuler"
+          }
+        ]
+      },
+      "supprimerLastUser": {
+        "title": "Demande de détachement non réalisable",
+        "content": "Votre détachement à cette structure ne peut être effectué car aucun autre agent n'y est rattaché.",
+        "buttons": [
+          {
+            "buttonText": "OK"
+          }
+        ]
+      },
+      "supprimerRattachement": {
+        "title": "Confirmation",
+        "content": "Vous ne souhaitez plus être rattaché(e) à cette structure ? En confirmant, vous aurez toujours la possibilité de demander de nouveau à être rattaché(e) à cette structure.",
+        "buttons": [
+          {
+            "buttonText": "Confirmer"
+          },
+          {
+            "buttonText": "Annuler"
+          }
+        ]
+      },
+      "ajouterRattachement": {
+        "title": "Demande de rattachement à une autre structure",
+        "content": "Veuillez sélectionner la structure à laquelle vous souhaitez être rattaché(e).",
+        "choices": {
+          "fs": {
+            "label": "Je souhaite sélectionner une France services",
+            "placeholder": "Choisissez une France services",
+            "aucuneFs": "Aucune France services"
+          },
+          "msap": {
+            "label": "Je souhaite sélectionner une Maison de Services Au Public",
+            "placeholder": "Choisissez une MSAP",
+            "aucuneMsap": "Aucune MSAP"
+          }
+        },
+        "buttons": {
+          "valider": "Valider",
+          "annuler": "Annuler"
+        }
+      },
+      "demandeRattachementDoublon": {
+        "title": "Vous avez déjà effectué une demande de rattachement pour cette structure",
+        "content": "Une demande est en cours ou a été traitée par les membres de l'équipe de cette structure. Si cette demande ne figure pas dans le formulaire de gestion de vos rattachements, veuillez vous rapprocher de l'équipe d'animation France services (coordonnées de contact en bas de la page Aide).",
+        "buttons": [
+          {
+            "buttonText": "OK"
+          }
+        ]
+      }
+    },
+    "maStructure": {
+      "informations": {
+        "duplicateServices": {
+          "title": "Autres services réalisés au sein du site",
+          "content": "Attention, un ou plusieurs services figurent déjà dans votre liste ou sont en cours d'ajout. La sauvegarde ne peut être effectuée.",
+          "buttons": [
+            {
+              "buttonText": "OK"
+            }
+          ]
+        },
+        "updateStructures": {
+          "title": "Import des fichiers structures",
+          "content": "Un mail vous sera envoyé d'ici quelques minutes",
+          "buttons": [
+            {
+              "buttonText": "OK"
+            }
+          ]
+        },
+        "error": {
+          "title": "Import des fichiers structures",
+          "content": "Votre fichier contient des erreurs",
+          "buttons": [
+            {
+              "buttonText": "OK"
+            }
+          ]
+        }
+      },
+      "horaires": {
+        "overlappingError": {
+          "title": "Erreur lors de la sauvegarde",
+          "content": "La sauvegarde ne peut s'effectuer car les horaires de fermeture suivantes se chevauchent : $0",
+          "buttons": [
+            {
+              "buttonText": "Ok"
+            }
+          ]
+        }
+      },
+      "ajouterLienEspace": {
+        "title": "Ajout d'un lien avec une autre France services",
+        "content": "Veuillez sélectionner le type maison :",
+        "choices": {
+          "principal": {
+            "label": "Je souhaite ajouter une France services principale"
+          },
+          "antenne": {
+            "label": "Je souhaite ajouter une Antenne"
+          },
+          "coordonnee": {
+            "label": "Je souhaite ajouter une France services coordonnée"
+          },
+          "aucuneStructure": "Aucune France services",
+          "placeholder": "Choisissez une France services"
+        },
+        "buttons": {
+          "valider": "Valider",
+          "annuler": "Annuler"
+        },
+        "demandeLienEspaceDoublon": {
+          "title": "Vous avez déjà indiqué un lien pour cette structure",
+          "content": "Cette structure figure déjà dans votre groupe. Si toutefois, elle n'apparaît pas dans votre liste, nous vous invitons à vous rapprocher du support animation France services (disponible via la page aide).",
+          "buttons": [
+            {
+              "buttonText": "OK"
+            }
+          ]
+        },
+        "demandeLienEspaceDepasserMax": {
+          "title": "Limite de dix structures atteinte",
+          "content": "La structure que vous souhaitez ajouter dans votre groupe a atteint la limite maximale fixée à dix structures. Merci de vous rapprocher de la structure ou du support d'animation France services (disponible via la page Aide).",
+          "buttons": [
+            {
+              "buttonText": "OK"
+            }
+          ]
+        }
+      },
+      "sauvegarder": {
+        "title": "Sauvegarde des modifications",
+        "content": "Souhaitez-vous confirmer la sauvegarde de vos modifications ? Cette action est irréversible.",
+        "buttons": [
+          {
+            "buttonText": "Confirmer"
+          },
+          {
+            "buttonText": "Annuler"
+          }
+        ]
+      }
+    },
+    "leaveForms": {
+      "title": "Sauvegarde de vos modifications",
+      "content": "Attention, vos dernières modifications n'ont pas été sauvegardées. En quittant ce formulaire, elles ne seront pas prises en compte.",
+      "buttons": [
+        {
+          "buttonText": "Quitter"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "addHabilitationAlreadyExists": {
+      "title": "Création d'une habilitation",
+      "content": "Cette habilitation existe déjà pour ce compte. Cette action ne peut aboutir.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "structureDoNotExist": {
+      "title": "Création d'une habilitation",
+      "content": "La structure choisi n'existe pas. Cette action ne peut aboutir.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "addHabilitation": {
+      "title": "Demander un rattachement",
+      "content": "Vous devez être rattaché à une structure France services pour pouvoir saisir vos CRA ou consulter le Suivi d'activité. \n Dans l'écran suivant, vous pourrez ajouter une demande de rattachement ou suivre l'avancement des validations de vos demandes en cours.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "lienEspace": {
+      "supprimer": {
+        "title": "Confirmation",
+        "content": "Vous souhaitez confirmer la suppression de cette France services de votre liste ? Vous aurez toujours la possibilité de la rajouter ultérieurement.",
+        "buttons": [
+          {
+            "buttonText": "Confirmer"
+          },
+          {
+            "buttonText": "Annuler"
+          }
+        ]
+      }
+    },
+    "showAlertStructure": {
+      "title": "Sauvegarde de vos modifications",
+      "content": "Merci de sauvegarder ou annuler vos modifications à l'aide des boutons disponibles en bas de page.",
+      "buttons": [
+        {
+          "buttonText": "OK"
+        }
+      ]
+    },
+    "partenaire": {
+      "editer": {
+        "local": {
+          "title": {
+            "ajouter": "Ajout d'un partenaire local",
+            "modifier": "Modification d'un partenaire local"
+          },
+          "label": {
+            "nom": "Nom du partenaire local :",
+            "thematique": "Thématiques d'accompagnement :",
+            "site": "Site internet :",
+            "saisieLibre": "Vous pouvez indiquer dans le champ ci-dessous des précisions sur la périodicité des horaires de permanence (ex : \"Permanence le 15 Avril de 9h à 17h\")"
+          },
+          "placeholder": {
+            "thematique": "Choisissez la thématique d'accompagnement",
+            "thematiqueVide": "Chargement des thématiques en cours...",
+            "site": "http://www.exemple.com",
+            "saisieLibre": "Saisie libre"
+          },
+          "error": {
+            "nom": "Le nom du partenaire local est obligatoire",
+            "thematique": "Le choix de la thématique est obligatoire",
+            "site": "Le format du site internet est incorrect, veuillez saisir un format du type 'http://www.exemple.com'"
+          },
+          "doublon": {
+            "title": "Vous avez déjà ajouté ce partenaire local",
+            "content": "Ce partenaire a déjà été ajouté pour votre structure. Si il ne figure pas dans la liste de vos partenaires locaux, veuillez vous rapprocher de l'équipe d'animation France services (coordonnées de contact en bas de la page Aide).",
+            "buttons": [
+              {
+                "buttonText": "OK"
+              }
+            ]
+          }
+        },
+        "national": {
+          "title": {
+            "ajouter": "Ajout d'un opérateur national",
+            "modifier": "Modification d'un opérateur national"
+          },
+          "label": {
+            "nom": "Nom de l'opérateur national :",
+            "saisieLibre": "Vous pouvez indiquer dans le champ ci-dessous des précisions sur la périodicité des horaires de permanence (ex : \"Permanence le 15 Avril de 9h à 17h\")"
+          },
+          "placeholder": {
+            "nom": "Choisissez le nom de l'opérateur national",
+            "partenaireVide": "Chargement des partenaires en cours...",
+            "saisieLibre": "Saisie libre"
+          },
+          "error": {
+            "nom": "Le choix de l'opérateur national est obligatoire"
+          },
+          "buttons": {
+            "ajouter": "Ajouter cet opérateur",
+            "modifier": "Modifier cet opérateur"
+          }
+        },
+        "buttons": {
+          "ajouter": "Ajouter ce partenaire",
+          "modifier": "Modifier ce partenaire"
+        },
+        "partenaireAlreadyExists": {
+          "title": "Ce partenaire a déjà été ajouté dans votre liste",
+          "content": "Si vous souhaitez ajouter ou modifier les horaires de permanences pour ce partenaire, vous pouvez le faire directement en cliquant sur l'icône en haut à droite de l'étiquette de ce dernier.Pour toute demande d'aide, veuillez vous rapprocher de l'équipe d'animation France services (coordonnées de contact en bas de la page Aide).",
+          "buttons": [
+            {
+              "buttonText": "OK"
+            }
+          ]
+        },
+        "permanences": {
+          "label": "Permanences :",
+          "sr": "Editer les "
+        },
+        "alerts": {
+          "alertSuppression": "Attention, les horaires de ce partenaire seront supprimées."
+        }
+      },
+      "supprimer": {
+        "title": "Confirmation",
+        "content": "Vous souhaitez confirmer la suppression de ce partenaire de votre liste ? Vous aurez toujours la possibilité de le rajouter ultérieurement.",
+        "buttons": [
+          {
+            "buttonText": "Confirmer"
+          },
+          {
+            "buttonText": "Annuler"
+          }
+        ]
+      }
+    },
+    "monEquipeSupprimerMembre": {
+      "title": "Confirmation",
+      "content": "Vous souhaitez ne plus rattacher ce compte à votre structure ? Attention, l'agent aura toujours la possibilité de procéder à une nouvelle demande de rattachement à votre structure. Vous pourrez l'accepter ou le refuser via la page Mon équipe.",
+      "buttons": [
+        {
+          "buttonText": "Confirmer"
+        },
+        {
+          "buttonText": "Annuler"
+        }
+      ]
+    },
+    "administration": {
+      "ajoutStructure": {
+        "title": "Création de France services",
+        "content": "Votre fichier contient des erreurs. Pour information le fichier ne doit pas contenir de ligne vide ou de doublon pour le nom de la France services",
+        "buttons": [
+          {
+            "buttonText": "OK"
+          }
+        ]
+      },
+      "modifierStructure": {
+        "title": "Labellisation de MSAP",
+        "content": "Votre fichier contient des erreurs. Pour information le fichier ne doit pas contenir de ligne vide",
+        "buttons": [
+          {
+            "buttonText": "OK"
+          }
+        ]
+      }
+    },
+    "formSubmitValidation": {
+      "title": "Succès",
+      "leaveButton": "Terminer"
+    }
+  },
+  "shared": {
+    "error": {
+      "selectionner": "Veuillez sélectionner une proposition.",
+      "completer": "Veuillez compléter ce champ.",
+      "noMatch": "Aucune commune trouvée, veuillez vérifier votre saisie.",
+      "cocher": "Veuillez cocher une case."
+    },
+    "buttons": {
+      "revertModifications": "Annuler mes modifications",
+      "save": "Sauvegarder mes modifications",
+      "ajouter": "Ajouter"
+    },
+    "messages": {
+      "prochainement": "Cette fonctionnalité sera prochainement disponible.",
+      "infoMSAP": "Vous devez saisir la date de labellisation ci-dessus."
+    },
+    "errors": {
+      "emailFormat": "Le format de l'adresse mail n'est pas conforme.",
+      "fieldMandatory": "Ce champ est obligatoire.",
+      "nomExiste": "Il existe déjà une France services à ce nom.",
+      "regleNoase": "Le nom de la France services ne respecte pas les règles de nommage.",
+      "maxlength": "Le nom de la France services doit être inférieur aux 130 caractères",
+      "telephoneFormat": "Le numéro de téléphone indiqué n'est pas conforme.",
+      "urlFormat": "Le format de l'URL n'est pas conforme.",
+      "siretFormat": "Le numéro de siret indiqué doit contenir 14 chiffres"
+    },
+    "spinner": {
+      "text": "Chargement en cours..."
+    },
+    "lien": {
+      "afficherTout": "Afficher tout",
+      "afficherMoins": "Afficher moins"
+    },
+    "CRA": {
+      "titre1": "Demande d'informations",
+      "titre2": "Permanence d'un partenaire en France services",
+      "titre3": "Atelier organisé en France services",
+      "accompagnementIndividuel": "Accompagnement individuel",
+      "titre4": "Accès à un ordinateur en libre service"
+    },
+    "natureAccompagnement": {
+      "niveauRealisationPlaceholder": "Sélectionnez le niveau de réalisation",
+      "titre": "NATURE DE L'ACCOMPAGNEMENT",
+      "dureePlaceholder": "Sélectionnez le temps de réalisation",
+      "activitesPeripheriquesPlaceholder": "Sélectionnez la ou les activités périphériques",
+      "thematiqueLocalPlaceholder": "Selectionnez la thématique",
+      "titreActesParDefaut": "Actes métier les plus fréquents dans votre France services sur le 7 derniers jours",
+      "partenaireLocalPlaceholder": "Saisissez le nom du partenaire local",
+      "acteMetierLocalPlaceholder": "Saisissez ou sélectionnez l'acte",
+      "acteMetierLocalAutrePlaceholder": "Saisissez l'acte",
+      "sousTitrePopupRecherche": "Vous pouvez rechercher l'acte métier par l'opérateur et/ou la thématique.",
+      "delete": "Supprimer l'accompagnement",
+      "msgPopup": "Recherche guidée de l'acte métier",
+      "error": {
+        "selectionner": "Veuillez sélectionner une proposition.",
+        "remplir": "Veuillez compléter ce champ."
+      }
+    },
+    "natureActe": {
+      "niveauRealisationPlaceholder": "Sélectionnez le niveau de réalisation",
+      "titre": "NATURE DE L'ACTE",
+      "sousTitre": "Si vous choisissez de renseigner la nature de l'acte métier réalisé, il faut que tous les champs soient complétés pour valider le(s) compte(s)-rendu(s).",
+      "facultatif": "(facultatif)",
+      "dureePlaceholder": "Sélectionnez le temps de réalisation",
+      "activitesPeripheriquesPlaceholder": "Sélectionnez la ou les activités périphériques",
+      "thematiqueLocalPlaceholder": "Selectionnez la thématique",
+      "titreActesParDefaut": "Actes métier les plus fréquents dans votre France services sur le 7 derniers jours",
+      "partenaireLocalPlaceholder": "Saisissez le nom du partenaire local",
+      "acteMetierLocalPlaceholder": "Saisissez ou sélectionnez l'acte",
+      "sousTitrePopupRecherche": "Vous pouvez rechercher l'acte métier par l'opérateur et/ou la thématique.",
+      "delete": "Supprimer l'acte",
+      "error": {
+        "selectionner": "Veuillez sélectionner une proposition.",
+        "remplir": "Veuillez compléter ce champ."
+      }
+    },
+    "profilUsagers": {
+      "titre": "PROFIL DES USAGERS",
+      "facultatif": "(facultatif)",
+      "description": "Il est préférable que le total des \"nombres d'usagers concernés\" soit égal au \"nombre d'usagers présents\". Sinon, la différence entre les deux apparaitra comme \"information non communiquée\" dans les statistiques.",
+      "nbUsagers": "Nombre d'usagers concernés",
+      "nbUsagersPlaceholder": "Saisissez le nombre d'usagers concernés",
+      "femmesTotal": "Total femmes : ",
+      "femmesLabel": "Femmes",
+      "hommesTotal": "Total hommes : ",
+      "hommesLabel": "Hommes",
+      "trancheAge": "Tranche d'âge",
+      "trancheAgePlaceholder": "Sélectionnez la tranche d'âge d'un ou plusieurs usagers",
+      "ajoutTrancheAge": "Ajouter une tranche d'âge",
+      "error": {
+        "nombreTotalFemmes": "Le nombre total d'usagers concernés doit être égal au nombre de femmes.",
+        "nombreTotalHommes": "Le nombre total d'usagers concernés doit être égal au nombre d'hommes.",
+        "nombreTotalUsagers": "Le nombre total d'hommes et de femmes renseigné doit être égal ou inférieur au nombre d'usagers présents.",
+        "remplir": "Veuillez compléter ce champ."
+      }
+    },
+    "profilUsager": {
+      "titre": "PROFIL DE L'USAGER",
+      "communeResidence": "Commune de résidence",
+      "communeResidencePlaceholder": "Saisissez le code postal ou la commune",
+      "communeResidenceTooltip": {
+        "etranger": "Si l'usager réside à l'étranger : saisissez 99999",
+        "nonCommunique": "Si l'usager ne communique pas sa commune : saisissez 00000"
+      },
+      "trancheAge": "Tranche d'âge",
+      "trancheAgePlaceholder": "Sélectionnez l'âge",
+      "genre": "Genre",
+      "genrePlaceholder": "Sélectionnez le genre",
+      "statutActivite": "Statut d'activité",
+      "statutActivitePlaceholder": "Sélectionnez le statut d'activité",
+      "statutActiviteTooltip": {
+        "title": "Catégorie d'activité de l'individu concerné par l'accompagnement.\nIndiquer \"Non communiqué\" si vous ne disposez pas de cette information.",
+        "chomeur": "Individu à la recherche d'un emploi. Les saisonniers sont comptabilisés dans une autre catégorie.",
+        "occupe": "Individu exerçant une profession à temps plein ou partiel, en apprentissage ou stage, ou étudiant/retraité mais occupant un emploi. Les saisonniers sont comptabilisés dans une autre catégorie.",
+        "etudiant": "Individu inscrit dans une formation de l'enseignement supérieur",
+        "inactif": "Individu sans emploi ni au chômage. Les retraités sont comptabilisés dans une autre catégorie."
+      },
+      "raisonsVenue": "Motif(s) de la venue",
+      "raisonsVenuePlaceholder": "Sélectionnez le ou les motif(s) de la venue",
+      "raisonsVenueTooltip": {
+        "materielInfo": "Par exemple, dans la prise en main du clavier ou de la souris",
+        "navigationNumerique": "Par exemple, dans la navigation sur internet ou sur un site"
+      },
+      "premiereVisite": "L'usager se rend pour la première fois en France services",
+      "error": {
+        "selectionner": "Veuillez sélectionner une proposition.",
+        "statutActivite": "Veuillez sélectionner un statut d'activité",
+        "raisonsVenue": "Veuillez sélectionner au moins une raison de la venue"
+      }
+    },
+    "confirmation-quitter-accompagnement-titre": "Êtes-vous sûr de vouloir quitter la saisie du compte-rendu ?",
+    "confirmation-quitter-accompagnements-titre": "Êtes-vous sûr de vouloir quitter la saisie des comptes-rendus ?",
+    "confirmation-quitter-accompagnement-contenu": "Si vous cliquez sur \"QUITTER\" , toutes les données saisies dans ce compte-rendu seront perdues.",
+    "confirmation-quitter-accompagnements-contenu": "Si vous cliquez sur \"QUITTER\" , toutes les données saisies dans ces comptes-rendus seront perdues.",
+    "confirmation-quitter-modif-accompagnement-contenu": "Si vous cliquez sur \"QUITTER\" , toutes les modifications apportées dans ce compte-rendu seront perdues.",
+    "confirmation-quitter-modif-accompagnements-contenu": "Si vous cliquez sur \"QUITTER\" , toutes les modifications apportées dans ces comptes-rendus seront perdues.",
+    "valider-accompagnement": "Valider le compte-rendu",
+    "mise-a-jour-accompagnement": "Modifier le compte-rendu",
+    "valider-accompagnements": "Valider les comptes-rendus",
+    "mise-a-jour-accompagnements": "Modifier les comptes-rendus",
+    "informationGenerales": {
+      "titre": "informations générales",
+      "canalDeContact": "Canal de contact",
+      "duree": "Durée",
+      "nomPermanence": "Nom de la permanence",
+      "nbUsager": "Nombre d'usagers présents",
+      "nomAtelier": "Nom de l'atelier",
+      "heureDeDebut": "Heure de début",
+      "date": "Date",
+      "optionOne": "Sélectionnez la durée de la permanence",
+      "optionOneDI": "Sélectionnez la durée de la demande",
+      "optionOneAO": "Sélectionnez la durée de l'atelier",
+      "optionTwo": "Sélectionnez le canal de contact",
+      "alert": {
+        "message": "Vous pouvez indiquer ici les demandes d'information générales auxquelles vous avez répondu : prise de rendez-vous, réponse à des demandes concernant les horaires d'ouverture ou l'accessibilité à la structure, la nature des accompagnements pouvant être réalisés en France services, etc.",
+        "modal-title1": "Êtes-vous sûr de vouloir quitter la saisie du compte-rendu ?",
+        "modal-title2": "Êtes-vous sûr de vouloir quitter la saisie des comptes-rendus ?",
+        "modal-body1": "Si vous cliquez sur \"QUITTER\" , toutes les données saisies dans ce compte-rendu seront perdues.",
+        "modal-body2": "Si vous cliquez sur \"QUITTER\" , toutes les données saisies dans ces comptes-rendus seront perdues.",
+        "modal-body1-modif": "Si vous cliquez sur \"QUITTER\" , toutes les modifications apportées dans ce compte-rendu seront perdues.",
+        "modal-body2-modif": "Si vous cliquez sur \"QUITTER\" , toutes les modifications apportées dans ces comptes-rendus seront perdues.",
+        "toast-body1": "Votre compte-rendu a bien été enregistré.",
+        "toast-body2": "Vos comptes-rendus ont bien été enregistrés.",
+        "toast-body3": "Votre compte-rendu a bien été modifié.",
+        "info-bulle": "Vous pouvez saisir un compte-rendu jusqu'à 14 jours après la venue de l'usager en France services. La date du jour est pré-remplie par défaut.",
+        "info-bulle-permanence": "Un compte-rendu pour une permanence générera, dans l'analyse des activités détaillées, autant d'accompagnement que d'usager saisi dans \"Nombre d'usagers présents\".",
+        "info-bulle-atelier": "Un compte-rendu pour un atelier générera, dans l'analyse des activités détaillées, autant d'accompagnement que d'usager saisi dans \"Nombre d'usagers présents\""
+      },
+      "button": {
+        "valider": "Valider le compte-rendu",
+        "validers": "Valider les comptes-rendus",
+        "modifier": "Modifier le compte-rendu",
+        "quitter": "Quitter",
+        "annuler": "Annuler",
+        "btn-delete-demande-info": "Supprimer la demande d'informations"
+      },
+      "error": {
+        "formatDate": "Veuillez saisir une date au format JJ/MM/AAAA.",
+        "VerifierDate": "Veuillez vérifier la date.",
+        "formatHeure": "Veuillez saisir une heure au format HH:MM.",
+        "VerifierHeure": "Veuillez vérifier l'heure.",
+        "completer": "Veuillez compléter ce champ.",
+        "selectionner": "Veuillez sélectionner une proposition.",
+        "messageMaxCra": "Vous ne pouvez pas saisir plus de 20 comptes-rendus en une seule fois. Veuillez valider ces comptes-rendus et démarrer un autre parcours.",
+        "messageMaxUsager": "Vous ne pouvez pas saisir plus de 50 usagers pour une permanence.",
+        "messageSupUsager": "Le nombre d'usagers présents doit être supérieur ou égal au nombre total de femmes et d'hommes (",
+        "messageSupUsagerSuite": ")."
+      }
+    },
+    "objectPermanance": {
+      "titre": "objet de la permanence",
+      "typePartenaire": "Type de partenaire",
+      "operateurNational": "Opérateur national",
+      "partenaireLocal": "Partenaire local",
+      "thematique": "Thématique",
+      "placeholder": "Sélectionnez la thématique de la permanence",
+      "placeholderSelect": "Sélectionnez l'opérateur national concerné par la permanence",
+      "inputPartenaireLocal": "Saisissez le partenaire local concerné par la permanence",
+      "alert": {
+        "modal-title1": "Êtes-vous sûr de vouloir quitter la saisie du compte-rendu ?",
+        "modal-body1": "Si vous cliquez sur \"QUITTER\" , toutes les données saisies dans ce compte-rendu seront perdues.",
+        "modal-body1-modif": "Si vous cliquez sur \"QUITTER\" , toutes les modifications apportées dans ce compte-rendu seront perdues.",
+        "toast-body1": "Votre compte-rendu a bien été enregistré. Vous pouvez le consulter ou le modifier depuis \"Mes saisies\".",
+        "info-bulle": "Vous pouvez saisir un compte-rendu jusqu'à 14 jours après la venue de l'usager en France services. La date du jour est pré-remplie par défaut."
+      },
+      "button": {
+        "valider": "Valider le compte-rendu",
+        "modifier": "modifier le compte-rendu",
+        "quitter": "Quitter",
+        "annuler": "Annuler",
+        "btn-delete-demande-info": "Supprimer la demande d'informations"
+      },
+      "error": {
+        "completer": "Veuillez compléter ce champ.",
+        "selectionner": "Veuillez sélectionner une proposition."
+      }
+    },
+    "freeText": {
+      "tooLong": "Votre saisie est trop longue. Veuillez supprimer des caractères. Maximum : 255"
+    },
+    "Atelier": {
+      "titre": "OBJET DE L'ATELIER",
+      "typePartenaire": "Type de partenaire",
+      "operateurNational": "Opérateur national",
+      "partenaireLocal": "Partenaire local",
+      "thematique": "Thématique",
+      "placeholder": "Sélectionnez la thématique de l'atelier",
+      "placeholderSelect": "Sélectionnez l''opérateur national concerné par l'atelier",
+      "inputPartenaireLocal": "Sélectionnez le partenaire local concerné par l'atelier",
+      "alert": {
+        "modal-title1": "Êtes-vous sûr de vouloir quitter la saisie du compte-rendu ?",
+        "modal-body1": "Si vous cliquez sur \"QUITTER\" , toutes les données saisies dans ce compte-rendu seront perdues.",
+        "modal-body1-modif": "Si vous cliquez sur \"QUITTER\" , toutes les modifications apportées dans ce compte-rendu seront perdues.",
+        "toast-body1": "Votre compte-rendu a bien été enregistré. Vous pouvez le consulter ou le modifier depuis \"Mes saisies\".",
+        "info-bulle": "Vous pouvez saisir un compte-rendu jusqu'à 14 jours après la venue de l'usager en France services. La date du jour est pré-remplie par défaut."
+      },
+      "button": {
+        "valider": "Valider le compte-rendu",
+        "quitter": "Quitter",
+        "annuler": "Annuler",
+        "btn-delete-demande-info": "Supprimer la demande d'informations"
+      },
+      "error": {
+        "completer": "Veuillez compléter ce champ.",
+        "selectionner": "Veuillez sélectionner une proposition.",
+        "messageMaxUsager": "Vous ne pouvez pas saisir plus de 50 usagers pour une atelier."
+      }
+    }
+  },
+  "syntheseNationale": {
+    "title": "Synthèse nationale",
+    "comment": "Consulter l'activité au niveau national ou départemental",
+    "periodeConsulte": "Période consultée :",
+    "period": {
+      "title": "Période analysée",
+      "mois": "Mois consulté :",
+      "annee": "Année consultée :",
+      "departement": {
+        "title": "Département :",
+        "placeholder": "Choisissez un département (facultatif)",
+        "comment": "Vous pouvez sélectionner un département pour consulter l'activité à un niveau départemental"
+      }
+    },
+    "submit": "Accéder au tableau bord"
+  },
+  "utilisateur": {
+    "connexion": {
+      "title": "Espace de connexion",
+      "comment": "Espace réservé aux agents France services et MSAP, aux partenaires nationaux et aux pilotes",
+      "form": {
+        "label": {
+          "email": "Adresse e-mail :",
+          "password": "Mot de passe :"
+        },
+        "placeholder": {
+          "email": "Entrez votre adresse e-mail",
+          "password": "Entrez votre mot de passe"
+        },
+        "error": {
+          "email": "L'adresse e-mail est obligatoire",
+          "password": "Le mot de passe est obligatoire"
+        }
+      },
+      "button": {
+        "connect": "Se connecter",
+        "resetPassword": "Mot de passe oublié ?",
+        "createAccount": "Je souhaite créer un compte"
+      },
+      "alerts": {
+        "userNotFound": "Votre adresse e-mail est inconnue. Veuillez vérifier votre saisie ou contacter support-france-services@docapost-bpo.com"
+      }
+    },
+    "monEquipe": {
+      "title": "Mon équipe",
+      "commentaire": "Répondre aux demandes de création de compte pour votre équipe",
+      "commentaireRattachement": "Répondre aux demandes de création de compte et de rattachement pour votre équipe",
+      "select": "Choisir une autre équipe",
+      "demandeCreation": {
+        "title": "Demandes de création de compte à votre équipe",
+        "titleRattachement": "Demandes de création de compte et de rattachement à votre équipe",
+        "aucuneDemande": "Pas de demande sur votre France services",
+        "table": {
+          "type": "Type de demande",
+          "typeDemandeInscription": "Demande de création de compte",
+          "typeDemandeRattachement": "Demande de rattachement",
+          "nom": "Nom",
+          "prenom": "Prénom",
+          "email": "Adresse e-mail",
+          "date": "Date d'émission",
+          "statut": "Statut",
+          "actions": "Actions",
+          "precedent": "Précédent",
+          "suivant": "Suivant",
+          "localisation": "Localisation",
+          "entite": "Entité",
+          "commentaire": "Commentaire",
+          "partenaire": "Partenaire",
+          "valideur": "Valideur"
+        }
+      },
+      "alerts": {
+        "acceptDemandeSuccess": "La demande de création de compte a été acceptée. L'utilisateur sera informé par e-mail.",
+        "refuseDemandeSuccess": "La demande de création de compte a été refusée.",
+        "acceptDemandeRattachementSuccess": "La demande de rattachement a été acceptée. L'utilisateur sera informé par e-mail.",
+        "refuseDemandeRattachementSuccess": "La demande de rattachement a été refusée.",
+        "operationFailed": "Operation échouée",
+        "supprimerMembreSuccess": "L'utilisateur n'est plus rattaché à votre structure.",
+        "accountExists": "Ce compte utilisateur existe déjà. Veuillez vérifier son statut et ses rattachements avant de cliquer ensuite sur le bouton Refuser."
+      },
+      "Acceptee": "Acceptée",
+      "Refusee": "Refusée",
+      "membres": {
+        "title": "Membres de votre équipe",
+        "card": {
+          "footer": {
+            "label": "Ce compte a été désactivé"
+          }
+        },
+        "buttons": {
+          "supprimer": {
+            "label": "Supprimer le rattachement",
+            "sr": "Suppression du rattachement"
+          }
+        }
+      }
+    },
+    "inscription": {
+      "title": "Espace de création de compte",
+      "commentaire": "Espace réservé aux futurs agents France services",
+      "textarea": "Ajoutez un commentaire",
+      "textareaCommentaire": "Afin que votre demande soit acceptée par l'administrateur il vous faudra la motiver.",
+      "textareaFS": "Ajoutez un commentaire (facultatif)",
+      "checkboxText": "Je reconnais avoir lu attentivement les informations demandées et confirme ma demande de création de compte.",
+      "texteCGU": "J'accepte",
+      "lienCGU": "les conditions générales d'utilisation.",
+      "buttonText": "Valider",
+      "chargementText": "Chargement en cours...",
+      "label": {
+        "nom": "Votre nom :",
+        "prenom": "Votre prénom :",
+        "email": "Votre adresse e-mail :",
+        "departement": "Votre département :"
+      },
+      "placeholder": {
+        "nom": "Entrez votre nom",
+        "prenom": "Entrez votre prénom",
+        "email": "Entrez votre adresse e-mail",
+        "departement": "Choisissez un département"
+      },
+      "error": {
+        "nom": "Le nom est obligatoire",
+        "prenom": "Le prénom est obligatoire",
+        "email": "L'adresse e-mail est obligatoire",
+        "commentaire": "La motivation de votre demande est obligatoire",
+        "emailInvalid": "Adresse e-mail invalide",
+        "departement": "Le choix d'un département est obligatoire",
+        "depVide": "Sélectionnez au préalable votre département",
+        "nomReseau": "Le nom du réseau France services est obligatoire",
+        "nomCollectiviteLocale": "Le nom de la collectivité locale est obligatoire",
+        "telephone": "Le numéro de téléphone est obligatoire",
+        "telephoneInvalid": "Votre numéro de téléphone ne semble pas conforme, veuillez le vérifier",
+        "apiCollectiviteLocalNotAvailableAlert": "Le référentiel des collectivités est temporairement indisponible. Nous vous invitions à saisir la région manuellement"
+      },
+      "initInscription": {
+        "titre": "Espace de création de compte",
+        "sousTitre": "Bienvenue ! Pour commencer, précisez pour quelle raison vous souhaitez disposer d'un compte sur la plateforme.",
+        "role1": "Je suis un agent France services",
+        "role2": "Je suis un agent MSAP",
+        "role3": "Je représente l'un des partenaires nationaux de la politique France services : CNAF, CNAM, CNAV, DGFIP, France Titres, France Travail, La Poste, Ministère de la Justice, Ministère de la Transition énergétique, Ministère de l'Intérieur, MSA",
+        "role4": "J'interviens au sein d'une Préfecture, Association ou Collectivité locale",
+        "button": "Continuer"
+      },
+      "agentMSAP": {
+        "title": "Espace réservé aux futurs agents MSAP",
+        "label": {
+          "msap": "Votre Maison de Services Au Public :"
+        },
+        "placeholder": {
+          "msap": "Choisissez votre MSAP",
+          "sansMsap": "Aucune MSAP"
+        },
+        "error": {
+          "msap": "Le choix d'une MSAP est obligatoire"
+        }
+      },
+      "agentFS": {
+        "title": "Espace réservé aux futurs agents France services",
+        "label": {
+          "maison": "Votre France services :"
+        },
+        "placeholder": {
+          "maison": "Choisissez votre France services",
+          "sansMaison": "Aucune France services"
+        },
+        "error": {
+          "maison": "Le choix d'une France services est obligatoire"
+        }
+      },
+      "inscriptionPartenaire": {
+        "title": "Espace réservé aux Partenaires",
+        "texte1": "Êtes-vous Partenaire valideur ?",
+        "texte2": "Un partenaire valideur est en charge de la coordination de l'ensemble des acteurs régionaux et départementaux. Concrètement, il est chargé de valider les créations de compte le concernant.",
+        "perimetreInfo": "Ces informations permettent d'identifier votre périmètre. Elles ne limitent pas vos accès aux données d'activités de la plateforme.",
+        "label": {
+          "partenaire": "Partenaire représenté :",
+          "region": "Votre région :",
+          "departement": "Votre département :"
+        },
+        "placeholder": {
+          "partenaire": "Choisissez un Partenaire",
+          "region": "Choisir une ou plusieurs région(s)",
+          "departement": "Choisir un ou plusieurs département(s)"
+        },
+        "error": {
+          "partenaire": "Le choix d'un partenaire est obligatoire",
+          "region": "Le choix de la région est obligatoire"
+        }
+      },
+      "pilote": {
+        "titre": "Espace réservé aux Pilotes",
+        "sous-titre": "Par « Pilote », nous entendons les Référents Accessibilité en Préfecture, les responsables de Collectivités Territoriales et les représentants de réseaux de France services",
+        "label": {
+          "": "Votre France services : "
+        },
+        "telephone": {
+          "label": "Votre numéro téléphone :",
+          "placeHolder": "01 02 03 04 10"
+        },
+        "entite": {
+          "titre": "Quelle entité représentez-vous ?",
+          "prefecture": {
+            "label": "Préfecture"
+          },
+          "collectiviteLocale": {
+            "label": "Collectivité locale",
+            "choixCollectivite": {
+              "titre": "De quelle collectivité locale s'agit-il ?",
+              "choixCommune": "Commune ou Communauté de communes",
+              "conseilDept": "Conseil départemental",
+              "ConseilReg": "Conseil régional"
+            },
+            "nomCollectivite": {
+              "label": "Préciser le nom de votre collectivité locale :",
+              "description": "Cette information permet d'identifier votre périmètre. Elle ne limite pas vos accès aux données d'activité de la plateforme",
+              "placeHolder": "Exemple: Commune de Cahors."
+            }
+          },
+          "reseauFS": {
+            "label": "Réseau de France services",
+            "nomReseau": {
+              "label": "Préciser le nom de votre réseau France services :",
+              "description": "Cette information permet d'identifier votre périmètre. Elle ne limite pas vos accès aux données d'activité de la plateforme",
+              "placeHolder": "Exemples : PIMMS, Point info 14, etc"
+            }
+          },
+          "instancesNationale": {
+            "label": "Instances nationales de pilotage"
+          }
+        },
+        "error": {
+          "maison": "Le choix d'une France services est obligatoire"
+        }
+      },
+      "alerts": {
+        "serviceNotAvailableError": "Le service de demande de création de compte est momentanément indisponible. Nous vous invitons donc à réessayer plus tard. Merci de votre compréhension",
+        "defaultError": "Le système de vérification n'a pas été concluant nous vous invitons à recommencer votre demande de création de compte"
+      }
+    },
+    "reinitialisationMotDePasse": {
+      "title": "Espace de réinitialisation du mot de passe",
+      "commentaire": {
+        "keyValide": "Nous y sommes presque ! Veuillez entrer un nouveau mot de passe pour votre compte France services.",
+        "keyInvalide": "Ce lien est périmé : merci de réinitialiser à nouveau votre mot de passe."
+      },
+      "form": {
+        "label": {
+          "newPassword": "Votre nouveau mot de passe :",
+          "confirmationPassword": "Confirmation de mot de passe :"
+        },
+        "placeholder": {
+          "newPassword": "Entrez le nouveau mot de passe",
+          "confirmationPassword": "Retapez le nouveau mot de passe"
+        },
+        "error": {
+          "usedPassword": "Vous avez déjà utilisé ce mot de passe auparavant : merci d'indiquer un nouveau mot de passe.",
+          "newPassword": {
+            "required": "Le mot de passe est obligatoire",
+            "minLength": "La longueur du mot de passe doit être d'au moins 8 caractères",
+            "noDigit": "Le mot de passe doit contenir au moins un chiffre.",
+            "noLowerCase": "Le mot de passe doit contenir au moins une lettre minuscule.",
+            "noUpperCase": "Le mot de passe doit contenir au moins une lettre majuscule.",
+            "noSpecialCharacter": "Le mot de passe doit contenir au moins un caractère spécial.",
+            "cannotContainSpace": "Le mot de passe ne doit pas contenir des espaces."
+          },
+          "confirmationPassword": {
+            "required": "La confirmation de mot de passe est obligatoire",
+            "mustMuch": "les mots de passe doivent être identiques"
+          }
+        }
+      },
+      "button": {
+        "valider": "Valider",
+        "resetPassword": "Réinitialiser mon mot de passe"
+      }
+    },
+    "motDePasseExpire": {
+      "title": "Renouvellement du mot de passe",
+      "comment": {
+        "line1": "Votre compte est verrouillé ou votre mot de passe a expiré après 90 jours. ",
+        "line2": "Vous pouvez le renouveler ci-dessous : le nouveau mot de passe que vous choisirez vous permettra de vous connecter à nouveau.",
+        "line3": "Si vous avez oublié votre ancien mot de passe, vous pouvez le réinitialiser",
+        "link": "en cliquant ici."
+      },
+      "form": {
+        "info": "Mot de passe reçu par mail (compte verrouillé) ou dernier mot de passe utilisé (mot de passe expiré).",
+        "label": {
+          "oldPassword": "Votre dernier mot de passe utilisé :",
+          "newPassword": "Votre nouveau mot de passe :",
+          "confirmationPassword": "Confirmation de votre mot de passe :"
+        },
+        "placeholder": {
+          "oldPassword": "Entrez le dernier mot de passe utilisé",
+          "newPassword": "Entrez le nouveau mot de passe",
+          "confirmationPassword": "Retapez le nouveau mot de passe"
+        },
+        "required": "Ce champ est obligatoire"
+      },
+      "button": {
+        "valider": "Valider"
+      },
+      "alerts": {
+        "wrongPasswordError": "Le mot de passe ne doit pas être déja utilisé pour ce compte",
+        "wrongOldPasswordError": "Le mot de passe saisi ne correspond pas à votre ancien mot de passe"
+      }
+    },
+    "motDePasseOublie": {
+      "unknownEmailAlert": "Adresse e-mail inconnue"
+    },
+    "passwordError": {
+      "newPassword": {
+        "required": "Le mot de passe est obligatoire",
+        "minLength": "La longueur du mot de passe doit être d'au moins 8 caractères",
+        "noDigit": "Le mot de passe doit contenir au moins un chiffre.",
+        "noLowerCase": "Le mot de passe doit contenir au moins une lettre minuscule.",
+        "noUpperCase": "Le mot de passe doit contenir au moins une lettre majuscule.",
+        "noSpecialCharacter": "Le mot de passe doit contenir au moins un caractère spécial.",
+        "cannotContainSpace": "Le mot de passe ne doit pas contenir des espaces."
+      },
+      "confirmationPassword": {
+        "required": "La confirmation de mot de passe est obligatoire",
+        "mustMuch": "les mots de passe doivent être identiques"
+      }
+    },
+    "monCompte": {
+      "title": "Mon compte",
+      "comment": "Mettre à jour ses informations personnelles",
+      "tabMonCompte": {
+        "title": "Mon compte",
+        "label": {
+          "nom": "Nom :",
+          "prenom": "Prénom :",
+          "email": "Adresse e-mail :",
+          "infoEmail": "Votre adresse e-mail individuelle et non l'adresse générique de votre structure",
+          "tel": "Numéro de téléphone :",
+          "infoTel": "Votre téléphone individuel et non le téléphone générique de votre structure",
+          "newletter": "Je souhaite recevoir la Newsletter de l'équipe d'animation France services",
+          "image": "Photo de profil (Facultatif) :",
+          "infoImage": "En cliquant sur l'appareil photo vous pourrez accéder à la gestion de votre photo de profil (chargement, suppression, modification)."
+        },
+        "placeholder": {
+          "tel": "Facultatif"
+        },
+        "error": {
+          "nom": "Le nom est obligatoire",
+          "prenom": "Le prénom est obligatoire",
+          "email": "L'adresse e-mail est obligatoire",
+          "tel": "Le numéro de téléphone n'est pas valide",
+          "emailInvalid": "Adresse e-mail invalide",
+          "photo": "Le format de la photo n'est pas conforme.",
+          "formatInvalid": "Votre saisie contient des caractères non autorisés. Veuillez utiliser uniquement des lettres et le tiret (-)."
+        }
+      },
+      "tabMesRattachements": {
+        "title": "Mes rattachements",
+        "blocMesRattachements": {
+          "title": "Mes rattachements",
+          "p1": "Dans cette section, vous pouvez demander un rattachement à une nouvelle structure en cliquant sur «ajouter» en bas de la section, supprimer un rattachement via la croix en haut à droite de chaque étiquette et définir votre structure principale."
+        },
+        "changeStructurePrincipaleSuccess": "Votre modification de structure principale a été prise en compte.",
+        "changeStructurePrincipaleFailed": "Vous ne pouvez pas définir cette maison comme structure principale.",
+        "supprimerRattachement": "Demander à ne plus être rattaché(e) à cette structure",
+        "supprimerSuccess": "Vous n'êtes plus rattaché(e) à la structure $0.",
+        "supprimerError": "Il n'est pas possible de se détacher de la maison.",
+        "rattachementsenCours": {
+          "title": "Mes rattachements en cours de validation",
+          "p1": "Dans cette section, vous pouvez trouver vos demandes de rattachements en cours de validation avec le statut de la demande (refusé ou en attente).",
+          "statut": "Statut de la demande :",
+          "refuse": "refusé"
+        }
+      },
+      "buttons": {
+        "reinitMdp": "Modifier mon mot de passe",
+        "desactiver": "Demander la désactivation de mon compte",
+        "image": "Photo de profil",
+        "ajoutModifImage": "Ajouter / Modifier la photo",
+        "supprimerImage": "Supprimer la photo",
+        "ajouterRattachement": "Ajouter",
+        "switch": "Définir comme structure principale"
+      },
+      "alert": {
+        "lastSave": "Dernière sauvegarde effectuée le ",
+        "success": "Votre sauvegarde a été effectuée avec succès !",
+        "cancel": "Vos dernières modifications ont été annulées avec succès !",
+        "operationFailed": "Echec de l'opération",
+        "fieldInvalid": "Les champs de saisies ne sont pas valides.",
+        "doublon": "L'adresse e-mail saisie est déjà assignée",
+        "ajoutRattachementSuccess": "Votre demande de rattachement a été envoyée aux membres de l'équipe.",
+        "formulaireEnvoiyerSuccess": "Votre demande est prise en compte, nos équipes vous répondront sous 5 jours ouvrés."
+      }
+    }
+  },
+  "suiviActivite": {
+    "title": "Activités détaillées",
+    "comment": "Consulter l'activité détaillée des France services",
+    "FS": "France services",
+    "MSS": "Vous pouvez sélectionner les France services et les partenaires dont vous souhaitez voir l'activité détaillée sur une période donnée.",
+    "MSP": " Les départements “Pilotes” et “Partenaires” sont affichés mais ne sont pas comptabilisés dans l'analyse. L'activité MSAP n'est pas intégrée.",
+    "MSD": "Par défaut, les informations de la France services à laquelle vous êtes rattaché(e) sont sélectionnées.",
+    "RG": "Région(s) :",
+    "DP": " Département(s) :",
+    "FSS": " France services :",
+    "SP": " Structure(s) porteuse(s) :",
+    "PR": "Partenaires",
+    "MsgPartenaire": "Si vous sélectionnez tous les partenaires, les accompagnements ne mentionnant pas de partenaire (demande d'information générale, accès à un ordinateur en libre service) n'apparaitront pas. Si vous souhaitez visualiser tous les comptes-rendus, alors il convient de ne pas utiliser ce filtre.",
+    "PC": " Partenaire(s) concerné(s) :",
+    "PA": "Par défaut, la période analysée concerne le mois en cours.",
+    "SUPF": " SUPPRIMER LES FILTRES",
+    "zoneGeo": {
+      "title": "Périmètre géographique",
+      "text1": "Vous pouvez sélectionner ici",
+      "text2": "la ou les France services",
+      "text3": "dont vous souhaitez voir l'activité.",
+      "comment": "Veuillez d'abord choisir la ou les région(s) concernée(s) le ou les départements concerné(s), puis la ou les France services que vous souhaitez suivre.",
+      "alert": "Les départements \"Pilote\" et \"Partenaire\" sont affichés mais ne sont pas comptabilisés dans l'analyse. De même, l'activité des MSAP n'est pas intégrée.",
+      "regions": {
+        "placeholder": "Région(s) concernée(s)",
+        "error": "Le choix de la région est obligatoire"
+      },
+      "departements": {
+        "placeholder": "Département(s) concerné(s)",
+        "error": "Le choix du département est obligatoire"
+      },
+      "franceServices": {
+        "placeholder": "France services concernée(s)",
+        "error": "Le choix de la France services est obligatoire"
+      },
+      "typeStructuresPorteuses": {
+        "placeholder": "Structure(s) porteuse(s)"
+      }
+    },
+    "typeActivite": {
+      "title": "Type d'activité",
+      "text1": "Vous pouvez sélectionner ici",
+      "text2": "le ou les partenaire(s)",
+      "text3": "dont vous souhaitez voir l'activité.",
+      "comment": " Veuillez ensuite choisir un ou plusieurs partenaire(s) que vous souhaitez suivre.",
+      "alert": "Les partenaires locaux sont regroupés sous l'appellation \"Autre\".",
+      "partenaires": {
+        "placeholder": "Partenaire(s) concerné(s)",
+        "error": "Le choix du partenaire est obligatoire"
+      }
+    },
+    "periode": {
+      "title": "Période analysée",
+      "text1": "Veuillez indiquer ici",
+      "text2": "de quand à quand",
+      "text3": "vous souhaitez suivre l'activité.",
+      "error": "La date de début et la date de fin sont obligatoires"
+    },
+    "buttons": {
+      "genererPdf": "Générer au format PDF",
+      "kibana": {
+        "ligne1": "Accéder au tableau de bord de suivi"
+      },
+      "telecharger": "Exporter les données brutes en .csv"
+    },
+    "resultatsVide": "Absence de données saisies sur la période indiquée.",
+    "alerte": "Vous avez sélectionné ou désélectionné unitairement un nombre trop important de France services. Veuillez lancer une nouvelle recherche en appliquant des filtres à la maille département ou région"
+  },
   "webConference": {
     "title": "Webconférence",
     "comment": "Organiser des webconférences en quelques clics"
+  },
+  "communauteFs": {
+    "title": "Communauté France services",
+    "comment": "Echanger, se former, trouver de l'information et partager des bonnes pratiques",
+    "buttonText": "Accéder à la Communauté France services sur Osmose",
+    "categorie1": {
+      "title": "Qu'est-ce que la Communauté France services et à quoi sert-elle ?",
+      "texte": "La Communauté France services est le nouvel espace de discussion national des agents France services.",
+      "texte1": "Elle est concrétisée par la solution Osmose de la DINUM, nouvel outil de forum interministériel."
+    },
+    "categorie2": {
+      "title": "Comment se connecter ?",
+      "texte": "Pour des raisons de sécurité, une adresse en « .gouv.fr » doit être utilisée par les France services pour se connecter",
+      "texte1": " à la Communauté France services sur Osmose.",
+      "texte2": "Chaque France services a donc accès à une nouvelle adresse en « france-services.gouv.fr » et d'une messagerie dédiée "
+    }
+  },
+  "administration": {
+    "title": "Administration",
+    "commentaire": "Gérer les utilisateurs et les France services",
+    "navs": {
+      "tabDemandesPilotes": "Demandes Pilotes",
+      "tabDemandesAgents": "Demandes Agents",
+      "tabDemandesPartenaires": "Demandes Partenaires",
+      "tabHabilitations": "Habilitations",
+      "tabExports": "Exports",
+      "tabAdministrationStructures": "Structures",
+      "tabReseauxRobelles": "Réseaux partenaires"
+    },
+    "demandeCreation": {
+      "titlePilote": "Demandes de création de comptes des pilotes",
+      "titleAgent": "Demandes de création de comptes des Agents France services et MSAP",
+      "titlePartenaire": "Demandes de création de comptes des partenaires",
+      "aucuneDemande": "Pas de demande de création de compte pour cet espace.",
+      "placeholder": "Chercher une autre France services ou MSAP",
+      "table": {
+        "nom": "Nom",
+        "prenom": "Prénom",
+        "email": "Adresse e-mail",
+        "date": "Date d'émission de la demande",
+        "statut": "Statut",
+        "actions": "Actions",
+        "precedent": "Précédent",
+        "suivant": "Suivant",
+        "entite": "Entité",
+        "commentaire": "Commentaire",
+        "infobulleEntite": "Le champ \"Entité\" correspond à la localisation, la collectivité ou le réseau"
+      }
+    },
+    "gestionHabilitations": {
+      "title": "Formulaire de modification des habilitations",
+      "alerts": {
+        "deleteSuccessful": "La suppression a été effectuée avec succès",
+        "changeStatusSuccessful": "Le statut a été modifié avec succès",
+        "error": "Echec de l'opération",
+        "addHabilitationSuccess": "La nouvelle habilitation a été affectée au compte avec succès",
+        "habilitationAlreadyExist": "L'habilitation que vous essayez de rattacher existe déjà"
+      },
+      "compteUser": {
+        "title": "Compte de l'utilisateur",
+        "comment": "Veuillez saisir le nom ou le prénom ou l'adresse mail de l'utilisateur que vous voulez consulter.",
+        "comment1": "Vous aurez la possibilité ensuite de modifier le statut du compte sélectionné via le bouton Actif/Inactif.",
+        "statut": "Statut du compte",
+        "actif": "Statut du compte : Actif",
+        "inactif": "Statut du compte : Inactif",
+        "envoiEmail": "Envoyer un email à cet utilisateur"
+      },
+      "listeHabilitations": {
+        "title": "Habilitations rattachées au compte",
+        "comment": "Vous pouvez cliquer sur la petite icône en forme de poubelle pour supprimer une habilitation.",
+        "addButton": "Ajouter",
+        "table": {
+          "role": "Rôle",
+          "structure": "Libellé",
+          "action": "Action"
+        }
+      },
+      "modalAjoutHabilitation": {
+        "title": "Création d'une habilitation pour le compte sélectionné",
+        "label": {
+          "role": "Veuillez sélectionner le rôle que vous souhaitez affecter à ce compte :",
+          "structure": "Veuillez sélectionner la structure à laquelle vous souhaitez rattacher ce compte : "
+        },
+        "placeholder": {
+          "role": "Choisissez un rôle",
+          "structure": "Choisissez une structure",
+          "loading": "Aucune structure"
+        },
+        "buttons": {
+          "valider": "Valider",
+          "annuler": "Annuler"
+        },
+        "error": {
+          "role": "Le choix d'un rôle est obligatoire",
+          "roleVide": "Sélectionnez au préalable votre rôle",
+          "structure": "Le choix d'une structure est obligatoire"
+        }
+      }
+    },
+    "export": {
+      "maisons": {
+        "title": "Exporter les maisons",
+        "comments1": "Extraire les coordonnées des France services afin d'alimenter la cartographie",
+        "comments2": "Extraire l'ensemble des informations des structures (MSAP + France services)"
+      },
+      "utilisateurs": {
+        "title": "Exporter les utilisateurs",
+        "comments": "Extraire l'ensemble des utilisateurs avec leurs rôles et structures"
+      },
+      "demandesEnAttenteEtRefusees": {
+        "title": "Demandes en attente et refusées",
+        "comments": "Demandes de création de compte en attente de validation et refusées"
+      },
+      "activiteMSAP": {
+        "title": "Exporter les données d'activité des MSAP",
+        "comments": "Extraire mensuellement les données d'activité des MSAP"
+      }
+    },
+    "administrationStructures": {
+      "creationFS": {
+        "title": "Création de structures France services",
+        "comment": "Importer un fichier listant les nouvelles structures"
+      },
+      "changeMaisonEtat": {
+        "alerts": {
+          "changeStatusSuccessful": "Le statut a été modifié avec succès",
+          "error": "Echec de l'opération"
+        },
+        "title": "Gestion des structures",
+        "comment": "Veuillez indiquer le matricule ou le libellé de la structure que vous souhaitez visualiser",
+        "matricule": "Matricule",
+        "nom": "Libellé",
+        "dateCreation": "Date de création",
+        "labellisation": "Labellisation",
+        "etat": "Statut",
+        "action": "Action"
+      },
+      "button": "Importer le fichier",
+      "editFS": {
+        "statut": {
+          "label": "Statut",
+          "actif": "Actif",
+          "inactif": "Non actif"
+        },
+        "type": {
+          "label": "Type",
+          "types": {
+            "principale": "Principale",
+            "antenne": "Antenne"
+          }
+        },
+        "format": {
+          "label": "Format",
+          "types": {
+            "fixe": "Fixe",
+            "fixe_antenne": "Fixe avec antenne(s)",
+            "bus_equivalent": "Bus ou équivalent",
+            "itinerante": "Itinérante",
+            "multisites": "Multisites"
+          }
+        },
+        "nameFS": {
+          "label": "Nom de la France services",
+          "placeholder": "Nom"
+        },
+        "generatedName": {
+          "label": "Nom généré pour votre structure"
+        },
+        "illustration": {
+          "label": "Votre illustration"
+        },
+        "typeStructure": {
+          "label": "Type de structure porteuse",
+          "select": "Sélectionnez votre type de structure"
+        },
+        "structurePorteuse": {
+          "label": "Nom de la structure porteuse",
+          "placeholder": "Nom de structure"
+        },
+        "nombreAgents": {
+          "label": "Nombre d'agents de votre structure",
+          "option": "Sélectionnez votre nombre d'agents",
+          "comment": "Nombre d'intervenants à temps plein ou à temps partiel."
+        },
+        "nombreConseillers": {
+          "label": "Nombre de Conseillers numériques (facultatif)",
+          "option": "Sélectionnez votre nombre de Conseillers numériques",
+          "comment": "Nombre de Conseillers numériques présents sur le site."
+        },
+        "numeroSiret": {
+          "label": "Numéro de Siret de la structure porteuse (facultatif)",
+          "placeholder": "Numéro de Siret"
+        },
+        "dateLabellisation": {
+          "label": "Date de labellisation",
+          "placeholder": "Saisir la date au format dd/mm/yyyy"
+        },
+        "dateDesactivation": {
+          "label": "Date de désactivation",
+          "placeholder": "Saisir la date au format dd/mm/yyyy"
+        },
+        "motifDesactivation": {
+          "label": "Motif de désactivation",
+          "placeholder": "Saisir le motif de désactivation"
+        },
+        "estMsap": "MSAP",
+        "priseRendezVous": "Prise de rendez-vous",
+        "errors": {
+          "labelFormat": "Le format de l'adresse mail n'est pas conforme."
+        }
+      }
+    },
+    "structure": {
+      "titleFs": "Création de structures France services",
+      "titleMsap": "Labellisation de MSAP",
+      "comment": "Importer un fichier listant les nouvelles structures",
+      "button": "Importer le fichier",
+      "alerts": {
+        "creationSuccess": "$0 structure(s) enregistrée(s) avec succès",
+        "labellisationSuccess": "$0 MSAP labellisée(s) avec succès",
+        "fileError": "Une erreur est survenue lors de la lecture du fichier. Veuillez svp vérifier le contenu du fichier et réessayez.",
+        "departementNotfound": "Erreur avec le code département : $0",
+        "matriculeNotfound": "Erreur avec le matricule : $0",
+        "matriculeConflit": "Erreur avec le matricule : $0",
+        "error": "Une erreur est survenue lors de la lecture du fichier : $0",
+        "log": "Dés que le traitement se termine , vous aurez le resultat dans un mail"
+      }
+    },
+    "reseaux": {
+      "title": "Formulaire de rattachement des France services aux réseaux partenaires",
+      "titleReseaux": "Réseau partenaire",
+      "selectionnezReseaux": "Sélectionnez le réseau",
+      "habilitationsReseaux": "Liste des France services rattachées",
+      "selectionnezFs": "Veuillez rechercher et ajouter chaque France services que vous souhaitez rattacher au réseau partenaire sélectionné :",
+      "commentReseaux": "Veuillez sélectionner le réseau partenaire auquel vous souhaitez rattacher des France services",
+      "commentFs": "Veuillez sélectionner les nouvelles France services pour lesquelles le réseau sera habilité et cliquer sur ajouter pour chacune d'entre elles.",
+      "titleFs": "France services",
+      "matricule": "Matricule",
+      "structure": "Libellé",
+      "dateRattachement": "Date de rattachement",
+      "rattachedBy": "Rattachée par",
+      "chercherFs": "Chercher une France services",
+      "button": "Ajouter",
+      "addSuccessful": "Le réseau a bien été habilité à la France services sélectionnée"
+    },
+    "alerts": {
+      "acceptDemandeSuccess": "La demande de création de compte a été acceptée. L'utilisateur sera informé par e-mail.",
+      "refuseDemandeSuccess": "La demande de création de compte a été refusée.",
+      "operationFailed": "Operation échouée",
+      "userExists": "Ce compte utilisateur existe déjà. Veuillez vérifier son statut et ses rattachements avant de cliquer ensuite sur le bouton Refuser."
+    }
   },
   "pageUnauthorized": {
     "title": "Accès non autorisé",

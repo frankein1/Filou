@@ -122,10 +122,17 @@ export class FicheIdentiteComponent implements OnInit {
   }
 
   openEditEducationModal() {
+    const currentSchoolYear = this.getDynamicSchoolYear();
+    var educations = this.profileData.educations;
+    if (!educations) {
+      return;
+    }
+    const currentYearExists = educations.some(e => e.anneeScolaire === currentSchoolYear);
+    if (!currentYearExists) {
+      educations = [...educations, { "anneeScolaire": currentSchoolYear }];
+    }
     const modalRef = this.modalService.open(EditEducationModalComponent, { size: 'lg', centered: true, backdrop: 'static' });
-    modalRef.componentInstance.educations = this.profileData?.educations && this.profileData.educations.length > 0
-      ? this.profileData.educations
-      : [{ "anneeScolaire": this.getDynamicSchoolYear() }];
+    modalRef.componentInstance.educations = educations;
     modalRef.componentInstance.classes = this.profileData.schoolClasses.classes;
     modalRef.componentInstance.professions = this.profileData.schoolProfessions.professions;
     modalRef.result.then(

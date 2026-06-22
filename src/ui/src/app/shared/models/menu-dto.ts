@@ -5,16 +5,16 @@
 
 import {NavigationEnum} from "../constants/navigation.enum";
 
-export interface MenuEntryDto {
+export class MenuEntryDto {
   code: string
   label: string;
   icon: string;
   route: NavigationEnum;
-  permissionGroup: string;
+  permissionGroup?: string;
   hover? : boolean;
   needChildSelected?: boolean;
   type?: string;
-  special?:boolean,
+  alwaysShow?: boolean = false
 }
 
 export interface DropdownEntryDto {

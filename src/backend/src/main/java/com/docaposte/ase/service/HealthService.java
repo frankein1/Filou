@@ -7,25 +7,25 @@ package com.docaposte.ase.service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
-import com.docaposte.ase.dto.contacts.NeedTypeItemDto;
-import com.docaposte.ase.enums.EnumContactType;
-import com.docaposte.ase.util.PhoneNumberUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
-import com.docaposte.ase.dto.contacts.ContactDto;
 import com.docaposte.ase.dto.ChildDto;
 import com.docaposte.ase.dto.HealthDataDto;
 import com.docaposte.ase.dto.MedicalFollowUpsDto;
 import com.docaposte.ase.dto.PrimaryDoctorDto;
+import com.docaposte.ase.dto.contacts.ContactDto;
+import com.docaposte.ase.dto.contacts.NeedTypeItemDto;
 import com.docaposte.ase.entity.Child;
 import com.docaposte.ase.entity.Health;
 import com.docaposte.ase.enums.EnumContactCategory;
+import com.docaposte.ase.enums.EnumContactType;
 import com.docaposte.ase.repository.ChildRepository;
 import com.docaposte.ase.repository.HealthRepository;
 import com.docaposte.ase.util.CommonUtils;
+import com.docaposte.ase.util.PhoneNumberUtils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import lombok.AllArgsConstructor;
@@ -51,7 +51,6 @@ public class HealthService {
         HealthDataDto healthDataDto = null;
         if (health == null) {
             healthDataDto = new HealthDataDto();
-            healthDataDto.setMdphNotification(notifMdph ? "Oui" + " (" + mdphType + ")" : "Non");
         } else {
             healthDataDto = health.getHealthData();
             PrimaryDoctorDto doctor = healthDataDto.getPrimaryDoctor();
@@ -67,9 +66,17 @@ public class HealthService {
 
                 healthDataDto.setMedicalFollowUps(medicals);
             }
-            healthDataDto.setMdphNotification(notifMdph ? "Oui" + " (" + mdphType + ")" : "Non");
-
         }
+        String mdphNotification = null;
+        if (notifMdph) {
+            mdphNotification = "Oui";
+            if (StringUtils.isNotBlank(mdphType)) {
+                mdphNotification += " (" + mdphType + ")";
+            }
+        } else {
+            mdphNotification = "Non";
+        }
+        healthDataDto.setMdphNotification(mdphNotification);
         log.debug("Health data retrieved successfully for child ID: {}", childDto.getChildId());
         return healthDataDto;
     }

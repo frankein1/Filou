@@ -5,27 +5,21 @@
 
 package com.docaposte.ase.controller;
 
-import java.util.List;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
 import com.docaposte.ase.config.security.SecurityContext;
 import com.docaposte.ase.dto.PersonDto;
 import com.docaposte.ase.dto.forms.AnswerFormDto;
 import com.docaposte.ase.dto.forms.FormDto;
+import com.docaposte.ase.manager.AutonomyManager;
 import com.docaposte.ase.service.FormService;
 import com.docaposte.ase.service.NotificationService;
 import com.docaposte.ase.service.PermissionService;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping(value = "/form", produces = "application/json")
@@ -36,6 +30,7 @@ public class FormController {
     private final FormService formsService;
     private final NotificationService notificationService;
     private final PermissionService permissionService;
+    private final AutonomyManager autonomyManager;
 
     @PreAuthorize("hasAnyAuthority('AUTONOMY_ANSWER_VIEW', 'AUTONOMY_MANAGE_VIEW')")
     @GetMapping("/get")
@@ -71,6 +66,11 @@ public class FormController {
         return ResponseEntity.ok(formsService.updateAnswerForm(answerFormDto, SecurityContext.getUser()));
     }
 
+    @PreAuthorize("hasAnyAuthority('AUTONOMY_ANSWER_VIEW')")
+    @GetMapping("/answer/export")
+    public byte[] exportAsWord(@RequestParam Long answerFormId){
+        return autonomyManager.exportAsWord(answerFormId, SecurityContext.getUser());
+    }
 
     @PreAuthorize("hasAnyAuthority('AUTONOMY_LIST_VIEW')")
     @GetMapping("/answers/all")

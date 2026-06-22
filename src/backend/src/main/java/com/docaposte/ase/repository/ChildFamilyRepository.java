@@ -33,7 +33,10 @@ public interface ChildFamilyRepository extends JpaRepository<ChildFamily, Long> 
 
     List<ChildFamily> findAllBySourceDepartmentAndChildDepartment(boolean sourceDepartment, Department department);
 
+    List<ChildFamily> findAllByChildDepartment(Department department);
+
     Optional<ChildFamily> findByChildDepartmentAndChildExternalIdAndFamilyExternalId(Department department, String childExternalId,
             String actorExternalId);
 
+    void deleteAllByFamilyId(Long familyId);
 }

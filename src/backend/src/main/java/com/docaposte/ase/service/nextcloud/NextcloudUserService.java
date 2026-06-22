@@ -10,12 +10,14 @@ import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 
+import com.github.sardine.Sardine;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.docaposte.ase.dto.AssignAdminDto;
@@ -38,10 +40,12 @@ import com.docaposte.ase.exceptions.groupFolders.ResourceAlreadyExistException;
 import com.docaposte.ase.exceptions.groupFolders.ResourceNotExistException;
 import com.docaposte.ase.http.NextcloudAdminClient;
 import com.docaposte.ase.http.NextcloudUserDto;
+import com.docaposte.ase.http.dto.QuotaBody;
 import com.docaposte.ase.nextcloud.NextcloudUserContext;
 import com.docaposte.ase.nextcloud.QNameBuilder;
 import com.docaposte.ase.repository.UserRepository;
-import com.github.sardine.Sardine;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -49,13 +53,19 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class NextcloudUserService extends NextcloudAbstractService {
 
-    public NextcloudUserService(NextcloudAdminClient nextcloudClient, UserRepository userRepository) {
+    ObjectMapper mapper;
+
+    public NextcloudUserService(NextcloudAdminClient nextcloudClient, UserRepository userRepository, ObjectMapper mapper) {
         super(nextcloudClient, userRepository);
+        this.mapper = mapper;
     }
 
     private static final int IS_ACL = 1;
     private static final String NAME_SEPARATOR = "-";
     private static final String ADMIN_GROUP = "admin";
+
+    @Value("${app.nextcloud.quota-bytes}")
+    private Long DEFAULT_QUOTA;
 
     //Create Group Folders
     public String createGroupFolders(String groupFolderName, boolean skipAlreadyExists) throws ParseException {
@@ -68,6 +78,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
             JSONObject datasGroup = (JSONObject) obj.get("data");
             String idGroupFolder = datasGroup.get("id").toString();
             requestAdminGroupAssignment(idGroupFolder);
+            setQuota(Long.parseLong(idGroupFolder), groupFolderName);
             log.debug("Group folder created {}", groupFolderName);
             return groupFolderName;
         } else if (skipAlreadyExists){
@@ -75,6 +86,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
         } else {
             throw new ResourceAlreadyExistException("Le dossier " + groupFolderName + " existe déjà, il n'a pas été créé ");
         }
+        setQuota(groupFolder.getId(), groupFolderName);
         return groupFolderName;
     }
 
@@ -120,7 +132,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
 
     //Api Get All Group Folders on Nextcloud
     public List<GroupFolderDto> getAllGroupFolders() throws ParseException {
-        String groupsFolders = nextcloudClient.getAllGroupFolders();
+        String groupsFolders = nextcloudAdminClient.getAllGroupFolders();
         JSONObject object = (JSONObject) new JSONParser().parse(groupsFolders);
         JSONObject ocs = (JSONObject) object.get("ocs");
 
@@ -144,13 +156,13 @@ public class NextcloudUserService extends NextcloudAbstractService {
     }
 
     public void deleteGroupFolder(long folderId) {
-        nextcloudClient.deleteGroupFolder(folderId);
+        nextcloudAdminClient.deleteGroupFolder(folderId);
         log.info("Group folder deleted [folderIdid : {}]", folderId);
     }
 
     //Api Create Group users on Nextcloud
     public List<String> listUsersOfGroup(String group) throws ParseException {
-        String response = nextcloudClient.listUsersOfGroup(group);
+        String response = nextcloudAdminClient.listUsersOfGroup(group);
         JSONObject responseGroup = (JSONObject) new JSONParser().parse(response);
         JSONObject objGroup = (JSONObject) responseGroup.get("ocs");
         JSONObject dataGroupe = (JSONObject) objGroup.get("data");
@@ -168,54 +180,79 @@ public class NextcloudUserService extends NextcloudAbstractService {
         return usersList;
     }
 
+    public void setQuota(Long groupFolderId, String groupFolderName)  {
+        try {
+            long fileIdLong = groupFolderId;
+            String response = nextcloudAdminClient.postFileQuota(fileIdLong, new QuotaBody(DEFAULT_QUOTA));
+            JsonNode root;
+
+            root = mapper.readTree(response);
+
+            JsonNode ocs = root.path("ocs");
+            int statuscode;
+            statuscode = ocs.get("meta").get("statuscode").asInt();
+
+            if(statuscode == 200 || statuscode == 100){
+                log.info("Quota set successfully for folder {}", groupFolderName);
+            } else {
+                log.error("Error while setting quota for folder {} : {} - {}",
+                        groupFolderName,
+                        statuscode,
+                        ocs.get("meta").get("message").asText());
+            }
+        } catch (Exception e) {
+            log.error("Error while setting quota for group folder {}", groupFolderName, e);
+        }
+    }
+
     //Api Create Group Folders on Nextcloud
     public String requestGroupFoldersCreation(String nameGroupFolder) {
-        return nextcloudClient.createGroupFolder(nameGroupFolder);
+        return nextcloudAdminClient.createGroupFolder(nameGroupFolder);
     }
 
     //Api Assign Admin Group To Group Folders on Nextcloud
     public void requestAdminGroupAssignment(String id) {
-        nextcloudClient.assignAdminGroup(id);
+        nextcloudAdminClient.assignAdminGroup(id);
     }
 
     //Api Create Group users on Nextcloud
     public void requestGroupUserCreation(String nameGroupUser) {
-        nextcloudClient.createGroupUser(nameGroupUser);
+        nextcloudAdminClient.createGroupUser(nameGroupUser);
     }
 
     //Api Assign Group to GroupFolder on Nextcloud
     public void requestGroupFolderAssignment(long id , String name) {
-        nextcloudClient.assignGroupToGroupFolders(id , name);
+        nextcloudAdminClient.assignGroupToGroupFolders(id , name);
     }
 
     //Api Mange Privilèges of Groups on Nextcloud
     public void requestGroupManagePermission(long id , String name , String permission) {
-        nextcloudClient.manageGroupPermission(id , name , permission);
+        nextcloudAdminClient.manageGroupPermission(id , name , permission);
     }
 
     //Api Mange Privilèges of Groups on Nextcloud
     public String getInfoGroupFolders(long id) {
-        return nextcloudClient.getInfoGroupFolders(id);
+        return nextcloudAdminClient.getInfoGroupFolders(id);
     }
 
     public String searchUser(String name) {
-        return nextcloudClient.searchUser(name);
+        return nextcloudAdminClient.searchUser(name);
     }
 
     public void enableAcl(long idGroupFolder) {
-        nextcloudClient.enableAcl(idGroupFolder);
+        nextcloudAdminClient.enableAcl(idGroupFolder);
     }
 
     public void manageAcl(long idGroupFolder, String idUser,String type,int isAcl) {
-        nextcloudClient.manageAcl(idGroupFolder, idUser, type, isAcl);
+        nextcloudAdminClient.manageAcl(idGroupFolder, idUser, type, isAcl);
     }
 
     public void addUserToGroup(String userId , String groupId) {
-        nextcloudClient.assignUser(userId , groupId);
+        nextcloudAdminClient.assignUser(userId , groupId);
     }
 
     public List<String> getAllGroupUsers() throws ParseException {
-        String groupUserResponse = nextcloudClient.getAllGroupUsers();
+        String groupUserResponse = nextcloudAdminClient.getAllGroupUsers();
         JSONObject object = (JSONObject) new JSONParser().parse(groupUserResponse);
         JSONObject ocs = (JSONObject) object.get("ocs");
         JSONObject datas = (JSONObject) ocs.get("data");
@@ -254,7 +291,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
     public void deleteGroupUser(String name) throws ParseException {
         log.info("Deleting user group : {}", name);
         if(isGroupExist(name)){
-            nextcloudClient.deleteGroupUser(name);
+            nextcloudAdminClient.deleteGroupUser(name);
             log.info("Group user deleted");
             log.debug("Group user deleted {}", name);
         } else{
@@ -346,7 +383,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
                 enableAcl(groupFolderId);
                 manageAcl(groupFolderId , EnumNextcloudAclType.USER.getValue(), assignAdminDto.getNextcloudId() , IS_ACL);
                 log.info("Group assigned to admin user");
-                log.info("Group {} assigned to admin user", assignAdminDto.getGroupFolder(), assignAdminDto.getNextcloudId());
+                log.info("Group {} assigned to admin user {}", assignAdminDto.getGroupFolder(), assignAdminDto.getNextcloudId());
                 return new MessageResponseDto("L'utilisateur " + assignAdminDto.getNextcloudId()
                         + " a bien été assigné au dossier de groupe " + assignAdminDto.getGroupFolder());
             }
@@ -405,7 +442,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
                 throw new GenericException("User already exists in Nextcloud");
             }
         }
-        nextcloudClient.createUser(NextcloudUserDto.builder()
+        nextcloudAdminClient.createUser(NextcloudUserDto.builder()
                 .displayName(person.getFirstAndLastName())
                 .email(person.getEmail())
                 .userid(nextcloudUserId)
@@ -417,7 +454,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
     public void deleteUser(String nextcloudId) {
         log.info("Deleting user " + nextcloudId);
         if (userExists(nextcloudId)) {
-            nextcloudClient.deleteUser(nextcloudId);
+            nextcloudAdminClient.deleteUser(nextcloudId);
         } else {
             log.info("User does notexists " + nextcloudId);
         }
@@ -431,7 +468,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
         } else if(!isGroupExist(assignUserDto.getGroupUser())){
             throw new ResourceNotExistException("Group " + assignUserDto.getGroupUser() + " does not exists.");
         } else{
-            nextcloudClient.assignUser(user.getNextcloudId(), assignUserDto.getGroupUser());
+            nextcloudAdminClient.assignUser(user.getNextcloudId(), assignUserDto.getGroupUser());
             log.info("User has been assigned to group");
         }
     }
@@ -441,7 +478,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
     }
 
     public boolean userExists(String id){
-        return nextcloudClient.getUser(id).isPresent();
+        return nextcloudAdminClient.getUser(id).isPresent();
     }
 
     public String buildNextcloudGroup(ChildDto child) {
@@ -481,7 +518,7 @@ public class NextcloudUserService extends NextcloudAbstractService {
     }
 
     public List<String> getAllUsers() throws ParseException {
-        String usersContent = nextcloudClient.getAllusers();
+        String usersContent = nextcloudAdminClient.getAllusers();
         JSONObject object = (JSONObject) new JSONParser().parse(usersContent);
         JSONObject ocs = (JSONObject) object.get("ocs");
         JSONObject datas = (JSONObject) ocs.get("data");
@@ -522,6 +559,6 @@ public class NextcloudUserService extends NextcloudAbstractService {
 
     public void removeUserFromGroup(String userNextcloudId, String nextcloudGroup) {
         log.info("user {} is removed from group {}", userNextcloudId, nextcloudGroup);
-        nextcloudClient.removeUserFromGroup(userNextcloudId, nextcloudGroup);
+        nextcloudAdminClient.removeUserFromGroup(userNextcloudId, nextcloudGroup);
     }
 }

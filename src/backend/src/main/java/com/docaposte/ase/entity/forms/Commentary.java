@@ -5,8 +5,11 @@
 
 package com.docaposte.ase.entity.forms;
 
+import com.docaposte.ase.entity.Professional;
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.Instant;
 
 @Entity
 @Table(name = "commentary")
@@ -27,15 +30,22 @@ public class Commentary {
     @Column(name = "commentary")
     private String comment;
 
-    @OneToOne
-    @JoinColumn(name = "thematic_sheet_id", referencedColumnName = "id")
+    @Column(updatable = false)
+    private Instant createdDate;
+
+    @ManyToOne
+    @JoinColumn(name = "thematic_sheet_id")
     private ThematicSheet thematicSheet;
 
-    @OneToOne
-    @JoinColumn(name = "answer_form_id", referencedColumnName = "id")
+    @ManyToOne
+    @JoinColumn(name = "answer_form_id")
     private AnswerForm answerForm;
 
     @Column(name = "type")
     private CommentaryType commentaryType;
+
+    @ManyToOne
+    @JoinColumn(name = "id_professional")
+    private Professional author;
 
 }

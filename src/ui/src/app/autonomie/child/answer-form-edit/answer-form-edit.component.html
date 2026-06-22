@@ -12,7 +12,7 @@ SPDX-License-Identifier: AGPL-3.0-only
     <app-header-title title="Questionnaire d'auto-évaluation"></app-header-title>
     <!-- <app-header-title title="Questionnaire d'auto-évaluation"></app-header-title> -->
 </div>
-<div class="main-container">
+<div class="main-container" *ngIf="loadDone">
     <div class="answer-ui">
         <div class="thematic-sheet-header">
             <div class="thematic-sheet-title">

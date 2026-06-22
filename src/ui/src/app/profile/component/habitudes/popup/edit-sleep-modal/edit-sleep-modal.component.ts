@@ -62,7 +62,7 @@ export class EditSleepModalComponent {
 
   saveChanges() {
 
-    const childId = localStorage.getItem('childId');
+    const childId = sessionStorage.getItem('childId');
 
     this.sleepData.morningRitual = this.sleepForm.value.morningRitual;
     this.sleepData.bedTimeRitual = this.sleepForm.value.bedTimeRitual;

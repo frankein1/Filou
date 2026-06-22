@@ -13,10 +13,13 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.rmi.UnexpectedException;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -26,6 +29,11 @@ import java.util.stream.Stream;
 
 import javax.xml.namespace.QName;
 
+import com.github.sardine.DavQuota;
+import com.github.sardine.DavResource;
+import com.github.sardine.Sardine;
+import com.github.sardine.impl.SardineException;
+import com.github.sardine.util.SardineUtil;
 import org.apache.commons.compress.archivers.zip.ZipArchiveEntry;
 import org.apache.commons.compress.archivers.zip.ZipArchiveOutputStream;
 import org.apache.commons.io.FilenameUtils;
@@ -47,6 +55,7 @@ import org.w3c.dom.Element;
 
 import com.docaposte.ase.config.security.SecurityContext;
 import com.docaposte.ase.dto.AclDto;
+import com.docaposte.ase.dto.ChildDto;
 import com.docaposte.ase.dto.DocumentContentDto;
 import com.docaposte.ase.dto.DocumentDto;
 import com.docaposte.ase.dto.FileMetadata;
@@ -54,15 +63,19 @@ import com.docaposte.ase.dto.FilePreviewRequestDto;
 import com.docaposte.ase.dto.FolderDto;
 import com.docaposte.ase.dto.GroupRequestDto;
 import com.docaposte.ase.dto.MoveSouvenirsDto;
+import com.docaposte.ase.dto.NextcloudFileDto;
 import com.docaposte.ase.dto.PathFolderDto;
+import com.docaposte.ase.dto.QuotaDto;
 import com.docaposte.ase.dto.RenameDocumentDto;
 import com.docaposte.ase.dto.SouvenirsByMonthDto;
 import com.docaposte.ase.dto.SouvenirsByYearDto;
 import com.docaposte.ase.dto.UploadFileDto;
 import com.docaposte.ase.dto.UserDto;
+import com.docaposte.ase.entity.Child;
 import com.docaposte.ase.entity.DocumentCategory;
 import com.docaposte.ase.entity.NextcloudFile;
 import com.docaposte.ase.entity.User;
+import com.docaposte.ase.enums.EnumSizeUnits;
 import com.docaposte.ase.enums.FilePermission;
 import com.docaposte.ase.exceptions.document.DirectoryAlreadyExistException;
 import com.docaposte.ase.exceptions.document.PathNotFoundException;
@@ -70,26 +83,19 @@ import com.docaposte.ase.exceptions.groupFolders.ResourceNotExistException;
 import com.docaposte.ase.http.NextcloudAdminClient;
 import com.docaposte.ase.http.NextcloudUserClient;
 import com.docaposte.ase.nextcloud.NextcloudFileContext;
+import com.docaposte.ase.repository.ChildRepository;
 import com.docaposte.ase.repository.DocumentCategoryRepository;
-import com.docaposte.ase.repository.EventRepository;
 import com.docaposte.ase.repository.NextcloudFileRepository;
-import com.docaposte.ase.repository.ProcedureRepository;
 import com.docaposte.ase.repository.UserRepository;
-import com.docaposte.ase.service.ChildService;
-import com.docaposte.ase.service.EventService;
-import com.docaposte.ase.service.PermissionService;
 import com.docaposte.ase.util.CommonUtils;
 import com.docaposte.ase.util.DateUtils;
 import com.docaposte.ase.util.NextcloudUtils;
-import com.github.sardine.DavResource;
-import com.github.sardine.Sardine;
-import com.github.sardine.impl.SardineException;
-import com.github.sardine.util.SardineUtil;
 import com.drew.imaging.ImageMetadataReader;
 import com.drew.imaging.ImageProcessingException;
 import com.drew.metadata.exif.ExifSubIFDDirectory;
 
 import jakarta.transaction.Transactional;
+import jakarta.transaction.Transactional.TxType;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.BadRequestException;
 import jakarta.ws.rs.ForbiddenException;
@@ -102,6 +108,7 @@ public class NextcloudFileService extends NextcloudAbstractService {
     private NextcloudUserClient nextcloudUserClient;
     private NextcloudFileRepository nextcloudFileRepository;
     private DocumentCategoryRepository documentCategoryRepository;
+    private ChildRepository childRepository;
 
     private static final String REMOTE_DAV_FILE = "/remote.php/dav/files/";
     private static final String TYPE_DIRECTORY = "directory";
@@ -111,6 +118,15 @@ public class NextcloudFileService extends NextcloudAbstractService {
             List.of(MediaType.image("png"), MediaType.image("jpg"), MediaType.image("jpeg"));
     private static final String SOUVENIRS_FOLDER = "Souvenirs";
     private static final String ALL_SOUVENIRS_FOLDER = "Tous";
+    private static final TikaConfig TIKA_CONFIG;
+
+    static {
+        try {
+            TIKA_CONFIG = new TikaConfig();
+        } catch (Exception e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
     private static final String NAMESPACE_OC = "http://owncloud.org/ns";
     private static final String PREFIX_OC = "oc";
     private static final String QNAME_PERMISSIONS = "permissions";
@@ -122,11 +138,13 @@ public class NextcloudFileService extends NextcloudAbstractService {
 
     public NextcloudFileService(NextcloudAdminClient nextcloudClient, NextcloudUserClient nextcloudUserClient, UserRepository userRepository,
                                 NextcloudFileRepository nextcloudFileRepository,
-                                DocumentCategoryRepository documentCategoryRepository) {
+                                DocumentCategoryRepository documentCategoryRepository,
+                                ChildRepository childRepository) {
         super(nextcloudClient, userRepository);
         this.nextcloudUserClient = nextcloudUserClient;
         this.nextcloudFileRepository = nextcloudFileRepository;
         this.documentCategoryRepository = documentCategoryRepository;
+        this.childRepository = childRepository;
     }
 
     public String buildGroupName(GroupRequestDto groupFolders) {
@@ -215,8 +233,11 @@ public class NextcloudFileService extends NextcloudAbstractService {
                 sardine.put(fileFullPath, inputStream);
             }
 
+            Child persistedChild = childRepository.findById(context.getChild().getChildId())
+                    .orElseThrow(() -> new IllegalStateException("Child not found"));
+
             //Save document Metadata like photo taken date
-            saveMetadata(context, fileRelativePath, uploadFile);
+            saveMetadata(context, fileRelativePath, uploadFile, persistedChild);
 
         } catch (SardineException e) {
             if (HttpStatusCode.valueOf(e.getStatusCode()) == HttpStatus.NOT_FOUND) {
@@ -226,7 +247,7 @@ public class NextcloudFileService extends NextcloudAbstractService {
         }
     }
 
-    private void saveMetadata(NextcloudFileContext context, String fileRelativePath, UploadFileDto uploadFile) throws IOException {
+    private void saveMetadata(NextcloudFileContext context, String fileRelativePath, UploadFileDto uploadFile, Child persistedChild) throws IOException {
         DocumentDto document = getDocument(context, fileRelativePath);
         if(document != null){
             nextcloudFileRepository.deleteById(document.getFileId());
@@ -249,10 +270,13 @@ public class NextcloudFileService extends NextcloudAbstractService {
         metadata.setPlace(uploadFile.getSouvenirPlace());
         metadata.setName(uploadFile.getSouvenirName());
         metadata.setAuthorKeycloakId(context.getUser().getKeycloakId());
+
         NextcloudFile nextcloudFile = NextcloudFile
                 .builder()
                 .fileId(document.getFileId())
                 .metadata(metadata)
+                .createdDate(Instant.now())
+                .child(persistedChild)
                 .build();
         nextcloudFileRepository.save(nextcloudFile);
     }
@@ -293,10 +317,9 @@ public class NextcloudFileService extends NextcloudAbstractService {
     }
 
     public MediaType detectFileType(InputStream stream, String fileName) throws IOException, TikaException {
-        TikaConfig tika = new TikaConfig();
         Metadata metadata = new Metadata();
         metadata.set(TikaCoreProperties.RESOURCE_NAME_KEY, fileName);
-        return tika.getDetector().detect(TikaInputStream.get(stream), metadata);
+        return TIKA_CONFIG.getDetector().detect(TikaInputStream.get(stream), metadata);
     }
 
 
@@ -454,7 +477,9 @@ public class NextcloudFileService extends NextcloudAbstractService {
 
     public List<DocumentDto> listDocuments(NextcloudFileContext context, String path, int depth,
                                            int limit, boolean keepDirectories, boolean sortByDate, String excludedPath) throws IOException {
+
         Sardine sardine = getSardine(context);
+
         String fullPath = buildNextcloudUrlEncoded(context, path);
 
         List<DavResource> docs = sardine.list(fullPath, depth,
@@ -540,6 +565,12 @@ public class NextcloudFileService extends NextcloudAbstractService {
         return nextcloudUrl + REMOTE_DAV_FILE;
     }
 
+    @Transactional(value = TxType.REQUIRES_NEW)
+    public void markFileAsVaultProcessed(String fileId) {
+        NextcloudFile file = nextcloudFileRepository.findByFileId(fileId);
+        file.setVaultProcessed(true);
+    }
+
     /**
      * List all documents of a user, gathered by category like Administratif,
      * Santé... Each category is a folder which can contains files or folders
@@ -547,6 +578,7 @@ public class NextcloudFileService extends NextcloudAbstractService {
      * @param context
      */
     public List<DocumentDto> listDocumentsByCategory(NextcloudFileContext context) {
+
         // First loop for main categories (Administratif, Santé....)
         Map<String, List<DocumentCategory>> documentCategoryMap =
                 documentCategoryRepository.findAll().stream()
@@ -554,7 +586,7 @@ public class NextcloudFileService extends NextcloudAbstractService {
                         .collect(Collectors.groupingBy(DocumentCategory::getCategoryLabel));
         List<String> categoryLabels = documentCategoryRepository.listVisibleCategories();
         UserDto user = SecurityContext.getUser();
-        return categoryLabels.stream().parallel()
+        List<DocumentDto> listToReturn = categoryLabels.stream().parallel()
                 .filter(category ->  hasUserPermissionOnCategory(category, user, context))
                 .map(categoryLabel -> {
                     try {
@@ -599,6 +631,8 @@ public class NextcloudFileService extends NextcloudAbstractService {
                         throw new RuntimeException(e);
                     }
                 }).toList();
+
+        return listToReturn;
     }
 
     private Path createPath(String firstPath, String... morePath) {
@@ -615,12 +649,19 @@ public class NextcloudFileService extends NextcloudAbstractService {
 
     public void moveFile(NextcloudFileContext context, String sourceFilePath, String destFolderPath) throws IOException {
         log.info("Moving file from {} to {}", sourceFilePath, destFolderPath);
+
         Sardine sardine = getSardine(context);
+
         String pathSrcFileString = buildNextcloudUrlEncoded(context, sourceFilePath);
-        Path pahtSourceFile = createPath(pathSrcFileString);
-        String pathDestinationString = buildNextcloudUrlEncoded(context, destFolderPath, pahtSourceFile.getFileName().toString());
+
+        String fileName = Paths.get(sourceFilePath).getFileName().toString();
+
+
+        String pathDestinationString = buildNextcloudUrlEncoded(context, destFolderPath, fileName);
+
         sardine.move(pathSrcFileString, pathDestinationString);
     }
+
 
     private String buildChildPath(NextcloudFileContext context, String path) {
         Objects.requireNonNull(context.getChild(), "Child should not be null");
@@ -912,7 +953,7 @@ public class NextcloudFileService extends NextcloudAbstractService {
 
     public List<String> listAllFiles() throws IOException {
         String url = buildRemoteFilesUrl() + "/" + getAdminUser();
-        return sardineAdmin.list(url, 10).stream()
+        return getSardineAdmin().list(url, 10).stream()
                 .filter(dav -> !dav.getContentType().contains(TYPE_DIRECTORY))
                 .map(DavResource::getPath)
                 .toList();
@@ -922,5 +963,119 @@ public class NextcloudFileService extends NextcloudAbstractService {
         return documents.stream().anyMatch(d -> {
             return Paths.get(d.getPath()).equals(Paths.get("/", folder.getPath(), folder.getName()));
         });
+    }
+
+    //METHODS TO GET INFORMATIONS
+    private String getCustomFolderInfo(NextcloudFileContext context, NextcloudFolderInfoKeys keyToReturn) throws IOException {
+        String currGroup = context.getChild().getNextcloudGroup();
+        String folderUrl = nextcloudUrl + "/remote.php/dav/files/ase-admin/" + currGroup + "/";
+        DavQuota davQuota;
+        if(keyToReturn.equals(NextcloudFolderInfoKeys.QNAME_QUOTA_AVAILABLE)){
+            davQuota = getSardineAdmin(context).getQuota(folderUrl);
+            if(davQuota == null){
+                log.error("No quota available for group {}", currGroup);
+                throw new ResourceNotExistException("Le groupe " + currGroup + " n'a pas de quota disponible.");
+            }
+            return String.valueOf(davQuota.getQuotaAvailableBytes());
+        }
+        if(keyToReturn.equals(NextcloudFolderInfoKeys.QNAME_SIZE)){
+            davQuota = getSardineAdmin(context).getQuota(folderUrl);
+            if(davQuota == null){
+                log.error("No size available for group {}", currGroup);
+                throw new ResourceNotExistException("Le groupe " + currGroup + " n'a pas de taille disponible.");
+            }
+            return String.valueOf(davQuota.getQuotaUsedBytes());
+        }
+        throw new IllegalArgumentException("La clé " + keyToReturn.getKey() + " n'est pas supportée.");
+    }
+
+    public QuotaDto getQuotaInfos() throws IOException {
+        return fetchQuotaInfos(EnumSizeUnits.MB);
+    }
+
+    public QuotaDto getQuotaInfos(NextcloudFileContext fileContext) throws IOException {
+        return fetchQuotaInfos(EnumSizeUnits.MB, fileContext);
+    }
+
+    public QuotaDto getQuotaInfos(EnumSizeUnits unit) throws IOException {
+        return fetchQuotaInfos(unit);
+    }
+
+    public QuotaDto getQuotaInfos(EnumSizeUnits unit, NextcloudFileContext fileContext) throws IOException {
+        return fetchQuotaInfos(unit, fileContext);
+    }
+
+    private QuotaDto fetchQuotaInfos(EnumSizeUnits unit) throws IOException {
+        ChildDto child = SecurityContext.getChild();
+        log.info("Fetching quota information for child: {}", child.getChildId());
+        NextcloudFileContext context = new NextcloudFileContext(child);
+        QuotaDto quotaDto = new QuotaDto();
+
+        String quotaAvailable = getCustomFolderInfo(context, NextcloudFolderInfoKeys.QNAME_QUOTA_AVAILABLE);
+        double quotaAvailableBytes;
+        try {
+            quotaAvailableBytes = Double.parseDouble(quotaAvailable);
+        } catch (NumberFormatException e) {
+            log.error("Error while parsing quota available for folder {} : {}", context.getChild().getNextcloudGroup(), e.getMessage());
+            throw new UnexpectedException("Error while parsing quota available for folder " + context.getChild().getNextcloudGroup());
+        }
+
+        String quotaSize = getCustomFolderInfo(context, NextcloudFolderInfoKeys.QNAME_SIZE);
+        double quotaSizeBytes;
+        try {
+            quotaSizeBytes = Double.parseDouble(quotaSize);
+        } catch (NumberFormatException e) {
+            log.error("Error while parsing quota size for folder {} : {}", context.getChild().getNextcloudGroup(), e.getMessage());
+            throw new UnexpectedException("Error while parsing quota size for folder " + context.getChild().getNextcloudGroup());
+        }
+
+        quotaDto.setQuota_used(this.roundSize(unit.convertFromBytes(quotaSizeBytes)));
+        quotaDto.setQuota_limit(this.roundSize(unit.convertFromBytes(quotaSizeBytes + quotaAvailableBytes)));
+
+        return quotaDto;
+    }
+
+    private QuotaDto fetchQuotaInfos(EnumSizeUnits unit, NextcloudFileContext fileContext) throws IOException {
+        ChildDto child = fileContext.getChild();
+        log.info("Fetching quota information for child: {}", child.getChildId());
+        QuotaDto quotaDto = new QuotaDto();
+
+        String quotaAvailable = getCustomFolderInfo(fileContext, NextcloudFolderInfoKeys.QNAME_QUOTA_AVAILABLE);
+        double quotaAvailableBytes;
+        try {
+            quotaAvailableBytes = Double.parseDouble(quotaAvailable);
+        } catch (NumberFormatException e) {
+            log.error("Error while parsing quota available for folder {} : {}", fileContext.getChild().getNextcloudGroup(), e.getMessage());
+            throw new UnexpectedException("Error while parsing quota available for folder " + fileContext.getChild().getNextcloudGroup());
+        }
+
+        String quotaSize = getCustomFolderInfo(fileContext, NextcloudFolderInfoKeys.QNAME_SIZE);
+        double quotaSizeBytes;
+        try {
+            quotaSizeBytes = Double.parseDouble(quotaSize);
+        } catch (NumberFormatException e) {
+            log.error("Error while parsing quota size for folder {} : {}", fileContext.getChild().getNextcloudGroup(), e.getMessage());
+            throw new UnexpectedException("Error while parsing quota size for folder " + fileContext.getChild().getNextcloudGroup());
+        }
+
+        quotaDto.setQuota_used(this.roundSize(unit.convertFromBytes(quotaSizeBytes)));
+        quotaDto.setQuota_limit(this.roundSize(unit.convertFromBytes(quotaSizeBytes + quotaAvailableBytes)));
+
+        return quotaDto;
+    }
+
+    private double roundSize (double bytes) {
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.US);
+        DecimalFormat df = new DecimalFormat("#.##", symbols);
+        String roundedResults = df.format(bytes);
+        return Double.parseDouble(roundedResults);
+    }
+
+    public NextcloudFileDto getNextcloudFileByFileId(String fileId) {
+        NextcloudFile file = this.nextcloudFileRepository.findByFileId(fileId);
+        if (file == null) {
+            return null;
+        }
+        return file.dto();
     }
 }

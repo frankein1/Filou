@@ -14,7 +14,7 @@ import {Observable} from 'rxjs';
 import {ProfileData} from 'src/app/profile/dto/profile.interface';
 import {ActivatedRoute} from '@angular/router';
 import {SouvenirComponent} from '../../souvenir.component';
-import {ModalCreateRenameAlBumComponent} from '../../modal/modal-create-rename/modal-create-rename-album.component';
+import {ModalCreateRenameAlbumComponent} from '../../modal/modal-create-rename/modal-create-rename-album.component';
 import {ModalAddSouvenirToAlbumComponent} from '../../modal/modal-add/modal-add-to-album.component';
 import {ModalSelectAddUploadComponent} from '../../modal/modal-select-add-upload/modal-select-add-upload.component';
 import {NavigationEnum} from "../../../shared/constants/navigation.enum";
@@ -52,6 +52,7 @@ export class AlbumDetailComponent implements OnInit {
   }
 
   loadCurrentAlbum() {
+    //TODO: ADPAT WITH NAVIGATION SERVICE
     this.route.queryParams.subscribe(params => {
       this.albumName = params['albumName'];
     });
@@ -174,7 +175,7 @@ export class AlbumDetailComponent implements OnInit {
   }
 
   openRenameAlbumModal(album : DocumentDto) {
-    const activeModal = this.ngbModal.open(ModalCreateRenameAlBumComponent, {
+    const activeModal = this.ngbModal.open(ModalCreateRenameAlbumComponent, {
       backdrop: 'static', backdropClass: 'customBackdrop',  centered: true,
     });
     activeModal.componentInstance.setOriginalAlbum(album);

@@ -19,13 +19,9 @@ export class HobbieService {
         private env: EnvService) {
         this.URI = `${this.env.apiUrl}/hobbies-data`;
     }
-    public putHobbies(idChild: number, data: any[]): Observable<any> {
-        return this.http.put(`${this.URI}/update?idChild=${idChild}`, data);
+    
+    public putHobbies(data: any[]): Observable<any> {
+        return this.http.put(`${this.URI}/update`, data);
     }
 
-    public getHobbies(idChild: number): Observable<any[]> {
-        return this.http.get<any[]>(`${this.URI}/get`, {
-            params: { idChild: idChild.toString() }
-        });
-    }
 }

@@ -5,10 +5,10 @@
 
 import { FamilyAssistEduc } from "../dto/familyAssistEduc.interface";
 import { OfficerDirectionDept } from "../dto/officerDirectionDept.interface";
-import { Referent } from "../dto/referent.interface";
+import { ChildReferent } from "../dto/referent.interface";
 
 export interface ChildrenData {
-referent: Referent[];
+referent: ChildReferent[];
 familyAssistEduc: FamilyAssistEduc[];
 officerDirectionDept: OfficerDirectionDept[];
 totalElements: number;

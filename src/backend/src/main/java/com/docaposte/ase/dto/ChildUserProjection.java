@@ -5,6 +5,8 @@
 
 package com.docaposte.ase.dto;
 
+import com.docaposte.ase.enums.EnumProfileType;
+
 public interface ChildUserProjection {
 
     Long getChildId();
@@ -15,5 +17,6 @@ public interface ChildUserProjection {
     String getUserFirstName();
     String getUserFamilyName();
     String getUserProfileLabel();
+    EnumProfileType getUserProfileType();
 
 }

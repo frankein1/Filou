@@ -64,15 +64,14 @@
 }
 
 .custom-table {
-  
   border-collapse: collapse;
   width: 99.7%;
   margin: 0 0 0 0.15rem;
 
   th,
   td {
-    border: none; 
-    padding: 0.625rem; 
+    border: none; // Remove Bootstrap default borders
+    padding: 0.625rem; // Add your preferred padding
     
     font-family: Roboto;
     font-size: 0.875rem;
@@ -84,18 +83,16 @@
     color: var(--color-neutral-content-medium, #646464);
   }
 
-  
   .even-row {
-    background-color: #f7f5ee !important; 
+    background-color: #f7f5ee !important; // Light gray for even rows
     border-bottom: 1px solid #D6D2C4;
     
     border-top: 1px solid #D6D2C4;
     
   }
 
-  
   .odd-row {
-    background-color: #ffffff !important; 
+    background-color: #ffffff !important; // White for odd rows
     border-bottom: 1px solid #D6D2C4;
     
   }

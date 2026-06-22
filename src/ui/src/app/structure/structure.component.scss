@@ -1,0 +1,31 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.main-content {
+  overflow-y: visible !important;
+}
+#ajoutIcon {
+  filter: brightness(0) invert(1); 
+  transition: filter 0.3s ease;
+}
+
+#ajoutIcon:hover {
+  filter: brightness(0) invert(0); 
+}
+
+
+#ajoutIcon:hover path {
+  fill: black;
+}
+#addAssistFamButton img {
+  filter: brightness(0) invert(1); 
+  transition: filter 0.3s ease;
+}
+
+#addAssistFamButton:hover img {
+  filter: brightness(0) invert(0); 
+}

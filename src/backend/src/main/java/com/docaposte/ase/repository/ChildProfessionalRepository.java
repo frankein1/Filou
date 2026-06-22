@@ -22,20 +22,35 @@ public interface ChildProfessionalRepository extends JpaRepository<ChildProfessi
 
     void deleteByProfessionalId(Long professionalId);
 
+    void deleteByProfessionalIdAndSourceDepartment(Long professionalId, boolean sourceDepartment);
+
+    List<ChildProfessional> findByProfessionalIdAndSourceDepartment(Long professionalId, boolean sourceDepartment);
+
     List<ChildProfessional> findByProfessionalId(Long professionalId);
 
     List<ChildProfessional> findByChildId(Long childId);
 
-    List<ChildProfessional> findAllByProfessionalIdAndChildId(Long proId, Long childId);
+    ChildProfessional findByProfessionalIdAndChildId(Long proId, Long childId);
 
     List<ChildProfessional> findAllByChildId(Long childId);
 
     @Query("""
         SELECT c
         FROM ChildProfessional cp
-        JOIN Child c ON cp.childId = c.id
+        JOIN Child c ON cp.childId = c.childId
         WHERE cp.professionalId = :professionalId""")
     List<Child> findChildrenByProfessionalId(@Param("professionalId") Long professionalId);
+
+    @Query("""
+        SELECT cp
+        FROM ChildProfessional cp
+        JOIN Child c ON cp.childId = c.childId
+        JOIN ChildStructure cs ON cs.childId = c.childId
+        WHERE cp.professionalId = :professionalId
+                and cs.structureId = :structureId
+                """)
+    List<ChildProfessional> findChildrenByProfessionalAndStructure(@Param("professionalId") Long professionalId,
+                                                       @Param("structureId") Long structureId);
 
     void deleteAllByProfessionalId(Long proId);
 
@@ -45,6 +60,8 @@ public interface ChildProfessionalRepository extends JpaRepository<ChildProfessi
 
     List<ChildProfessional> findAllBySourceDepartmentAndChildDepartment(boolean sourceDepartment,
             Department department);
+
+    List<ChildProfessional> findAllByChildDepartment(Department department);
 
     Optional<ChildProfessional> findByChildDepartmentAndChildExternalIdAndProfessionalExternalId(Department department,
             String childExternalId, String actorExternalId);

@@ -1,0 +1,99 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="card commun-style-card d-flex flex-column h-100 p-3">
+    <div class="d-flex align-items-center justify-content-between">
+        <div class="d-flex flex-row align-items-center">
+            <img alt="Decorative image" class="responsive-img me-2" src="assets/images/profilEnfant/Profile.svg" />
+            <div class="title-style-card" id="child-name">
+                {{ child.childName }}
+            </div>
+        </div>
+
+        <div *ngIf="canShowVaultInformations" class="vault-status-container" id="vaultStatusContainer">
+            <div class="vault-creation-status">
+                <img class="svg-icon" title="{{getVaultCreationStatusLabel()}}"
+                    src="assets/images/vault/{{getVaultCreationStatusIcon()}}" />
+            </div>
+            <div class="vault-transfer-status">
+                <img *ngIf="child.vaultTransferStatus !== 'NOT_INITIALIZED'" class="svg-icon"
+                    title="{{getVaultTransferStatusLabel()}}"
+                    src="assets/images/vault/{{getVaultTransferStatusIcon()}}" />
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="hasPermission('CHILD_CREATE')" class="text-section mt-4 mb-4">
+        <div class="card-item-style">Statut du compte enfant</div>
+        <app-user-status [child]="child" [displayName]="false"
+            (createUserAccountEmitter)="openCreateChildUserModal()"></app-user-status>
+    </div>
+
+    <div class="text-section">
+        <div class="card-item-style" id="dateOfBirthLabel">Date de naissance</div>
+        <strong class="card-value-style" id="dateOfBirthValue">{{child.birthDate}} ({{child.age}})</strong>
+    </div>
+
+    <div class="card-body p-0 mt-3 flex-grow-1">
+        @if(child.childPlacement !== null && child.childPlacement.length > 0){
+        <div *ngFor="let event of child.childPlacement; let i = index">
+            <div class="text-section mb-2">
+                <div class="card-item-style">Prise en charge #{{ i + 1 }}</div>
+                <strong class="card-value-style">{{ event.location }} - {{
+                    event.educatorName }}</strong>
+            </div>
+        </div>
+        }
+
+        <div class="text-section mb-4">
+            <div class="card-item-style mb-1" id="parent-section-referent">Parent(s)</div>
+            <div *ngFor="let parent of child.parents; let i = index" class="mb-4">
+                <app-user-status [family]="parent"
+                    (createUserAccountEmitter)="onOpenCreateFamilyUserModal($event)"></app-user-status>
+            </div>
+        </div>
+        <div class="text-section mb-2">
+            <div class="card-item-style">Fratrie</div>
+            <ng-container *ngIf="child.siblingsName !== '' else noSiblings">
+                <strong class="card-value-style"
+                    [ngClass]="{'fratrie-collapsed': child.collapsed, 'fratrie-expanded': !child.collapsed}">
+                    {{ child.collapsed ? getTruncatedSiblings(child.siblingsName) :
+                    child.siblingsName }}
+
+                    <!-- Show +N if truncated and toggle button to expand -->
+                    <ng-container *ngIf="child.collapsed && hasMoreSiblings(child.siblingsName)">
+                        <span class="additional-siblings-btn" (click)="toggleCollapse(child)">
+                            +{{ additionalSiblings(child.siblingsName) }}
+                        </span>
+                    </ng-container>
+
+                    <!-- Show 'Voir moins' to collapse if expanded -->
+                    <ng-container *ngIf="!child.collapsed">
+                        <span class="additional-siblings-btn" (click)="toggleCollapse(child)">
+                            Voir moins
+                        </span>
+                    </ng-container>
+                </strong>
+            </ng-container>
+            <ng-template #noSiblings>
+                <strong class="card-value-style">-</strong>
+            </ng-template>
+        </div>
+    </div>
+    <div class="align-vh justify-content-evenly">
+        <button class="btn btn-secondary align-v" (click)="selectChild()" [attr.id]="'access-space-' + child.childId">
+            <span>Accéder à l'espace</span>
+            <img alt="edit icon" class="ms-2" src="assets/images/listChildren/arrow.svg">
+        </button>
+        <button class="btn btn-secondary align-v" *ngIf="canShowCreateVault" (click)="openCreateVaultModal()"
+            id="createChildVaultEnv">
+            <span>Créer le coffre-fort</span>
+            <img alt="edit icon" class="ms-2" src="assets/images/listChildren/cloud.svg">
+
+        </button>
+    </div>
+</div>

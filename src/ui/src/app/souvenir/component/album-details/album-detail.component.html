@@ -34,12 +34,18 @@ SPDX-License-Identifier: AGPL-3.0-only
                         Actions
                     </button>
                     <div class="dropdown-menu">
-                        <a *ngIf="hasWritePermission()" class="dropdown-item" (click)="openRenameAlbumModal(album)"
-                            id="rename-album-mobile">Renommer</a>
-                        <a *ngIf="!isAlbumEmpty" class="dropdown-item" (click)="downloadAlbum(album)"
-                            id="download-album-mobile">Télécharger</a>
-                        <a *ngIf="hasDeletePermission()" class="dropdown-item" (click)="openDeleteAlbumModal(album)"
-                            id="delete-album-mobile">Supprimer</a>
+                        <button *ngIf="hasWritePermission()"
+                           aria-label="renommer l'album"
+                           class="dropdown-item" (click)="openRenameAlbumModal(album)"
+                            id="rename-album-mobile">Renommer</button>
+                        <button *ngIf="!isAlbumEmpty"
+                           aria-label="télécharger l'album"
+                           class="dropdown-item" (click)="downloadAlbum(album)"
+                            id="download-album-mobile">Télécharger</button>
+                        <button *ngIf="hasDeletePermission()"
+                           aria-label="supprimer l'album"
+                           class="dropdown-item" (click)="openDeleteAlbumModal(album)"
+                            id="delete-album-mobile">Supprimer</button>
                     </div>
                 </div>
             </div>

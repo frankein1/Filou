@@ -171,7 +171,7 @@ export class InvitationFormComponent {
         this.utilsService.hideSpinner();
       },
       error => {
-        this.onUpdateError("Une erreur est survenue lors de l'envoie du questionnaire")
+        this.onUpdateError("Une erreur est survenue lors de l'envoi du questionnaire")
         this.utilsService.hideSpinner();
       }
     );

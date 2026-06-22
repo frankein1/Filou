@@ -7,7 +7,7 @@ import {Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {Observable} from 'rxjs/internal/Observable';
 import {EnvService} from './env.service';
-import { User } from '../models/user';
+import { ProfileType, User } from '../models/user';
 import { BehaviorSubject, catchError, throwError } from 'rxjs';
 import { ErrorService } from './error.service';
 import { AuthentificationService } from './authentification.service';
@@ -17,6 +17,18 @@ import { NavigationEnum } from '../constants/navigation.enum';
   providedIn: 'root'
 })
 export class UserService {
+
+  isFamilyUser(user: User): boolean {
+    return  user && user.profile?.type === ProfileType.Family;
+  }
+
+  isChildUser(user: User): boolean {
+    return  user && user.profile?.type === ProfileType.Child;
+  }
+
+  isProfessionalUser(user: User): boolean {
+    return user && user.profile?.type === ProfileType.Professional;
+  }
 
   private userSubject = new BehaviorSubject<User>(null);
   user$  = this.userSubject.asObservable();
@@ -31,8 +43,8 @@ export class UserService {
   }
 
   public publishUser(){
-    if (localStorage.getItem("securityUser")) {
-      const user =  JSON.parse(localStorage.getItem("securityUser"));
+    if (sessionStorage.getItem("securityUser")) {
+      const user =  JSON.parse(sessionStorage.getItem("securityUser"));
       this.userSubject.next(user);
     } 
   }

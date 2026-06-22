@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 <div class="modal-header">
     <div class="modal-left">
-        <div class="titre-model">Modifier {{ title }}</div>
+        <div id="modalTitle" class="titre-model">Modifier {{ title }}</div>
     </div>
     <button (click)="cancel()" class="modal-close" id="closeModal">&times;</button>
 </div>
@@ -18,10 +18,10 @@ SPDX-License-Identifier: AGPL-3.0-only
         <!-- Intitulé & Catégorie -->
         <div class="row mb-3">
             <div class="col-md-6">
-                <label for="intitule" class="form-label ms-2">
+                <label for="eventNameInput" class="form-label ms-2">
                     <span class="field-label">Intitulé</span> <span>• obligatoire</span>
                 </label>
-                <input type="text" formControlName="name" class="form-control" id="name"
+                <input type="text" formControlName="name" class="form-control" id="eventNameInput"
                     placeholder="Saisissez l'intitulé" required>
                  <div class="invalid-feedback d-block"
                     *ngIf="eventForm.get('name').invalid && eventForm.get('name').touched">
@@ -61,10 +61,11 @@ SPDX-License-Identifier: AGPL-3.0-only
         <div class="row mb-3">
             <!-- Date limite  -->
             <div class="col-md-6">
-                <label for="dateLimite" class="form-label">
+                <label for="dateLimitInput" class="form-label">
                     <span class="field-label ms-2">Date limite</span> <span>• obligatoire</span>
                 </label>
-                <app-date-picker-range 
+                <app-date-picker-range
+                        id="dateLimitInput"
                     [endDate]="endDate"
                     [startDate]="startDate"
                     placeholder="Sélectionnez une date ou une période"

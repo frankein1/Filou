@@ -1,0 +1,29 @@
+/*
+ * SPDX-FileCopyrightText: 2025 La Manufacture
+ * SPDX-FileContributor: La Manufacture
+ *
+ * SPDX-License-Identifier: AGPL-3.0-only
+ */
+
+.freq-container{
+  display: flex;
+  flex-direction: column;
+}
+
+.freq-choices-container{
+  width: 60%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+
+.weekly-days{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.date-text{
+  margin: 0 0.5vw 0 0.5vw;
+}

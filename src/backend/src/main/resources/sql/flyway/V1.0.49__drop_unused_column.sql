@@ -1,0 +1,1 @@
+alter table nextcloud_file drop column vault_proceeded ;

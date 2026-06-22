@@ -22,7 +22,6 @@ import {NavigationService} from "../../shared/services/navigation.service";
 })
 export class NotificationComponent implements OnInit{
   notifications: Notification[] = [];
-  userId ;
   groupedNotifications: { [key: string]: Notification[] } = {};
   selectedNotification: Notification | null = null;
   constructor(private notificationService: NotificationService,
@@ -60,8 +59,7 @@ export class NotificationComponent implements OnInit{
   }
   loadNotifications(): void {
     this.authentificationService.getCurrentUser().subscribe(value => {
-    this.userId = value.idUser
-    this.notificationService.getNotificationsByUser(this.userId).subscribe({
+    this.notificationService.getNotificationsByUser().subscribe({
       next: (data) => {
         this.notifications = data;
         this.groupNotificationsByDate();
@@ -113,7 +111,7 @@ export class NotificationComponent implements OnInit{
 
 
   markAllAsRead() {
-    this.notificationService.markAllAsRead(this.userId).subscribe({
+    this.notificationService.markAllAsRead().subscribe({
       next: () => {
         this.loadNotifications();
       },

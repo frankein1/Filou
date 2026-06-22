@@ -23,6 +23,7 @@ import com.docaposte.ase.entity.Child;
 import com.docaposte.ase.entity.Department;
 import com.docaposte.ase.repository.PersonRepository;
 import com.docaposte.ase.service.ChildService;
+import com.docaposte.ase.service.PersonService;
 import com.docaposte.ase.service.UserService;
 
 import lombok.extern.slf4j.Slf4j;
@@ -34,11 +35,12 @@ public class CsvChildService extends AbstractCsvService {
     private ChildService childService;
 
     public CsvChildService(
+            PersonService personService,
             PersonRepository personRepository,
             TransactionTemplate transactionTemplate,
             UserService userService,
             ChildService childService) {
-        super(personRepository, transactionTemplate, userService);
+        super(personService, personRepository, transactionTemplate, userService);
         this.childService = childService;
     }
 

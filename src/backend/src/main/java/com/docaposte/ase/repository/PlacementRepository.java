@@ -30,6 +30,8 @@ public interface PlacementRepository extends JpaRepository<Placement, Long> {
 
     Placement findByIdPlacementAndDepartment(String idPlacement, Department department);
 
+    List<Placement> findAllByDepartment(Department department);
+
     void deleteAllByChildChildId(Long childId);
 
     void deleteAllByProfessional(Professional pro);

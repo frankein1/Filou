@@ -10,8 +10,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.json.simple.parser.ParseException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Async;
@@ -66,12 +68,45 @@ public class NextcloudUpdateService {
     @Value("${app.nextcloud.user}")
     protected String nextcloudAdmin;
 
+    @Value("${app.nextcloud.extra-users:}")
+    protected String[] nextcloudExtraAdmins;
+
     public void doNextcloudUpdate(ProfessionalDto pro) {
-        log.info("Start processing pro {}", pro.getExternalId());
-        nextcloudUserService.createUser(
-                pro.getUserDto().getNextcloudId(),
-                pro.getPerson(),
-                true);
+        log.info("Start processing pro {}", pro.getId());
+        UserDto userDto = pro.getUserDto();
+
+        // Skip Keycloak/Nextcloud if no email
+        if (pro.getPerson() == null || StringUtils.isBlank(pro.getPerson().getEmail())) {
+            log.info("Pro {} has no email, skipping Keycloak/Nextcloud creation", pro.getExternalId());
+            professionalService.setUpdateNextcloudDone(pro);
+            return;
+        }
+
+        // Create user in Keycloak if not already done (e.g. created via CSV import)
+        if (userDto.getKeycloakId() == null) {
+            log.info("Pro {} has no Keycloak account, creating it now", pro.getExternalId());
+            try {
+                userService.createUserInKeycloak(userDto.getIdUser(), pro.getPerson());
+            } catch (Exception e) {
+                log.error("Error creating user in Keycloak for pro {}", pro.getExternalId(), e);
+                return;
+            }
+        } else {
+            // User already has a Keycloak account – verify email is in sync (may have changed via CSV)
+            try {
+                userService.syncEmailWithKeycloakIfNeeded(userDto.getIdUser());
+            } catch (Exception e) {
+                log.error("Error syncing email with Keycloak for pro {}", pro.getExternalId(), e);
+            }
+        }
+
+        // Reload user to get up-to-date nextcloudId (may have just been set)
+        String nextcloudId = userDto.getNextcloudId();
+        if (nextcloudId == null) {
+            nextcloudId = userService.findByIdUser(userDto.getIdUser()).getNextcloudId();
+        }
+
+        nextcloudUserService.createUser(nextcloudId, pro.getPerson(), true);
         professionalService.setUpdateNextcloudDone(pro);
         log.info("Finished processing pro {}", pro.getExternalId());
     }
@@ -82,12 +117,35 @@ public class NextcloudUpdateService {
         Boolean isEnableToCreate = familyService.shouldCreateUserForFamily(familyDto.getRelationCode());
 
         if (familyDto.getPerson().getEmail() != null && !familyDto.getPerson().getEmail().isEmpty()
-                && familyDto.getUserDto() != null) {
+                && familyDto.getUser() != null) {
+
+            UserDto userDto = familyDto.getUser();
+
+            // Create user in Keycloak if not already done (e.g. created via CSV import)
+            if (userDto.getKeycloakId() == null) {
+                log.info("Family {} has no Keycloak account, creating it now", familyDto.getIdFamily());
+                try {
+                    userService.createUserInKeycloak(userDto.getIdUser(), familyDto.getPerson());
+                } catch (Exception e) {
+                    log.error("Error creating user in Keycloak for family {}", familyDto.getIdFamily(), e);
+                    return;
+                }
+            } else {
+                // User already has a Keycloak account – verify email is in sync (may have changed via CSV)
+                try {
+                    userService.syncEmailWithKeycloakIfNeeded(userDto.getIdUser());
+                } catch (Exception e) {
+                    log.error("Error syncing email with Keycloak for family {}", familyDto.getIdFamily(), e);
+                }
+            }
+
             if (isEnableToCreate || childFamilyService.hasLeastOneParentalAuthority(familyDto.getIdFamily())) {
-                nextcloudUserService.createUser(
-                        familyDto.getUserDto().getNextcloudId(),
-                        familyDto.getPerson(),
-                        true);
+                // Reload nextcloudId (may have just been set during Keycloak creation)
+                String nextcloudId = userDto.getNextcloudId();
+                if (nextcloudId == null) {
+                    nextcloudId = userService.findByIdUser(userDto.getIdUser()).getNextcloudId();
+                }
+                nextcloudUserService.createUser(nextcloudId, familyDto.getPerson(), true);
             } else {
                 log.info("Family {} has no parental authority", familyDto.getIdFamily());
             }
@@ -120,12 +178,19 @@ public class NextcloudUpdateService {
 
         childService.setNeedNextcloudUpdate(childDto, false);
 
+
         log.info("Finished processing child {}", childDto.getChildId());
     }
 
     private void assignAdvancedPersmissions(ChildDto childDto) {
         try {
+            // Assign advanced permissions to all admin accounts
             nextcloudUserService.assignGroupFolderAdvancedPersmissions(childDto.getNextcloudGroup(), nextcloudAdmin);
+            if (nextcloudExtraAdmins != null) {
+                for (String extraAdmin : nextcloudExtraAdmins) {
+                    nextcloudUserService.assignGroupFolderAdvancedPersmissions(childDto.getNextcloudGroup(), extraAdmin);
+                }
+            }
             userService.getUsersRelatedToChild(childDto.getChildId())
                 .stream()
                 .filter(u -> u.getUserProfileCode().equals(EnumProfile.REFERENT.name()))
@@ -145,7 +210,7 @@ public class NextcloudUpdateService {
             return UserDto.builder()
                     .nextcloudId(userProjection.getNextcloudId())
                     .idUser(userProjection.getUserId())
-                    .permissions(permissions.stream().map(Permission::getCodePermission).toList())
+                    .permissions(permissions.stream().map(Permission::getCodePermission).collect(Collectors.toSet()))
                     .build();
         })
             .filter(u -> nextcloudUserService.userExists(u.getNextcloudId()))
@@ -181,7 +246,7 @@ public class NextcloudUpdateService {
         }
     }
 
-    private EnumNextcloudAcl findAclFromPermission(DocumentGroupDto documentGroup, List<String> permissions) {
+    private EnumNextcloudAcl findAclFromPermission(DocumentGroupDto documentGroup, Set<String> permissions) {
         String permissionPrefix = documentGroup.getPermissionCode();
         List<String> permsForCategory = permissions.stream()
                 .filter(perm -> perm.startsWith(permissionPrefix))
@@ -240,6 +305,10 @@ public class NextcloudUpdateService {
 
     @Async
     public void doAsyncProfessionalUpdate(Long professionalId) {
+        if (professionalId == null) {
+            log.warn("Impossible to proceed Nextcloud update for Professionals because professional id is null");
+            return;
+        }
         log.info("Processing Nextcloud update for professional " + professionalId);
         ProfessionalDto proDto = professionalService.findDtoById(professionalId);
         doNextcloudUpdate(proDto);
@@ -250,6 +319,21 @@ public class NextcloudUpdateService {
             } catch (Exception e) {
                 log.error("Error doing Nextcloud Update for child " + child.getChildId(), e);
             }
+        });
+    }
+
+    @Async
+    public void doAsyncChildFamily(Long familyId) {
+        transactionTemplate.execute(status -> {
+            FamilyDto familyDto = familyService.findByFamilyId(familyId).toFamilyDto();
+            log.info("Processing Nextcloud update for family " + familyDto.getIdFamily());
+            try {
+                doNextcloudUpdateForFamily(familyDto);
+            } catch (Exception e) {
+                log.error("Error doing Nextcloud Update for child " + familyDto.getIdFamily(), e);
+                status.setRollbackOnly();
+            }
+            return null;
         });
     }
 

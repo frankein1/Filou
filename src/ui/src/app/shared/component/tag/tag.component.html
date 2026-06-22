@@ -1,0 +1,14 @@
+<!--
+SPDX-FileCopyrightText: 2025 La Manufacture
+SPDX-FileContributor: La Manufacture
+
+SPDX-License-Identifier: AGPL-3.0-only
+-->
+
+<div class="ase-tag"
+     [ngClass]="tagClasses">
+    <img *ngIf="logo !== TagLogo.NONE"
+         alt=""
+         src="assets/images/commun/{{logo}}.svg"/>
+    <p [ngClass]="textClasses">{{text}}</p>
+</div>
